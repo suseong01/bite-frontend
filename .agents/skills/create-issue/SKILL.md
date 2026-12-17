@@ -3,7 +3,7 @@ name: create-issue
 description: 요청 내용을 팀 이슈 템플릿(Feat/Fix/Chore)에 맞춰 이슈 초안으로 만들고, 사람의 허락을 받은 뒤 GitHub 이슈와 브랜치를 생성한다
 ---
 
-저장소: `suseong01/bite-backend`. 이 스킬을 호출할 때 전달된 설명을 "만들 이슈에 대한 설명"으로 사용한다.
+저장소: `suseong01/bite-frontend`. 이 스킬을 호출할 때 전달된 설명을 "만들 이슈에 대한 설명"으로 사용한다.
 
 **이 스킬은 이슈와 브랜치만 만든다.** 코드 수정·커밋 금지. 허락 전에는 `gh` 쓰기 명령을 실행하지 않는다.
 
@@ -14,7 +14,7 @@ description: 요청 내용을 팀 이슈 템플릿(Feat/Fix/Chore)에 맞춰 이
 | 버그 수정 | `[FIX]` | `🐛fix` | `Bug` | `fix` | `## 🧨 Issue : Fix` |
 | 설정·유지보수 | `[CHORE]` | `⚙️chore` | `Task` | `chore` | `## ⚙️ Issue : Chore` |
 
-- Project(`bite-backend`): number `1` / id `PVT_kwDOFdZf3M4BvK39` / Status field `PVTSSF_lADOFdZf3M4BvK39zhtMGak` / 초기 Status `Todo`(`f75ad846`)
+- Project(`bite-frontend`): number `2` / id `PVT_kwDOFdZf3M4BwEgO` / Status field `PVTSSF_lADOFdZf3M4BwEgOzhuCPQw` / 초기 Status `Todo`(`f75ad846`)
 - Org Issue fields(`suseong01`):
     - Priority(`51037085`): `Urgent` / `High` / `Medium` / `Low`
     - Effort(`51037088`): `High` / `Medium` / `Low`
@@ -41,7 +41,7 @@ description: 요청 내용을 팀 이슈 템플릿(Feat/Fix/Chore)에 맞춰 이
 2. 위 항목 전체를 한 번에 보여 주고 `"이대로 만들까요?"`라고 묻는다. 수정 요청 시 반영해 재확인한다.
 
 ## 2. 생성 (허락 후 — 아래 Bash 블록 1회로 실행)
-URL=$(gh issue create --repo suseong01/bite-backend --title '<제목>' --label "<라벨>" --assignee @me --body-file - << 'ISSUE_BODY_EOF' | tr -d '\r'
+URL=$(gh issue create --repo suseong01/bite-frontend --title '<제목>' --label "<라벨>" --assignee @me --body-file - << 'ISSUE_BODY_EOF' | tr -d '\r'
 <본문>
 ISSUE_BODY_EOF
 )
@@ -49,17 +49,17 @@ NUM=${URL##*/}
 [ -z "$NUM" ] && { echo "ERROR: 이슈 생성 실패"; exit 1; }
 echo "ISSUE: #$NUM $URL"
 
-gh api -X PATCH "repos/suseong01/bite-backend/issues/$NUM" -f type="<Type>" || echo "WARN: type 지정 실패"
+gh api -X PATCH "repos/suseong01/bite-frontend/issues/$NUM" -f type="<Type>" || echo "WARN: type 지정 실패"
 
-ITEM_ID=$(gh project item-add 1 --owner suseong01 --url "$URL" --format json -q .id | tr -d '\r')
-gh project item-edit --id "$ITEM_ID" --project-id PVT_kwDOFdZf3M4BvK39 --field-id PVTSSF_lADOFdZf3M4BvK39zhtMGak --single-select-option-id f75ad846
+ITEM_ID=$(gh project item-add 2 --owner suseong01 --url "$URL" --format json -q .id | tr -d '\r')
+gh project item-edit --id "$ITEM_ID" --project-id PVT_kwDOFdZf3M4BwEgO --field-id PVTSSF_lADOFdZf3M4BwEgOzhuCPQw --single-select-option-id f75ad846
 
-gh api --method POST "repos/suseong01/bite-backend/issues/$NUM/issue-field-values" --input - << 'FIELD_JSON_EOF'
+gh api --method POST "repos/suseong01/bite-frontend/issues/$NUM/issue-field-values" --input - << 'FIELD_JSON_EOF'
 {"issue_field_values":[{"field_id":51037085,"value":"<Priority>"},{"field_id":51037088,"value":"<Effort>"}]}
 FIELD_JSON_EOF
 
 if [ -z "$(git status --porcelain)" ]; then
-gh issue develop "$NUM" --repo suseong01/bite-backend --name "<prefix>/#$NUM-<영문슬러그>" --base develop --checkout
+gh issue develop "$NUM" --repo suseong01/bite-frontend --name "<prefix>/#$NUM-<영문슬러그>" --base develop --checkout
 else
 echo "SKIP_BRANCH: 커밋되지 않은 변경사항이 있어 브랜치를 만들지 않았습니다."
 fi
