@@ -18,16 +18,17 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 ## 먼저 읽을 문서
 | 이럴 때 | 읽을 파일 |
 | --- | --- |
+| 파일을 만들거나 위치를 정할 때, 다른 도메인의 기능이 필요할 때 | `docs/architecture.md` (도메인 소유권, import 규칙, 폴더 구조) |
 | 기능의 의미를 알아야 할 때 | 이슈에 적힌 기능 ID의 `docs/features/<도메인>/FUNC-<도메인>-<번호>.md` |
-| API를 호출할 때 | 이슈에 적힌 API ID의 `docs/apis/<도메인>/API-<도메인>-<번호>.md` + 공통 규약 `docs/apis/conventions.md` (응답 형식, 공통 에러 코드, 인증, 시간·ID 형식) |
+| API를 호출할 때 | 이슈에 적힌 API ID의 `docs/apis/<도메인>/API-<도메인>-<번호>.md` + 공통 규약 `docs/apis/conventions.md` |
 | 에러 코드를 처리할 때 | 그 코드가 있는 `docs/apis/<도메인>/error-codes.md`. 어느 도메인 파일인지 모르면 코드 이름으로 `docs/apis/` 아래 `error-codes.md`들을 검색한다 |
 - `docs/features/`, `docs/apis/` 폴더 전체는 읽지 않는다. 이슈에 적힌 ID의 파일과 필요한 도메인의 `error-codes.md`만 읽고, 파일이 없으면 추측하지 말고 묻는다. 폴더 이름은 ID의 도메인을 소문자로 쓴다. 예: `API-AUTH-004` → `docs/apis/auth/API-AUTH-004.md`
+- `docs/apis/`, `docs/features/`는 백엔드 레포(`suseong01/bite-backend`)의 `docs/`를 복사한 것이다. 원본은 백엔드 레포이고, 명세가 바뀌면 이쪽 복사본도 갱신한다.
+- `features/` 문서의 facade·Service·Mapper는 백엔드 구현 용어다. 프론트는 무시하고 화면·API 부분만 본다.
+- `conventions.md`에서는 응답 형식, 에러 코드, 인증, 시각·ID 형식 섹션만 프론트에 해당한다. 필터·예외 처리 구조 같은 서버 구현 섹션은 무시한다.
 - 도메인은 `auth`, `store`, `myp`(마이페이지), `review`, `ranking`, `award`, `follow`, `admin`, `common` 9개다. 백엔드와 같다.
-- 폴더 구조 (`src/`)
-  - `domains/<도메인>/{api,components,stores,types}`
-  - `pages/` — 화면. 여러 도메인을 조합한다.
-  - `shared/{api,components,utils}` — axios 인스턴스·인터셉터, 공통 타입, 공통 UI
-- 도메인끼리 서로의 내부를 직접 import하지 않는다. 같이 쓰는 건 `shared`로 올리거나 `pages/`에서 조합한다.
+- 폴더 구조 (`src/`): `domains/<도메인>/`(api, components, stores, types, `index.ts`), `pages/`(화면, 여러 도메인 조립), `shared/`(공통 API·UI·타입·유틸), `router/`. 자세한 규칙은 `docs/architecture.md`.
+- 다른 도메인은 그 도메인의 `index.ts`에 공개된 것만 import한다. 여러 도메인을 섞는 건 `pages/`가 하고, 같이 쓰는 타입·UI는 `shared/`로 올린다.
 
 ## 코드 스타일
 - ESLint + Prettier를 따른다. 주변 코드의 스타일에 맞춘다.
