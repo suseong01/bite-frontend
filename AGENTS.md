@@ -7,7 +7,7 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 ## 스택
 - Vue 3 · Vite · TypeScript · Vue Router · Pinia · axios
 - 코드 규칙: ESLint + Prettier
-- Node 20.19+ 또는 22.12+ (Vite 요구 사항)
+- Node 22.18+ 또는 24.12+ (`package.json`의 `engines` 기준)
 
 ## 명령
 - 설치: `npm install` / 실행: `npm run dev` (백엔드 8080으로 Vite proxy)
@@ -31,7 +31,7 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 - 다른 도메인은 그 도메인의 `index.ts`에 공개된 것만 import한다. 여러 도메인을 섞는 건 `pages/`가 하고, 같이 쓰는 타입·UI는 `shared/`로 올린다.
 
 ## 코드 스타일
-- ESLint + Prettier를 따른다. 주변 코드의 스타일에 맞춘다.
+- ESLint + Prettier를 따른다. 작은따옴표, 세미콜론 없음, 한 줄 최대 120자, 들여쓰기는 스페이스 2칸. 주변 코드의 스타일에 맞춘다.
 - API 문서 1개 = `api/` 함수 1개. 파일·함수 주석에 근거 API ID를 적는다. 예: `// API-AUTH-004`
 - 화면·스토어 주석에는 근거 기능 ID를 적는다. 예: `// FUNC-REVIEW-003`
 
