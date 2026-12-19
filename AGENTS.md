@@ -11,9 +11,9 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 
 ## 명령
 - 설치: `npm install` / 실행: `npm run dev` (백엔드 8080으로 Vite proxy)
-- 점검: `npm run type-check && npm run lint && npm run build`
+- 점검: `npm run verify` (lint·format 검사 후 type-check·build까지 실행. 검사만 하고 파일은 고치지 않는다). 위반이 나오면 자동 수정 `npm run lint`, `npm run format`으로 고친 뒤 다시 돌린다.
 - 백엔드를 띄워야 실제 API가 동작한다. 아직 구현 안 된 API는 mock으로 개발한다.
-- 작업이 끝나면 `npm run type-check && npm run lint && npm run build`가 통과하는지 확인한다. PR 전에도 필수다.
+- 작업이 끝나면 `npm run verify`가 통과하는지 확인한다. PR 전에도 필수다.
 
 ## 먼저 읽을 문서
 | 이럴 때 | 읽을 파일 |
