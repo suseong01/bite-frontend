@@ -6,12 +6,13 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 
 ## 스택
 - Vue 3 · Vite · TypeScript · Vue Router · Pinia · axios
-- 코드 규칙: ESLint + Prettier
-- Node 22.18+ 또는 24.12+ (`package.json`의 `engines` 기준)
+- 코드 규칙: ESLint + Prettier / 테스트: Vitest
+- Node 24 LTS 권장 (`package.json`의 `engines`는 22.18+ 또는 24.12+). 그 이상 버전도 동작은 하지만 CI는 24 기준이다.
 
 ## 명령
 - 설치: `npm install` / 실행: `npm run dev` (백엔드 8080으로 Vite proxy)
-- 점검: `npm run verify` (lint·format 검사 후 type-check·build까지 실행. 검사만 하고 파일은 고치지 않는다). 위반이 나오면 자동 수정 `npm run lint`, `npm run format`으로 고친 뒤 다시 돌린다.
+- 점검: `npm run verify` (lint·format 검사, 테스트, type-check·build까지 실행. 검사만 하고 파일은 고치지 않는다). 위반이 나오면 자동 수정 `npm run lint`, `npm run format`으로 고친 뒤 다시 돌린다.
+- 테스트: `npm run test`. 테스트 파일은 코드 옆에 `*.test.ts`로 둔다 (예: `shared/api/client.test.ts`). 지금은 로직만 테스트하며, 컴포넌트 테스트용 `@vue/test-utils`·`jsdom` 추가는 사람에게 먼저 묻는다.
 - 백엔드를 띄워야 실제 API가 동작한다. 아직 구현 안 된 API는 mock으로 개발한다.
 - 작업이 끝나면 `npm run verify`가 통과하는지 확인한다. PR 전에도 필수다.
 
