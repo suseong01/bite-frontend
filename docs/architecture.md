@@ -30,6 +30,7 @@
 - **여러 도메인이 같이 쓰는 타입·UI**(예: 가게 카드, 리뷰 카드 객체)는 `shared/`로 올린다. `docs/apis/conventions.md`에서 여러 API가 같이 쓰는 객체로 정의된 것이 후보다.
 - **`shared`**에는 axios 인스턴스·인터셉터, 공통 타입, 공통 UI, 유틸만 둔다. 업무 로직 금지. `shared`는 도메인을 import하지 않는다.
   - 인터셉터가 토큰을 알아야 하는 문제는 연결 구멍으로 푼다. `shared/api`는 토큰을 어떻게 얻는지 모르고, `auth` 도메인(또는 `main.ts`)이 앱 시작 때 한 번 등록한다.
+- **`shared`는 `index.ts`로 import한다.** 예: `import { api, ApiError } from '@/shared/api'`, `import type { PageResponse } from '@/shared/types'`. `index.ts`는 외부에서 쓰는 것만 이름으로 export하고 `export *`는 쓰지 않는다.
 - **라우터**(`src/router/`)는 `pages/`를 import한다. `domains/`와 `shared/`는 `pages/`를 import하지 않는다.
 - **업무 판단은 서버가 한다.** 본인 데이터 확인, 위치 검증, 제재 회원 제한 같은 규칙을 프론트에 구현하지 않고 서버가 준 에러 `code`로 분기한다. 프론트의 입력 검증은 사용 편의(UX)를 위한 것이고 보안 판단이 아니다.
 - **요청·응답 타입**을 분리하고 타입 이름 앞에 도메인을 붙이는 것을 권장한다. 예: `StoreDetailResponse`, `ReviewCreateRequest`.
