@@ -30,7 +30,7 @@
 ## 글꼴·글자 크기 (13개)
 | 변수 | 값 | 역할 |
 | --- | --- | --- |
-| `--font-family` | `'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, sans-serif` | 전체 글꼴 (와이어프레임 28개 보드 공통) |
+| `--font-family` | `'Pretendard Variable', Pretendard, 'Noto Sans KR', system-ui, sans-serif` | 전체 글꼴 (와이어프레임 28개 보드 공통). Pretendard **폰트 파일은 첫 화면 이슈에서 추가**한다(라이선스·woff2·`font-display` 로딩 방식도 그때 정한다). 그전에는 대체 글꼴로 보인다 |
 | `--font-size-caption` | `11px` | 아주 작은 보조 글자 |
 | `--font-size-small` | `12px` | 작은 글자 |
 | `--font-size-body-sm` | `13px` | 가장 많이 쓰인 본문(169회) |
