@@ -23,6 +23,7 @@
 ## 규칙
 - **컴포넌트·페이지**는 axios를 직접 부르지 않는다. 자기 도메인의 `api/` 함수와 `stores/`를 쓴다.
 - **다른 도메인**은 그 도메인의 `index.ts`에 공개된 것만 import한다. 다른 도메인의 내부 경로(`@/domains/store/api/...`)를 직접 import하지 않는다. ESLint `no-restricted-imports`로 막는다.
+- **import 방식**: 같은 도메인 안은 상대 경로, 다른 도메인은 `@/domains/<도메인>`만 쓴다. 도메인 안 파일이 상대 경로로 도메인 밖으로 나가는 것(예: `../../review/api/...`)도 금지하고, `shared/`·`pages/`·`router/`에서도 도메인은 항상 `@/domains/<도메인>` 별칭으로만 가져온다. 규칙은 `eslint.config.ts`에 있다.
 - **`index.ts`**는 다른 곳이 실제로 쓰는 것만 export한다. 필요해질 때 하나씩 만들고, 도메인 전체를 다시 export(barrel)하지 않는다.
 - **`auth`, `common`**은 다른 도메인을 import하지 않는다. 그 밖의 도메인끼리는 호출 방향을 정하지 않지만 순환 import는 만들지 않는다.
 - **여러 도메인을 섞는 일은 `pages/`가 한다.** 예: 가게 상세 화면이 `store`와 `review`를 각각 가져와 조립한다. 한 도메인이 다른 도메인의 화면을 조립하려고 import하지 않는다.
