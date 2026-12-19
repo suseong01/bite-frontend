@@ -1,0 +1,62 @@
+/* 디자인 토큰. 기준과 근거는 docs/design/tokens.md. 화면 코드는 이 변수로만 값을 쓴다. */
+/* 아직 정해지지 않은 값은 "정해지면 채움"으로 비워 둔다. */
+:root {
+  /* 색 */
+  --color-text: #1c1f25;
+  --color-text-sub: #4e535c;
+  --color-text-mute: #8b95a1;
+  --color-text-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sub: #f2f4f6;
+  --color-surface-mute: #f8f9fa;
+  --color-border: #d9dde3;
+  --color-border-sub: #e8ebf0;
+  --color-brand: #3182f6;
+  --color-brand-soft: #e8f3ff;
+  --color-badge-michelin: #8e1b1b;
+  --color-badge-blueribbon: #1e4fa0;
+  --color-rating: #f2a93b;
+  /* --color-danger: 정해지면 채움 */
+
+  /* 글꼴·글자 크기 */
+  --font-family: 'Pretendard Variable', pretendard, 'Noto Sans KR', system-ui, sans-serif;
+  --font-size-caption: 11px;
+  --font-size-small: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 14px;
+  --font-size-body-lg: 15px;
+  --font-size-title-sm: 16px;
+  --font-size-title: 18px;
+  --font-size-heading: 20px;
+  --font-size-heading-lg: 24px;
+  --font-size-display: 30px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-tight: -0.02em;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+
+  /* 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-full: 9999px;
+
+  /* 그림자 */
+  --shadow-tab-underline: inset 0 -3px 0 var(--color-text);
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 15%);
+  --shadow-popover: 0 6px 20px rgb(0 0 0 / 22%);
+
+  /* 크기 */
+  --container-max: 1240px;
+  /* 중간 구간(태블릿) 분기점: 정해지면 채움. 기준 폭은 모바일 390px, 웹 1440px */
+}
