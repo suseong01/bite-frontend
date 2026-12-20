@@ -6,7 +6,7 @@ const route = useRoute()
 </script>
 
 <template>
-  <section class="placeholder">
+  <section class="placeholder page-container">
     <h1 class="placeholder__title">{{ route.meta.title }}</h1>
     <p class="placeholder__text">준비 중인 화면입니다.</p>
   </section>
@@ -14,9 +14,7 @@ const route = useRoute()
 
 <style scoped>
 .placeholder {
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-8);
+  padding: var(--space-8) 0;
 }
 
 .placeholder__title {

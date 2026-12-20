@@ -5,7 +5,7 @@
 
 <template>
   <header class="web-header">
-    <div class="web-header__inner">
+    <div class="web-header__inner page-container">
       <RouterLink to="/search" class="web-header__search">
         <svg
           class="web-header__search-icon"
@@ -31,10 +31,7 @@
 
 <style scoped>
 .web-header__inner {
-  width: 100%;
-  max-width: var(--container-max);
-  margin: 0 auto;
-  padding: var(--space-5) var(--space-9);
+  padding: var(--space-5) 0;
   display: flex;
   align-items: center;
   gap: var(--space-7);
