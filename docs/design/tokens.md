@@ -5,7 +5,7 @@
 - 코드에서는 이 표의 값을 `src/shared/styles/tokens.css`의 CSS 변수로만 쓴다. 화면 코드에 값을 직접 쓰지 않는다.
 - 와이어프레임에 없는 값은 만들지 않고 `정해지면 채움`으로 둔다.
 
-## 색 (18개)
+## 색 (20개)
 | 변수 | 값 | 역할 | 근거 |
 | --- | --- | --- | --- |
 | `--color-text` | `#1C1F25` | 기본 글자, 활성 탭, 어두운 버튼 배경 | 글자색 중 최다(193회) |
@@ -14,6 +14,7 @@
 | `--color-text-inverse` | `#FFFFFF` | 어두운·색 배경 위 글자 | 73회 |
 | `--color-surface` | `#FFFFFF` | 기본 배경, 카드 | 배경 중 최다(117회) |
 | `--color-surface-sub` | `#F2F4F6` | 구역 배경, 칩, 입력창 배경 | 26회 |
+| `--color-surface-selected` | `rgba(25, 31, 40, 0.08)` | 모바일 알약 버튼 선택 배경 |
 | `--color-surface-mute` | `#F8F9FA` | 가장 옅은 구역 배경 | 20회 |
 | `--color-border` | `#D9DDE3` | 구분선, 입력창·카드 테두리 | 45회 |
 | `--color-border-sub` | `#E8EBF0` | 옅은 구분선 | 33회 |
@@ -22,6 +23,8 @@
 | `--color-brand-gradient-start` / `-end` | `#3D9BFF` / `#0050D6` | BITE 로고 그라데이션 | 사이드바·헤더 로고 |
 | `--color-badge-michelin` | `#8E1B1B` | 미슐랭 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-badge-blueribbon` | `#1E4FA0` | 블루리본 뱃지·카드 | 홈 카드, 수상 뱃지 |
+| `--color-text-weak` | `#727780` | 비활성 상단 탭, 안내 링크 | 랭킹 보드 |
+| `--color-badge-bite100` | `#8A6D0B` | BITE 100 뱃지 배경(금색) | 랭킹 보드 순위 행 뱃지 |
 | `--color-rating` | `#F2A93B` | 별점 별 | 별 아이콘 |
 | `--color-danger-soft` | `#FDECEA` | 오류 박스 배경 | 위치 인증 실패 박스 |
 | `--color-danger` | 정해지면 채움 | 오류·실패(위치 인증 실패 등) | 와이어프레임에 색이 없음 |
@@ -48,26 +51,28 @@
 
 - 17·19·22·26·27·32px도 쓰였지만 가까운 단계로 묶었다. 화면 구현 때 보드와 눈으로 비교해 어긋나면 알려 준다.
 
-## 간격 (8개)
+## 간격 (10개)
 | 변수 | 값 |
 | --- | --- |
-| `--space-1` ~ `--space-9` | `4px` `6px` `8px` `12px` `16px` `20px` `24px` `32px` `48px` |
+| `--space-1` ~ `--space-10` | `4px` `6px` `8px` `12px` `16px` `20px` `24px` `32px` `48px` `56px` |
 
 - 보드에서 gap은 6·8·4·10·12px 순으로 많이 쓰였다. 2·3·10·14px은 가까운 단계로 묶었다.
 
-## 모서리 (4개)
+## 모서리 (5개)
 | 변수 | 값 | 쓰임 |
 | --- | --- | --- |
 | `--radius-sm` | `8px` | 작은 요소, 입력창 |
 | `--radius-md` | `12px` | 카드(최다 12px·10px) |
 | `--radius-lg` | `18px` | 큰 카드(홈 컬렉션 카드) |
+| `--radius-xl` | `20px` | 모바일 랭킹 순위 카드 |
 | `--radius-full` | `9999px` | 원형(아바타), 알약 칩 |
 
-## 그림자 (3개)
+## 그림자 (6개)
 | 변수 | 값 | 쓰임 |
 | --- | --- | --- |
 | `--shadow-tab-underline` | `inset 0 -3px 0 var(--color-text)` | 활성 탭 밑줄 |
 | `--shadow-float` | `0 2px 8px rgba(0, 0, 0, 0.15)` | 떠 있는 작은 요소 |
+| `--shadow-card` | `0 1px 3px rgba(25, 31, 40, 0.06)` | 모바일 랭킹 순위 카드 |
 | `--shadow-popover` | `0 6px 20px rgba(0, 0, 0, 0.22)` | 지도 툴팁 |
 
 ## 모션 (1개)
@@ -80,9 +85,16 @@
 | --- | --- | --- |
 | 모바일 기준 폭 | `390px` | 모바일 보드 폭 |
 | 웹 기준 폭 | `1440px` | 웹 보드 폭 |
-| `--container-max` | `1240px` | 웹 본문 최대 폭(홈 헤더 등 3곳) |
+| `--container-max` | `1240px` | 와이어프레임의 웹 본문 정렬 폭(홈 헤더 등 3곳, 좌우 안쪽 여백 48px 포함). 구현에서는 아래 `--container-content`를 쓴다 |
+| `--container-content` | `1080px` | 웹 본문·상단 헤더 최대 폭. **모든 화면이 `page-container` 클래스(`global.css`)로 쓴다.** 와이어프레임 정렬 폭(1240px − 좌우 48px)보다 좌우 32px씩 좁게 사람이 정함 |
+| `--page-gutter` | 웹 `64px` / 모바일 `16px` | 본문·상단 헤더 좌우 여백. 와이어프레임 48px보다 넓게 사람이 정함 |
 | 웹/모바일 분기점 | `768px` | 와이어프레임은 390·1440 두 폭만 있어 사람이 정한 값. 이 폭 미만은 모바일, 이상은 웹 |
 | 태블릿 구간 | 두지 않음 | 웹/모바일 두 가지만 구현한다(사람 결정) |
+
+### 본문 폭 (웹)
+- 웹 화면의 본문과 상단 헤더는 모두 `page-container` 클래스(`src/shared/styles/global.css`)로 폭과 좌우 여백을 맞춘다. 화면마다 폭·여백을 따로 쓰지 않는다.
+- 값은 위 표의 `--container-content`(폭), `--page-gutter`(좌우 여백)다. 와이어프레임의 본문 폭(1240px, 좌우 48px)보다 좁게 사람이 정한 값이다.
+- 모바일은 좌우 여백 `--page-gutter`(16px)만 쓰고, 화면에 따라 가로 전체를 쓰는 줄(필터 줄 등)은 클래스를 쓰지 않는다.
 
 ### 공통 내비게이션 크기 (`와이어프레임` 페이지 기준)
 | 대상 | 값 |
@@ -97,3 +109,29 @@
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
 - 넓은 사이드바(270px)는 이번에 구현하지 않았다.
 - 보드의 `사이드바 · 웹` 폭 284px은 보드 프레임 크기다. 사이드바 본체는 270px이다.
+
+## 랭킹 화면(S05) 크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `랭킹 · 웹`, `랭킹 · 모바일 웹` 보드의 스타일 값. 웹 값이 기본이고, 768px 미만에서 `tokens.css`의 미디어 쿼리가 모바일 값으로 바꾼다.
+- 그 밖에 `--space-10`(56px), `--shadow-tab-underline-brand`(브랜드색 탭 밑줄), `--shadow-fab`(떠 있는 "지도로 보기" 버튼)을 추가했다.
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--font-size-page-title` / `--line-height-page-title` | 27px / 43px | 26px / 1.3 | 화면 제목 |
+| `--font-size-rank-number` | 34px | 26px | 1~3위 순위 숫자(이탤릭, 강조색) |
+| `--font-size-rank-number-sub` | 30px | 24px | 4위부터의 순위 숫자. 보드에는 없고 사람이 정한 값(한 단계 작게) |
+| `--font-size-store-name` | 21px | 17px | 가게 이름 |
+| `--font-size-store-score` | 16px | 14px | 평점 숫자 |
+| `--font-size-store-meta` | 14px | 12px | 리뷰 수·지역·분야 줄 |
+| `--font-size-filter-tab` | 16px | 15px | 지역·음식 종류 탭 |
+| `--font-size-badge-top` / `-mid` / `-bottom` | 8 / 10 / 7px | 4 / 8 / 6px | 원형 뱃지 글자 |
+| `--size-filter-label` | 72px | (숨김, 특화만 표시) | 필터 줄 왼쪽 이름 칸 |
+| `--size-filter-tab-height` | 52px | 46px | 탭 높이 |
+| `--size-chip-height` | 34px | 34px | 칩 높이 |
+| `--size-filter-pill-height` | - | 36px | 모바일 지역·음식 종류 알약 버튼 높이 |
+| `--size-rank-column` | 56px | 30px | 순위 숫자 칸 |
+| `--size-award-badge` | 56px | 30px | 원형 BITE 100 뱃지 |
+| `--size-bookmark-button` | 48px | 44px | 북마크 원형 버튼 |
+| `--size-store-photo-width` / `-height` | 150 × 100px | 112 × 76px | 가게 사진 |
+| `--radius-store-photo` | 10px | 8px | 가게 사진 모서리 |
+
+- 모바일 보드는 `<helmet>` 안 CSS가 템플릿 스타일을 덮어쓴다. 지역·음식 종류는 밑줄 탭이 아니라 알약형 버튼(선택 시 `--color-surface-selected` 배경, 굵은 글자)이고 구분선이 없다. 순위 행은 흰 카드(`--radius-xl` 20px, 좌우 12px 여백, 카드 간격, `--shadow-card`)다.

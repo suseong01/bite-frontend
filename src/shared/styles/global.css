@@ -33,3 +33,10 @@ svg {
   display: block;
   max-width: 100%;
 }
+
+/* 웹 본문 폭. 모든 화면의 본문·상단 헤더가 이 클래스로 폭과 좌우 여백을 맞춘다 (docs/design/tokens.md "본문 폭") */
+.page-container {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--container-content);
+  margin: 0 auto;
+}
