@@ -18,6 +18,7 @@
   --color-badge-michelin: #8e1b1b;
   --color-badge-blueribbon: #1e4fa0;
   --color-rating: #f2a93b;
+  --color-danger-soft: #fdecea;
   /* --color-danger: 정해지면 채움 */
 
   /* 글꼴·글자 크기 */
@@ -79,4 +80,7 @@
   --icon-size-rail: 22px;
   --icon-size-tabbar: 24px;
   --icon-size-search: 16px;
+
+  /* 모션 */
+  --duration-skeleton: 1.4s;
 }
