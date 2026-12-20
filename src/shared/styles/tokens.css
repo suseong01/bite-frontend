@@ -13,6 +13,8 @@
   --color-border-sub: #e8ebf0;
   --color-brand: #3182f6;
   --color-brand-soft: #e8f3ff;
+  --color-brand-gradient-start: #3d9bff;
+  --color-brand-gradient-end: #0050d6;
   --color-badge-michelin: #8e1b1b;
   --color-badge-blueribbon: #1e4fa0;
   --color-rating: #f2a93b;
@@ -44,6 +46,7 @@
   --space-6: 20px;
   --space-7: 24px;
   --space-8: 32px;
+  --space-9: 48px;
 
   /* 모서리 */
   --radius-sm: 8px;

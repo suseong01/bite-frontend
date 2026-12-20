@@ -5,7 +5,7 @@
 - 코드에서는 이 표의 값을 `src/shared/styles/tokens.css`의 CSS 변수로만 쓴다. 화면 코드에 값을 직접 쓰지 않는다.
 - 와이어프레임에 없는 값은 만들지 않고 `정해지면 채움`으로 둔다.
 
-## 색 (15개)
+## 색 (17개)
 | 변수 | 값 | 역할 | 근거 |
 | --- | --- | --- | --- |
 | `--color-text` | `#1C1F25` | 기본 글자, 활성 탭, 어두운 버튼 배경 | 글자색 중 최다(193회) |
@@ -19,6 +19,7 @@
 | `--color-border-sub` | `#E8EBF0` | 옅은 구분선 | 33회 |
 | `--color-brand` | `#3182F6` | 강조(BITE 100 카드, 새 리뷰 점) | 홈 카드·점에 사용 |
 | `--color-brand-soft` | `#E8F3FF` | 강조의 옅은 배경 | 홈 점 테두리에 사용 |
+| `--color-brand-gradient-start` / `-end` | `#3D9BFF` / `#0050D6` | BITE 로고 그라데이션 | 사이드바·헤더 로고 |
 | `--color-badge-michelin` | `#8E1B1B` | 미슐랭 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-badge-blueribbon` | `#1E4FA0` | 블루리본 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-rating` | `#F2A93B` | 별점 별 | 별 아이콘 |
@@ -49,7 +50,7 @@
 ## 간격 (8개)
 | 변수 | 값 |
 | --- | --- |
-| `--space-1` ~ `--space-8` | `4px` `6px` `8px` `12px` `16px` `20px` `24px` `32px` |
+| `--space-1` ~ `--space-9` | `4px` `6px` `8px` `12px` `16px` `20px` `24px` `32px` `48px` |
 
 - 보드에서 gap은 6·8·4·10·12px 순으로 많이 쓰였다. 2·3·10·14px은 가까운 단계로 묶었다.
 
@@ -87,6 +88,6 @@
 
 - 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
-- 웹 헤더 좌우 안쪽 여백은 보드가 48px이지만 간격 토큰 최대가 32px(`--space-8`)라 `--space-8`을 썼다. 48px이 맞으면 `--space-9`를 추가하자.
+- 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
 - 넓은 사이드바(270px)는 이번에 구현하지 않았다.
 - 보드의 `사이드바 · 웹` 폭 284px은 보드 프레임 크기다. 사이드바 본체는 270px이다.

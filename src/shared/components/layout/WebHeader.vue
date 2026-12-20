@@ -34,7 +34,7 @@
   width: 100%;
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: var(--space-5) var(--space-8);
+  padding: var(--space-5) var(--space-9);
   display: flex;
   align-items: center;
   gap: var(--space-7);
