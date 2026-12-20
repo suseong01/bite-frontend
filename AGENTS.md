@@ -59,8 +59,7 @@ BITE의 프론트엔드. 방문한 사람만 리뷰를 쓸 수 있는 맛집 리
 - 이미 있는 부품은 새로 만들지 않고 가져다 쓴다. `docs/design/components.md`의 이름을 참고한다.
 
 ### 본문 폭 (웹)
-- 웹 화면의 본문과 상단 헤더는 `page-container` 클래스(`src/shared/styles/global.css`)로 폭과 좌우 여백을 맞춘다. 폭은 `--container-content`, 좌우 여백은 `--page-gutter`다.
-- 와이어프레임의 본문 폭(1240px, 좌우 48px)보다 좁게 사람이 정한 값이다. 화면마다 폭·여백을 따로 쓰지 않는다. 기준은 `docs/design/tokens.md` "반응형·크기".
+- 웹 화면의 본문·상단 헤더 폭과 좌우 여백은 `page-container` 클래스로 맞춘다. 값과 기준은 `docs/design/tokens.md` "본문 폭 (웹)"을 읽는다.
 
 ### 화면 상태·반응형
 - 화면마다 로딩·성공·빈 목록·오류 상태를 만든다. 오류는 응답의 `code`로 분기한다.
