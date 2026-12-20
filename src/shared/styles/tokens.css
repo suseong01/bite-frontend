@@ -13,6 +13,8 @@
   --color-border-sub: #e8ebf0;
   --color-brand: #3182f6;
   --color-brand-soft: #e8f3ff;
+  --color-brand-gradient-start: #3d9bff;
+  --color-brand-gradient-end: #0050d6;
   --color-badge-michelin: #8e1b1b;
   --color-badge-blueribbon: #1e4fa0;
   --color-rating: #f2a93b;
@@ -44,6 +46,7 @@
   --space-6: 20px;
   --space-7: 24px;
   --space-8: 32px;
+  --space-9: 48px;
 
   /* 모서리 */
   --radius-sm: 8px;
@@ -58,5 +61,22 @@
 
   /* 크기 */
   --container-max: 1240px;
-  /* 중간 구간(태블릿) 분기점: 정해지면 채움. 기준 폭은 모바일 390px, 웹 1440px */
+  /* 웹/모바일 분기점은 768px (태블릿 구간은 두지 않음). 미디어 쿼리는 CSS 변수를 못 쓰므로
+     shared/components/layout/AppLayout.vue 한 곳에만 값을 직접 쓴다. 기준 폭은 모바일 390px, 웹 1440px */
+
+  /* 공통 내비게이션 (docs/design/tokens.md "공통 내비게이션 크기") */
+  --sidebar-rail-width: 76px;
+  --rail-logo-height: 84px;
+  --header-height-mobile: 48px;
+  --tabbar-height: 84px;
+  --tabbar-pill-height: 60px;
+  --radius-pill: 30px;
+  --color-tabbar-bg: rgb(255 255 255 / 95%);
+  --color-tabbar-border: rgb(25 31 40 / 8%);
+  --shadow-tabbar: 0 8px 32px rgb(25 31 40 / 12%);
+  --control-height-field: 48px;
+  --control-height-button: 40px;
+  --icon-size-rail: 22px;
+  --icon-size-tabbar: 24px;
+  --icon-size-search: 16px;
 }

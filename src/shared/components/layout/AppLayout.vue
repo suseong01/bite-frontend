@@ -1,0 +1,57 @@
+<script setup lang="ts">
+// 공통 레이아웃: 웹(레일 + 헤더) / 모바일(헤더 + 하단 바). 화면은 <RouterView />로 들어온다.
+import MobileHeader from './MobileHeader.vue'
+import MobileTabBar from './MobileTabBar.vue'
+import SideRail from './SideRail.vue'
+import WebHeader from './WebHeader.vue'
+</script>
+
+<template>
+  <div class="app-layout">
+    <SideRail class="app-layout__rail" />
+    <div class="app-layout__main">
+      <WebHeader class="app-layout__web-header" />
+      <MobileHeader class="app-layout__mobile-header" />
+      <main class="app-layout__content"><RouterView /></main>
+    </div>
+    <MobileTabBar class="app-layout__tab-bar" />
+  </div>
+</template>
+
+<style scoped>
+/* 모바일(기본) */
+.app-layout .app-layout__rail,
+.app-layout .app-layout__web-header {
+  display: none;
+}
+
+.app-layout__content {
+  padding-bottom: var(--tabbar-height);
+}
+
+/* 웹. 분기점 768px은 tokens.css 주석 참고. 미디어 쿼리는 CSS 변수를 쓸 수 없어 여기서만 값을 직접 쓴다. */
+@media (min-width: 768px) {
+  .app-layout {
+    display: flex;
+  }
+
+  .app-layout .app-layout__rail,
+  .app-layout .app-layout__web-header {
+    display: flex;
+  }
+
+  .app-layout__main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-layout .app-layout__mobile-header,
+  .app-layout .app-layout__tab-bar {
+    display: none;
+  }
+
+  .app-layout__content {
+    padding-bottom: 0;
+  }
+}
+</style>
