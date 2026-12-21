@@ -14,7 +14,6 @@ export interface StoreCard {
   roadAddress: string | null
   thumbnailUrl: string | null
   weightedScore: number | null
-  rawAvg: number | null
   reviewCount: number
   status: 'OPEN' | 'SUSPENDED' | 'CLOSED'
   badges: StoreBadges
