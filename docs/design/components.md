@@ -20,16 +20,18 @@
 | 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전 / 입력됨 |
 | 홈 컬렉션 카드 | S01 | BITE 100(큰 카드), 미슐랭, 블루리본, 신상 오픈 | 기본. 구현됨(`pages/home/HomeHero.vue`, 라멘 카드 포함) |
 | 테마·카테고리 타일 | S01 | 특화 카테고리, 테마 타일(오마카세·혼밥 등), 카테고리 아이콘 | 특화 카테고리만 홈 컬렉션 카드로 구현. 테마 카드는 빼기로 했고, 카테고리 아이콘은 보드에서 숨겨져 있어 만들지 않았다 |
-| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. SDK 로더는 `shared/utils/kakaoMap.ts`) |
+| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. `explorable`이면 핀 누르기·핀 묶기·보이는 범위 알림(S03). SDK 로더는 `shared/utils/kakaoMap.ts`) |
 | 지도 툴팁 | S13 | 지역 핀 설명 | 열림 / 닫힘 |
-| 입력창 | S02, S08, S14 | 검색, 먹은 메뉴, 리뷰 내용, 팔로우 닉네임 검색 | 기본. 오류·비활성 미확인 |
+| 입력창 | S02, S08, S14 | 검색, 먹은 메뉴, 리뷰 내용, 팔로우 닉네임 검색 | 기본. 오류·비활성 미확인. 검색만 구현됨(`shared/components/layout/SearchField.vue`) |
 | 버튼 | 모든 화면 | 주요(어두운 배경), 보조(테두리), 저장·리뷰 쓰기, "현재 위치로 인증", "리뷰 등록" | 기본. 비활성·로딩 미확인 |
 | 사진 그리드·사진 추가 | S04, S08 | 사진 전체 보기, 사진 추가 | 사진 없음 / 있음. S04 격자는 구현됨(`domains/store/components/StorePhotoGallery.vue`: 웹 격자 / 모바일 가로 넘김) |
 | 위치 인증 상태 박스 | 위치 인증, S08 | 인증 전 / 실패(거리 표시) / 인증됨 | 3가지 모두 보임 |
 | 빈 상태 안내(`EmptyState`) | S02, S05, S14, 저장 | 가운데 정렬(아이콘 + 문구 + 이동 링크, S14) / 한 줄 문구(`inline`, S02) | 빈 목록. S05 문구는 "조건에 맞는 랭킹이 아직 없어요"(보드에 없어 사람이 정함) |
 | 로딩 스켈레톤(`LoadingState`, `SkeletonBlock`) | 모든 화면 | 회색 틀을 화면 모양에 맞게 조합. 와이어프레임에 없어 사람이 정한 것 | 로딩 |
 | 오류 안내(`ErrorState`) | 모든 화면 | 옅은 빨간 박스(제목 선택 + API message + "다시 시도" 버튼). 기준은 위치 인증 실패 박스. 오류 강조색은 미정 | 오류 |
-| 최근 검색어·최근 본 가게 목록 | S02 | 최근 검색어(전체 삭제), 최근 본 가게(전체 보기) | 값 있음. 비어 있음 미확인 |
+| 최근 검색어·최근 본 가게 목록 | S02 | 최근 검색어(하나씩·전체 삭제), 최근 본 가게(가로 넘김) | 값 있음. 비어 있으면 구역을 숨긴다. 구현됨(`pages/SearchPage.vue`) |
+| 검색 결과 카드 | S03 | 웹 / 모바일 | 지도에서 고름, 휴업 중, 내 주변 거리. 구현됨(`domains/store/components/StoreResultCard.vue`) |
+| 필터 선택 창 | S03 | 정렬·지역·음식 종류·평점·리뷰 수 | 보드에 없어 사람이 정함. 구현됨(`pages/explore/FilterDialog.vue`, 틀은 `InfoDialog`) |
 | 로그인·가입 팝업 | S10 | 방법 선택 / 로그인 폼 / 가입 폼 | 구현됨(`pages/AuthModal.vue`, 틀은 `InfoDialog`의 `blurred`, 내용은 `domains/auth/components/AuthMethods.vue`·`LoginForm.vue`·`SignupForm.vue`) |
 | 헤더 계정 표시 | 웹 헤더 | 프로필 사진 + 닉네임 | 로그인 후. 구현됨(`domains/auth/components/HeaderAccount.vue`) |
 | 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
