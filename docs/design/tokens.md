@@ -110,6 +110,7 @@
 
 - 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
+- 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 누르는 영역 높이는 `--control-height-field`(48px)다(사람이 정함).
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
 - 넓은 사이드바(270px)는 이번에 구현하지 않았다.
 - 보드의 `사이드바 · 웹` 폭 284px은 보드 프레임 크기다. 사이드바 본체는 270px이다.

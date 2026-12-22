@@ -94,6 +94,7 @@
   --shadow-tabbar: 0 8px 32px rgb(25 31 40 / 12%);
   --control-height-field: 48px;
   --control-height-button: 40px;
+  --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
   --icon-size-rail: 22px;
   --icon-size-tabbar: 24px;
   --icon-size-search: 16px;
