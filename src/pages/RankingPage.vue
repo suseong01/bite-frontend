@@ -7,6 +7,7 @@ import { fetchCategories, fetchRegions, type CategoryNode, type RegionNode } fro
 import { fetchRankings, RankingRow, type RankingResponse } from '@/domains/ranking'
 import { ApiError } from '@/shared/api'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { shortRegionName } from '@/shared/utils/regionName'
 
 import {
   ALL_CATEGORY_ID,
@@ -18,7 +19,6 @@ import {
   findSeoul,
   type RankingFilter,
 } from './ranking/rankingFilter'
-import { shortRegionName } from './ranking/regionName'
 
 const root = ref<RegionNode | null>(null)
 const categories = ref<CategoryNode[]>([])
@@ -44,6 +44,8 @@ const guList = computed(() => {
 const specialties = computed(() => categories.value.find((c) => c.categoryId === filter.categoryId)?.children ?? [])
 const title = computed(() => (root.value ? buildTitle(filter, root.value, categories.value) : ''))
 const items = computed(() => ranking.value?.items ?? [])
+// 필터가 아니라 받아 온 응답 기준이라 화면의 목록과 어긋나지 않는다.
+const nationwide = computed(() => ranking.value?.region.regionId === root.value?.regionId)
 const shown = computed(() => visibleItems(items.value, expanded.value))
 
 function messageOf(error: unknown): string {
@@ -238,7 +240,7 @@ onMounted(async () => {
       <EmptyState v-else-if="!items.length" message="조건에 맞는 랭킹이 아직 없어요" />
       <template v-else>
         <ol class="ranking-page__rows">
-          <RankingRow v-for="item in shown" :key="item.store.storeId" :item="item" />
+          <RankingRow v-for="item in shown" :key="item.store.storeId" :item="item" :nationwide="nationwide" />
         </ol>
         <button v-if="hasMore(items, expanded)" type="button" class="ranking-page__more" @click="expanded = true">
           7위부터 더 보기

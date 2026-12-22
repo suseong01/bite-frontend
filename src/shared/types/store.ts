@@ -11,6 +11,7 @@ export interface StoreCard {
   categoryName: string
   specialtyName: string | null
   regionName: string
+  areaName: string | null
   roadAddress: string | null
   thumbnailUrl: string | null
   weightedScore: number | null

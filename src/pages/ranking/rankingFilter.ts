@@ -1,7 +1,6 @@
 // FUNC-RANKING-003 랭킹 화면의 필터 상태 → 요청 값·제목·목록 분리. 화면(RankingPage)이 쓰는 순수 로직.
 import type { CategoryNode, RegionNode } from '@/domains/common'
-
-import { shortRegionName } from './regionName'
+import { shortRegionName } from '@/shared/utils/regionName'
 
 export const PREVIEW_COUNT = 6
 export const ALL_CATEGORY_ID = 0
