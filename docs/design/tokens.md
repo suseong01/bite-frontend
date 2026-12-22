@@ -203,3 +203,23 @@
 | `--size-trend-width` / `-height`, `--font-size-trend-number` | 150 × 200px, 64px | 132 × 184px, 56px | 트렌드 카드 |
 | `--size-live-card` / `--size-live-thumb` / `--size-live-dot` | 320 / 72 / 10px | 260 / 60 / 10px | 리뷰 띠 |
 | `--duration-marquee-item` | 10s | 6.3s | 리뷰 띠에서 카드 하나가 지나가는 시간 |
+
+## MY 화면(S09) 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `MY · 웹`, `MY · 모바일 웹` 보드(버전 `1797956838-c2f4`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-avatar-figure` | `#C9C2B9` | 사진이 없을 때 아바타 실루엣 |
+| `--color-chart-bar` | `#CFC8BF` | 별점 분포의 기본 막대(가장 많은 구간은 `--color-brand`) |
+| `--color-compare-text` | `#0043A8` | BITE 평균 비교 문구 |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--size-my-width` | 680px | (화면 폭) | 본문 내용 폭 |
+| `--size-my-avatar` / `--size-avatar-badge` | 76 / 26px | 60 / 22px | 프로필 사진, 카메라 배지 |
+| `--font-size-my-title` | 27px | 22px | "MY" 제목 |
+| `--font-size-profile-name` / `--font-size-my-section` | 22 / 19px | 18 / 17px | 닉네임, "내 평점" |
+| `--font-size-my-rating` / `--size-my-rating-star` | 56 / 42px | 44 / 30px | 평균 평점과 별 |
+| `--size-rating-chart` | 180px | 150px | 별점 분포 그래프 높이 |
+
+- 비교 문구 배경(`#FBEDEA`)은 `--color-danger-soft`, "수정" 버튼 색(`#F3F4F6`)은 `--color-surface-sub`, 보드의 강조색(`#0070FF`)은 `--color-brand`를 쓴다.
