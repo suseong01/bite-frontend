@@ -23,6 +23,8 @@
   --color-badge-bite100: #8a6d0b;
   --color-rating: #f2a93b;
   --color-danger-soft: #fdecea;
+  --color-streak-bg: #fff4d6;
+  --color-streak-text: #7a5a00;
   --color-overlay: rgb(0 0 0 / 45%); /* 사진 위 글자 배경 */
   /* --color-danger: 정해지면 채움 */
 
@@ -132,6 +134,13 @@
   --size-dialog-width: 400px;
   --size-dialog-min-height: 240px;
 
+  /* BITE 100 화면 (S06) 크기. 모바일 값은 아래 미디어 쿼리에서 바꾼다 */
+  --size-award-card-badge: 36px;
+  --font-size-card-badge-top: 6px;
+  --font-size-card-badge-text: 7px;
+  --size-award-photo-width: 110px;
+  --size-award-photo-height: 72px;
+
   /* 호버 */
   --filter-hover: brightness(0.94);
 
@@ -165,5 +174,10 @@
     --size-avatar: 52px;
     --size-avatar-sm: 36px;
     --size-info-label: 88px;
+    --size-award-card-badge: 32px;
+    --font-size-card-badge-top: 4px;
+    --font-size-card-badge-text: 6px;
+    --size-award-photo-width: 84px;
+    --size-award-photo-height: 56px;
   }
 }
