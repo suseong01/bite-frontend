@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // S09 MY (FUNC-AUTH-005, 008, 009, 011, FUNC-MYP-011). 디자인 기준: 와이어프레임 `MY · 웹`/`MY · 모바일 웹`
 // 쓰는 API: API-AUTH-003, 005, 006, 009, 010, 011, 014, 015, 016, API-MYP-012
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { fetchMe, logout, type Me, ProfileCard, ProfileEditDialog, useAuthStore, WithdrawDialog } from '@/domains/auth'
@@ -19,6 +19,16 @@ const stats = useLoad(fetchRatingStats)
 // 재발급까지 실패하면 UNAUTHORIZED·TOKEN_EXPIRED가 그대로 온다
 const loginRequired = computed(() => ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(me.errorCode.value))
 
+// 이 화면 위의 팝업에서 로그인하면 다시 불러온다
+watch(
+  () => auth.member,
+  (member) => {
+    if (!member || !loginRequired.value) return
+    void me.load()
+    void stats.load()
+  },
+)
+
 const editOpen = ref(false)
 const withdrawOpen = ref(false)
 const logoutError = ref('')
@@ -26,6 +36,8 @@ const loggingOut = ref(false)
 
 function applyChange(patch: Partial<Me>) {
   if (me.data.value) me.data.value = { ...me.data.value, ...patch }
+  if (patch.nickname !== undefined) auth.updateMember({ nickname: patch.nickname })
+  if (patch.profileImageUrl !== undefined) auth.updateMember({ profileImageUrl: patch.profileImageUrl })
 }
 
 function leave() {
@@ -83,7 +95,13 @@ onMounted(() => {
         </div>
       </header>
 
-      <EmptyState v-if="loginRequired" class="my-page__card" message="로그인이 필요해요" />
+      <EmptyState
+        v-if="loginRequired"
+        class="my-page__card"
+        message="로그인이 필요해요"
+        action-label="로그인"
+        action-to="/my?auth=login"
+      />
       <template v-else>
         <div class="my-page__profile">
           <LoadingState v-if="me.loading.value">

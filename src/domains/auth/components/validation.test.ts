@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest'
 
-import { newPasswordError, nicknameError } from './validation'
+import { emailError, newPasswordError, nicknameError } from './validation'
+
+describe('emailError', () => {
+  it('이메일 형식과 255자 제한을 확인한다', () => {
+    expect(emailError(' bite@example.com ')).toBe('')
+    expect(emailError('bite@example')).not.toBe('')
+    expect(emailError('bite example.com')).not.toBe('')
+    expect(emailError(`${'a'.repeat(250)}@b.com`)).not.toBe('')
+  })
+})
 
 describe('nicknameError', () => {
   it('앞뒤 공백을 뺀 2~30자만 허용한다', () => {

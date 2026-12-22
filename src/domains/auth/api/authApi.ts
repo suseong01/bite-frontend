@@ -1,6 +1,27 @@
 import { api, UPLOAD_TIMEOUT_MS } from '@/shared/api'
 
-import type { Me, TokenResponse } from '../types/auth'
+import type { LoginRequest, Me, SignupRequest, SignupResponse, TokenResponse } from '../types/auth'
+
+// API-AUTH-001 자체 회원가입
+export function signup(body: SignupRequest): Promise<SignupResponse> {
+  return api.post<SignupResponse>('/api/members', body)
+}
+
+// API-AUTH-002 이메일 중복 확인
+export async function checkEmail(email: string): Promise<boolean> {
+  const data = await api.get<{ available: boolean }>('/api/members/check-email', { params: { email } })
+  return data.available
+}
+
+// API-AUTH-004 로그인
+export function login(body: LoginRequest): Promise<TokenResponse> {
+  return api.post<TokenResponse>('/api/auth/login', body)
+}
+
+// API-AUTH-007 구글 로그인 화면으로 이동 (axios로 부르지 않는다)
+export function startGoogleLogin(): void {
+  window.location.href = '/oauth2/authorization/google'
+}
 
 // API-AUTH-003 닉네임 중복 확인
 export async function checkNickname(nickname: string): Promise<boolean> {

@@ -2,11 +2,12 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import AwardPage from '@/pages/AwardPage.vue'
 import HomePage from '@/pages/HomePage.vue'
+import MainLayout from '@/pages/MainLayout.vue'
 import MyPage from '@/pages/MyPage.vue'
+import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
-import AppLayout from '@/shared/components/layout/AppLayout.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -16,13 +17,17 @@ declare module 'vue-router' {
   }
 }
 
-// 모든 화면은 공통 레이아웃 안에 들어간다. 실제 화면이 생기면 PlaceholderPage를 교체한다.
+// 구글 로그인 콜백만 빼고 모든 화면은 공통 레이아웃 안에 들어간다. 실제 화면이 생기면 PlaceholderPage를 교체한다.
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
+    // S10 로그인·가입은 화면 위의 팝업이다. 백엔드가 보내는 /login?errorCode= 도 홈 위의 팝업으로 연다
+    { path: '/login', redirect: (to) => ({ path: '/', query: { ...to.query, auth: 'login' } }) },
+    { path: '/signup', redirect: (to) => ({ path: '/', query: { ...to.query, auth: 'signup' } }) },
+    { path: '/oauth/callback', name: 'oauth-callback', component: OauthCallbackPage }, // S10
     {
       path: '/',
-      component: AppLayout,
+      component: MainLayout,
       children: [
         { path: '', name: 'home', component: HomePage, meta: { title: '홈' } }, // S01
         { path: 'search', name: 'search', component: PlaceholderPage, meta: { title: '검색' } }, // S02

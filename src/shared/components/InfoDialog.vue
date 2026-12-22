@@ -1,9 +1,10 @@
 <script setup lang="ts">
 // 팝업 (S05 순위 기준, S06 선정 기준, S09 수정·탈퇴). 와이어프레임에 없어 사람이 정한 모양이고 본문은 slot으로 넣는다.
+// `blurred`면 뒷배경을 흐리게 한다 (S10 로그인·가입).
 // <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
-import { useTemplateRef, watch } from 'vue'
+import { onMounted, useTemplateRef, watch } from 'vue'
 
-const props = defineProps<{ open: boolean; title: string }>()
+const props = defineProps<{ open: boolean; title: string; blurred?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -16,6 +17,11 @@ watch(
   },
 )
 
+// 처음부터 열린 채로 그려지는 경우(주소로 바로 들어온 때)
+onMounted(() => {
+  if (props.open) dialog.value?.showModal()
+})
+
 // 바깥(backdrop)을 누르면 target이 dialog 자신이다. 안쪽은 info-dialog__panel이 다 덮는다.
 function closeOnBackdrop(event: MouseEvent) {
   if (event.target === dialog.value) dialog.value?.close()
@@ -23,7 +29,14 @@ function closeOnBackdrop(event: MouseEvent) {
 </script>
 
 <template>
-  <dialog ref="dialog" class="info-dialog" :aria-label="title" @click="closeOnBackdrop" @close="emit('close')">
+  <dialog
+    ref="dialog"
+    class="info-dialog"
+    :class="{ 'info-dialog--blurred': blurred }"
+    :aria-label="title"
+    @click="closeOnBackdrop"
+    @close="emit('close')"
+  >
     <div class="info-dialog__panel">
       <button type="button" class="info-dialog__close" aria-label="닫기" @click="dialog?.close()">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
@@ -48,6 +61,15 @@ function closeOnBackdrop(event: MouseEvent) {
 
 .info-dialog::backdrop {
   background: var(--color-overlay);
+}
+
+.info-dialog--blurred::backdrop {
+  backdrop-filter: blur(var(--blur-backdrop));
+}
+
+.info-dialog--blurred .info-dialog__body {
+  gap: var(--space-6);
+  padding: 0 var(--space-6) var(--space-7);
 }
 
 .info-dialog__panel {

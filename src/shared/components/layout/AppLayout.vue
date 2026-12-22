@@ -14,7 +14,9 @@ const route = useRoute()
   <div class="app-layout">
     <SideRail class="app-layout__rail" />
     <div class="app-layout__main">
-      <WebHeader class="app-layout__web-header" />
+      <WebHeader class="app-layout__web-header">
+        <template v-if="$slots['header-actions']" #actions><slot name="header-actions" /></template>
+      </WebHeader>
       <MobileHeader v-if="!route.meta.hideMobileHeader" class="app-layout__mobile-header" />
       <main class="app-layout__content"><RouterView /></main>
     </div>
