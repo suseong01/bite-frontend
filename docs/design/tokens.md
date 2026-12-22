@@ -152,5 +152,9 @@
 | `--size-info-label` | 120px | 88px | 정보 행 이름 칸 |
 | `--size-icon-button` | - | 44px | 사진 위 뒤로 버튼 |
 | `--control-height-cta` | 52px | 52px | 저장·리뷰 쓰기 버튼 |
+| `--size-detail-map-preview` | 180px | 150px | 홈 탭 지도 높이 |
+| `--size-detail-map` | 460px | 380px | 지도 탭 지도 높이 |
+| `--size-map-pin` | 30px | 26px | 지도 핀 |
+| `--size-map-pin-lg` | 36px | 32px | 지도 탭의 큰 핀 |
 
 - 보드의 순위 뱃지 색(`#0058CC` / `#E8F1FF`)은 `--color-brand-gradient-end` / `--color-brand-soft`로, 모서리 16·24px은 `--radius-lg`·`--radius-xl`로 가깝게 맞췄다.
