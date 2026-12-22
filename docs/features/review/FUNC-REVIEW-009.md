@@ -19,7 +19,7 @@
 2. review ⋈ store ⋈ category ⋈ region을 member_id = 로그인 회원으로 조회한다. 숨김 리뷰도 포함한다.
 3. 필터: year(KST 작성 연도), store.category_id, rating 구간(양 끝 포함).
 4. 정렬 후 같은 값은 reviewId 내림차순.
-5. 카드마다 메뉴·사진, status, store{storeId, name, categoryName, regionName, status, lat, lng}를 담는다.
+5. 카드마다 메뉴·사진, status, store{storeId, name, categoryName, regionName, areaName, status, lat, lng}를 담는다. areaName은 [FUNC-COMMON-004](../common/FUNC-COMMON-004.md) 규칙으로 주소에서 계산한다.
 
 ## 대체 및 예외 흐름
 | 상황 | 처리 | 에러 코드 |
@@ -46,7 +46,7 @@
 - 후행: [FUNC-MYP-009](../myp/FUNC-MYP-009.md), [FUNC-REVIEW-003](FUNC-REVIEW-003.md) 리뷰 수정, [FUNC-REVIEW-004](FUNC-REVIEW-004.md) 리뷰 삭제
 - 연관: [FUNC-MYP-011](../myp/FUNC-MYP-011.md)(분포 막대 → 별점 구간 필터)
 - 결합 API: [API-REVIEW-009](../../apis/review/API-REVIEW-009.md) (GET /api/me/reviews)
-- 다른 기능의 책임: 타인의 리뷰 목록은 FOLLOW 도메인 리뷰어 프로필([FUNC-FOLLOW-003](../follow/FUNC-FOLLOW-003.md), 확장)이 맡는다.
+- 다른 기능의 책임: 타인의 리뷰 목록은 FOLLOW 도메인 리뷰어 프로필([FUNC-FOLLOW-003](../follow/FUNC-FOLLOW-003.md))이 맡는다.
 
 ## 수용 기준
 - AC-REVIEW-009-01: 본인 리뷰만 나오며 숨김 리뷰는 status=HIDDEN으로 포함된다.

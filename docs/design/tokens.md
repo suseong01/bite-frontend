@@ -28,10 +28,13 @@
 | `--color-rating` | `#F2A93B` | 별점 별 | 별 아이콘 |
 | `--color-danger-soft` | `#FDECEA` | 오류 박스 배경 | 위치 인증 실패 박스 |
 | `--color-overlay` | `rgb(0 0 0 / 45%)` | 사진 위 글자 배경 | 가게 상세 모바일 사진 장수 표시 |
+| `--color-streak-bg` / `--color-streak-text` | `#FFF4D6` / `#7A5A00` | "n년 연속 선정" 표시 | BITE 100 보드 |
 | `--color-danger` | 정해지면 채움 | 오류·실패(위치 인증 실패 등) | 와이어프레임에 색이 없음 |
 
 - 성공·경고 색, 다크 모드는 와이어프레임에 없어 정해지면 채운다.
 - `#3182F6`(BITE 100 카드)와 같은 파랑 계열로 `#0070FF`, `#0058CC`도 보이지만 역할을 확정할 수 없어 뺐다.
+
+- 이 표 밖에 호버 배경 `--color-surface-hover`(`#E5E8EB`, 웹 헤더 검색바)와 `--filter-hover`(`brightness(0.94)`, 파란 버튼 호버)를 추가했다. 값은 `랭킹 · 웹` 보드의 호버 스타일이다.
 
 ## 글꼴·글자 크기 (13개)
 | 변수 | 값 | 역할 |
@@ -138,6 +141,20 @@
 
 - 모바일 보드는 `<helmet>` 안 CSS가 템플릿 스타일을 덮어쓴다. 지역·음식 종류는 밑줄 탭이 아니라 알약형 버튼(선택 시 `--color-surface-selected` 배경, 굵은 글자)이고 구분선이 없다. 순위 행은 흰 카드(`--radius-xl` 20px, 좌우 12px 여백, 카드 간격, `--shadow-card`)다.
 
+- 순위 기준 팝업은 와이어프레임에 없어 사람이 정한 값을 쓴다: 폭 `--size-dialog-width`(400px, 모바일은 좌우 16px 여백), 최소 높이 `--size-dialog-min-height`(240px).
+
+## BITE 100 화면(S06) 크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `BITE 100 선정 · 웹`, `BITE 100 선정 · 모바일 웹` 보드(버전 `1797945474-5554`, 2026-12-22 확인).
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--size-award-card-badge` | 36px | 32px | 선정 카드의 원형 뱃지 |
+| `--font-size-card-badge-top` | 6px | 4px | 카드 뱃지의 "BITE 100". 웹 보드는 8px이지만 36px 원에서 두 줄로 깨져 줄였다 |
+| `--font-size-card-badge-text` | 7px | 6px | 카드 뱃지의 분야·지역, 연도 |
+| `--size-award-photo-width` / `-height` | 110 × 72px | 84 × 56px | 선정 가게 사진 |
+
+- 명단 행의 원형 뱃지는 랭킹 화면의 `--size-award-badge`, `--font-size-badge-*`를 같이 쓴다.
+
 ## 가게 상세 화면(S04) 크기 (웹 / 모바일)
 - 출처: `와이어프레임` 페이지 `가게 상세 · 웹`, `가게 상세 · 모바일 웹` 보드(버전 `1797925027-52c9`, 2026-12-22 확인).
 
@@ -158,3 +175,55 @@
 | `--size-map-pin-lg` | 36px | 32px | 지도 탭의 큰 핀 |
 
 - 보드의 순위 뱃지 색(`#0058CC` / `#E8F1FF`)은 `--color-brand-gradient-end` / `--color-brand-soft`로, 모서리 16·24px은 `--radius-lg`·`--radius-xl`로 가깝게 맞췄다.
+
+## 홈 화면(S01) 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `메인 · 웹`, `메인 · 모바일 웹` 보드(버전 `1797945474-5554`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-card-new` | `#F5D28A` | 신상 오픈 카드 |
+| `--color-trend-bg` | `#E6ECF5` | 트렌드 구역 배경 |
+| `--color-title-gradient-end` | `#4B3FC4` | 큰 제목 그라데이션 끝색 |
+| `--color-medal-gold` / `-silver` / `-bronze` | `#C9A227` `#9AA3AE` `#B87333` | 모바일 1~3위 |
+| `--color-move-up-bg` / `-text` | `#E6F0EA` / `#23613F` | 순위 상승 표시 |
+| `--color-rank-badge-bg` | `rgb(0 12 30 / 60%)` | 사진 위 "N위" |
+| `--gradient-card-sheen`, `--gradient-photo-shade` | - | 카드 광택, 사진 아래 어둡게 |
+| `--shadow-collection`, `-hover` | - | 소개 카드 |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--font-size-hero` / `--line-height-hero` | 64px / 1.3 | 22px / 30px | 큰 제목(굵기는 보드 800 대신 700) |
+| `--font-size-hero-sub` | 19px | (숨김) | 제목 아래 문구 |
+| `--font-size-section` | 26px | 20px | 구역 제목 |
+| `--space-section` / `--space-hero-top` / `--space-home-bottom` | 112 / 72 / 160px | 28 / 18 / 36px | 구역 사이, 위, 아래 여백 |
+| `--radius-section` | 28px | 24px | 구역 모서리 |
+| `--size-collection-width` / `-height` | 316 × 400px | 120 × 148px | 소개 카드 |
+| `--size-collection-padding` / `-gap`, `--radius-collection` | 24 / 20 / 28px | 12 / 8 / 26px | 소개 카드 |
+| `--font-size-collection-kicker` / `-title` / `-title-lg` / `-sub` | 13 / 30 / 34 / 15px | 10 / 17 / 17 / 11px | 소개 카드 글자 |
+| `--collection-stagger-1` ~ `-4` | 57 / 22 / 79 / 44px | 28 / 10 / 34 / 14px | 카드의 위아래 어긋남 |
+| `--size-arrow-button` | 40px | (숨김) | 좌우 넘김 버튼 |
+| `--size-rank-photo` | 220px | - | 1~3위 사진 |
+| `--size-rank-thumb` / `--size-medal` | - | 56 / 22px | 모바일 1~3위 |
+| `--size-trend-width` / `-height`, `--font-size-trend-number` | 150 × 200px, 64px | 132 × 184px, 56px | 트렌드 카드 |
+| `--size-live-card` / `--size-live-thumb` / `--size-live-dot` | 320 / 72 / 10px | 260 / 60 / 10px | 리뷰 띠 |
+| `--duration-marquee-item` | 10s | 6.3s | 리뷰 띠에서 카드 하나가 지나가는 시간 |
+
+## MY 화면(S09) 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `MY · 웹`, `MY · 모바일 웹` 보드(버전 `1797956838-c2f4`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-avatar-figure` | `#C9C2B9` | 사진이 없을 때 아바타 실루엣 |
+| `--color-chart-bar` | `#CFC8BF` | 별점 분포의 기본 막대(가장 많은 구간은 `--color-brand`) |
+| `--color-compare-text` | `#0043A8` | BITE 평균 비교 문구 |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--size-my-width` | 680px | (화면 폭) | 본문 내용 폭 |
+| `--size-my-avatar` / `--size-avatar-badge` | 76 / 26px | 60 / 22px | 프로필 사진, 카메라 배지 |
+| `--font-size-my-title` | 27px | 22px | "MY" 제목 |
+| `--font-size-profile-name` / `--font-size-my-section` | 22 / 19px | 18 / 17px | 닉네임, "내 평점" |
+| `--font-size-my-rating` / `--size-my-rating-star` | 56 / 42px | 44 / 30px | 평균 평점과 별 |
+| `--size-rating-chart` | 180px | 150px | 별점 분포 그래프 높이 |
+
+- 비교 문구 배경(`#FBEDEA`)은 `--color-danger-soft`, "수정" 버튼 색(`#F3F4F6`)은 `--color-surface-sub`, 보드의 강조색(`#0070FF`)은 `--color-brand`를 쓴다.

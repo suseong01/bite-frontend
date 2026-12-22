@@ -11,6 +11,7 @@
   --color-surface-sub: #f2f4f6;
   --color-surface-mute: #f8f9fa;
   --color-surface-selected: rgb(25 31 40 / 8%);
+  --color-surface-hover: #e5e8eb;
   --color-border: #d9dde3;
   --color-border-sub: #e8ebf0;
   --color-brand: #3182f6;
@@ -22,8 +23,13 @@
   --color-badge-bite100: #8a6d0b;
   --color-rating: #f2a93b;
   --color-danger-soft: #fdecea;
+  --color-streak-bg: #fff4d6;
+  --color-streak-text: #7a5a00;
   --color-overlay: rgb(0 0 0 / 45%); /* 사진 위 글자 배경 */
   /* --color-danger: 정해지면 채움 */
+  --color-avatar-figure: #c9c2b9;
+  --color-chart-bar: #cfc8bf;
+  --color-compare-text: #0043a8;
 
   /* 글꼴·글자 크기 */
   --font-family: 'Pretendard Variable', pretendard, 'Noto Sans KR', system-ui, sans-serif;
@@ -131,8 +137,82 @@
   --size-map-pin: 30px;
   --size-map-pin-lg: 36px;
 
+  /* 순위 기준 팝업. 와이어프레임에 없어 사람이 정한 값 */
+  --size-dialog-width: 400px;
+  --size-dialog-min-height: 240px;
+
+  /* BITE 100 화면 (S06) 크기. 모바일 값은 아래 미디어 쿼리에서 바꾼다 */
+  --size-award-card-badge: 36px;
+  --font-size-card-badge-top: 6px;
+  --font-size-card-badge-text: 7px;
+  --size-award-photo-width: 110px;
+  --size-award-photo-height: 72px;
+
+  /* MY 화면 (S09) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-my-width: 680px;
+  --size-my-avatar: 76px;
+  --size-avatar-badge: 26px;
+  --font-size-my-title: 27px;
+  --font-size-profile-name: 22px;
+  --font-size-my-section: 19px;
+  --font-size-my-rating: 56px;
+  --size-my-rating-star: 42px;
+  --size-rating-chart: 180px;
+
+  /* 호버 */
+  --filter-hover: brightness(0.94);
+
   /* 모션 */
   --duration-skeleton: 1.4s;
+
+  /* 홈 화면 (S01) 색 */
+  --color-card-new: #f5d28a;
+  --color-trend-bg: #e6ecf5;
+  --color-title-gradient-end: #4b3fc4;
+  --color-medal-gold: #c9a227;
+  --color-medal-silver: #9aa3ae;
+  --color-medal-bronze: #b87333;
+  --color-move-up-bg: #e6f0ea;
+  --color-move-up-text: #23613f;
+  --color-rank-badge-bg: rgb(0 12 30 / 60%);
+  --gradient-card-sheen: linear-gradient(135deg, rgb(255 255 255 / 28%) 0, transparent 45%, rgb(0 0 0 / 16%) 100%);
+  --gradient-photo-shade: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 60%) 100%);
+  --shadow-collection: 0 30px 44px -14px rgb(25 31 40 / 40%);
+  --shadow-collection-hover: 0 40px 54px -16px rgb(25 31 40 / 48%);
+
+  /* 홈 화면 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --font-size-hero: 64px;
+  --line-height-hero: 1.3;
+  --font-size-hero-sub: 19px;
+  --font-size-section: 26px;
+  --space-section: 112px;
+  --space-hero-top: 72px;
+  --space-home-bottom: 160px;
+  --radius-section: 28px;
+  --size-collection-width: 316px;
+  --size-collection-height: 400px;
+  --size-collection-padding: 24px;
+  --size-collection-gap: 20px;
+  --radius-collection: 28px;
+  --font-size-collection-kicker: 13px;
+  --font-size-collection-title: 30px;
+  --font-size-collection-title-lg: 34px;
+  --font-size-collection-sub: 15px;
+  --collection-stagger-1: 57px;
+  --collection-stagger-2: 22px;
+  --collection-stagger-3: 79px;
+  --collection-stagger-4: 44px;
+  --size-arrow-button: 40px;
+  --size-rank-photo: 220px;
+  --size-rank-thumb: 56px;
+  --size-medal: 22px;
+  --size-live-dot: 10px;
+  --size-trend-width: 150px;
+  --size-trend-height: 200px;
+  --font-size-trend-number: 64px;
+  --size-live-card: 320px;
+  --size-live-thumb: 72px;
+  --duration-marquee-item: 10s;
 }
 
 @media (max-width: 767px) {
@@ -165,5 +245,44 @@
     --size-detail-map: 380px;
     --size-map-pin: 26px;
     --size-map-pin-lg: 32px;
+    --size-award-card-badge: 32px;
+    --font-size-card-badge-top: 4px;
+    --font-size-card-badge-text: 6px;
+    --size-award-photo-width: 84px;
+    --size-award-photo-height: 56px;
+    --font-size-hero: 22px;
+    --line-height-hero: 30px;
+    --font-size-section: 20px;
+    --space-section: 28px;
+    --space-hero-top: 18px;
+    --space-home-bottom: 36px;
+    --radius-section: 24px;
+    --size-collection-width: 120px;
+    --size-collection-height: 148px;
+    --size-collection-padding: 12px;
+    --size-collection-gap: 8px;
+    --radius-collection: 26px;
+    --font-size-collection-kicker: 10px;
+    --font-size-collection-title: 17px;
+    --font-size-collection-title-lg: 17px;
+    --font-size-collection-sub: 11px;
+    --collection-stagger-1: 28px;
+    --collection-stagger-2: 10px;
+    --collection-stagger-3: 34px;
+    --collection-stagger-4: 14px;
+    --size-trend-width: 132px;
+    --size-trend-height: 184px;
+    --font-size-trend-number: 56px;
+    --size-live-card: 260px;
+    --size-live-thumb: 60px;
+    --duration-marquee-item: 6.3s;
+    --size-my-avatar: 60px;
+    --size-avatar-badge: 22px;
+    --font-size-my-title: 22px;
+    --font-size-profile-name: 18px;
+    --font-size-my-section: 17px;
+    --font-size-my-rating: 44px;
+    --size-my-rating-star: 30px;
+    --size-rating-chart: 150px;
   }
 }

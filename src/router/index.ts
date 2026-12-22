@@ -1,5 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import AwardPage from '@/pages/AwardPage.vue'
+import HomePage from '@/pages/HomePage.vue'
+import MyPage from '@/pages/MyPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
@@ -21,10 +24,10 @@ const router = createRouter({
       path: '/',
       component: AppLayout,
       children: [
-        { path: '', name: 'home', component: PlaceholderPage, meta: { title: '홈' } }, // S01
+        { path: '', name: 'home', component: HomePage, meta: { title: '홈' } }, // S01
         { path: 'search', name: 'search', component: PlaceholderPage, meta: { title: '검색' } }, // S02
         { path: 'ranking', name: 'ranking', component: RankingPage, meta: { title: '랭킹' } }, // S05
-        { path: 'award', name: 'award', component: PlaceholderPage, meta: { title: 'BITE 100 선정' } }, // S06
+        { path: 'award', name: 'award', component: AwardPage, meta: { title: 'BITE 100 선정' } }, // S06
         { path: 'explore', name: 'explore', component: PlaceholderPage, meta: { title: '탐색' } }, // S03
         {
           path: 'stores/:storeId', // S04
@@ -35,7 +38,8 @@ const router = createRouter({
         },
         { path: 'reviews', name: 'reviews', component: PlaceholderPage, meta: { title: '리뷰' } }, // S13
         { path: 'saved', name: 'saved', component: PlaceholderPage, meta: { title: '저장' } },
-        { path: 'my', name: 'my', component: PlaceholderPage, meta: { title: 'MY' } }, // S09
+        { path: 'my', name: 'my', component: MyPage, meta: { title: 'MY', hideMobileHeader: true } }, // S09
+        { path: 'my/follow', name: 'follow', component: PlaceholderPage, meta: { title: '팔로우' } }, // S14
       ],
     },
   ],

@@ -15,3 +15,16 @@ export interface StoreReviewItem extends ReviewCard {
   bookmarked: boolean
   mine: boolean
 }
+
+// API-REVIEW-007
+export interface ReviewFeedItem extends ReviewCard {
+  bookmarked: boolean
+  mine: boolean
+}
+
+// API-REVIEW-008
+export interface LiveReviewsResponse {
+  items: ReviewCard[]
+  /** 다음 호출의 after 값. 리뷰가 하나도 없으면 null */
+  lastId: number | null
+}

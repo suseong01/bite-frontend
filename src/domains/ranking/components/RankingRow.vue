@@ -12,8 +12,9 @@ const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
-// 명세에는 대표 사진 thumbnailUrl 1장뿐이다. 사진 목록 필드가 생기면 여기만 바꾼다.
-const photos = computed(() => (store.value.thumbnailUrl ? [store.value.thumbnailUrl] : []).slice(0, MAX_PHOTOS))
+// 카드에는 첫 항목(범위가 가장 넓은 것) 하나만 붙인다 (FUNC-AWARD-003).
+const award = computed(() => store.value.badges.bite100[0])
+const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
 const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
 )
@@ -49,10 +50,8 @@ const meta = computed(() =>
 
     <div class="ranking-row__side">
       <span
-        v-for="(award, index) in store.badges.bite100"
-        :key="`${award.year}-${award.regionName}-${award.categoryName}`"
+        v-if="award"
         class="ranking-row__badge"
-        :class="{ 'ranking-row__badge--dark': index > 0 }"
         role="img"
         :aria-label="`${award.categoryName} ${award.year} BITE 100 뱃지`"
       >
@@ -67,7 +66,7 @@ const meta = computed(() =>
     </div>
 
     <div v-if="photos.length" class="ranking-row__photos">
-      <img v-for="url in photos" :key="url" :src="url" alt="" class="ranking-row__photo" loading="lazy" />
+      <img v-for="(url, index) in photos" :key="index" :src="url" alt="" class="ranking-row__photo" loading="lazy" />
     </div>
   </li>
 </template>
@@ -157,11 +156,6 @@ const meta = computed(() =>
   text-align: center;
 }
 
-.ranking-row__badge--dark {
-  background: var(--color-text);
-  box-shadow: 0 0 0 1px var(--color-text);
-}
-
 .ranking-row__badge-top {
   font-size: var(--font-size-badge-top);
   letter-spacing: 0.08em;
@@ -208,7 +202,7 @@ const meta = computed(() =>
   display: flex;
   grid-column: 2 / -1;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-5);
   overflow-x: auto;
 }
 
@@ -251,7 +245,7 @@ const meta = computed(() =>
   /* 사진 줄은 화면 오른쪽 끝까지 이어지며 가로로 스크롤된다 */
   .ranking-row__photos {
     gap: var(--space-1);
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
     margin-right: calc(-1 * var(--space-5));
     padding-right: var(--space-5);
   }
