@@ -6,6 +6,7 @@ import { fetchRegions } from '@/domains/common'
 import { shortRegionName } from '@/shared/utils/regionName'
 
 import HomeHero from './home/HomeHero.vue'
+import HomeLiveReviews from './home/HomeLiveReviews.vue'
 import HomeRanking from './home/HomeRanking.vue'
 import HomeStats from './home/HomeStats.vue'
 import HomeTrend from './home/HomeTrend.vue'
@@ -54,6 +55,7 @@ onMounted(regions.load)
         @retry-tabs="regions.load"
       />
       <HomeTrend class="home-page__card home-page__trend" :region-id="regionId" :region-label="regionLabel" />
+      <HomeLiveReviews class="home-page__card" />
     </div>
   </div>
 </template>
