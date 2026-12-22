@@ -132,6 +132,10 @@
   --size-info-label: 120px;
   --size-icon-button: 44px;
   --control-height-cta: 52px;
+  --size-detail-map-preview: 180px;
+  --size-detail-map: 460px;
+  --size-map-pin: 30px;
+  --size-map-pin-lg: 36px;
 
   /* 순위 기준 팝업. 와이어프레임에 없어 사람이 정한 값 */
   --size-dialog-width: 400px;
@@ -237,6 +241,10 @@
     --size-avatar: 52px;
     --size-avatar-sm: 36px;
     --size-info-label: 88px;
+    --size-detail-map-preview: 150px;
+    --size-detail-map: 380px;
+    --size-map-pin: 26px;
+    --size-map-pin-lg: 32px;
     --size-award-card-badge: 32px;
     --font-size-card-badge-top: 4px;
     --font-size-card-badge-text: 6px;
