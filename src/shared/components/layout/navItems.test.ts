@@ -10,8 +10,9 @@ describe('isNavActive', () => {
     expect(isNavActive(find('홈'), '/ranking')).toBe(false)
   })
 
-  it('검색 화면에서는 홈 메뉴가 활성이다', () => {
+  it('검색·검색 결과 화면에서는 홈 메뉴가 활성이다', () => {
     expect(isNavActive(find('홈'), '/search')).toBe(true)
+    expect(isNavActive(find('홈'), '/explore')).toBe(true)
     expect(isNavActive(find('랭킹'), '/search')).toBe(false)
   })
 

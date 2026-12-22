@@ -4,7 +4,7 @@
 export interface NavItem {
   label: string
   to: string
-  /** 활성 표시를 같이 켜는 경로. 예: 검색(S02)은 홈 메뉴를 활성으로 둔다(와이어프레임 기준) */
+  /** 활성 표시를 같이 켜는 경로. 예: 검색(S02)과 검색 결과(S03)는 홈 메뉴를 활성으로 둔다(와이어프레임 기준) */
   alsoActiveOn?: string[]
   /** 24x24 viewBox의 SVG path `d` 값들 */
   iconPaths: string[]
@@ -14,7 +14,7 @@ export const navItems: NavItem[] = [
   {
     label: '홈',
     to: '/',
-    alsoActiveOn: ['/search'],
+    alsoActiveOn: ['/search', '/explore'],
     iconPaths: ['M3 10.5L12 3l9 7.5', 'M5 9.5V21h5v-6h4v6h5V9.5'],
   },
   {

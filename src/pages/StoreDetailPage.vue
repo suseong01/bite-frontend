@@ -5,6 +5,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { useAuthStore } from '@/domains/auth'
 import { fetchStoreReviews, ReviewCard, type StoreReviewSort } from '@/domains/review'
 import {
   addressOf,
@@ -22,6 +23,7 @@ import { headerSearchText } from '@/shared/components/layout/headerSearch'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
+import { saveGuestStore } from './search/guestHistory'
 import { useReviewList } from './storeDetail/reviewList'
 
 const TABS = [
@@ -40,6 +42,7 @@ const HOME_INFO_ROWS = 4
 
 const props = defineProps<{ storeId: string }>()
 const router = useRouter()
+const auth = useAuthStore()
 
 const store = ref<StoreDetailResponse | null>(null)
 const notFound = ref(false)
@@ -93,6 +96,8 @@ async function loadStore() {
     if (current !== seq) return
     store.value = data
     headerSearchText.value = data.name
+    // FUNC-STORE-016 회원의 최근 본 가게는 서버가 상세 조회 때 저장한다
+    if (!auth.member) saveGuestStore({ storeId: data.storeId, name: data.name, closed: data.status === 'CLOSED' })
     reviews.reload()
     if (data.photos.length) loadPhotoCount(current)
   } catch (error) {

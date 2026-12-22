@@ -40,7 +40,7 @@ onMounted(regions.load)
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
         </svg>
-        가게 이름, 지역, 메뉴로 검색
+        가게 이름으로 검색
       </RouterLink>
     </div>
 
