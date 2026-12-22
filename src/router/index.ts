@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import AwardPage from '@/pages/AwardPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
@@ -24,7 +25,7 @@ const router = createRouter({
         { path: '', name: 'home', component: PlaceholderPage, meta: { title: '홈' } }, // S01
         { path: 'search', name: 'search', component: PlaceholderPage, meta: { title: '검색' } }, // S02
         { path: 'ranking', name: 'ranking', component: RankingPage, meta: { title: '랭킹' } }, // S05
-        { path: 'award', name: 'award', component: PlaceholderPage, meta: { title: 'BITE 100 선정' } }, // S06
+        { path: 'award', name: 'award', component: AwardPage, meta: { title: 'BITE 100 선정' } }, // S06
         { path: 'explore', name: 'explore', component: PlaceholderPage, meta: { title: '탐색' } }, // S03
         {
           path: 'stores/:storeId', // S04

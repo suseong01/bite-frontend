@@ -15,6 +15,10 @@ describe('isNavActive', () => {
     expect(isNavActive(find('랭킹'), '/search')).toBe(false)
   })
 
+  it('BITE 100 화면에서는 랭킹 메뉴가 활성이다', () => {
+    expect(isNavActive(find('랭킹'), '/award')).toBe(true)
+  })
+
   it('하위 경로에서도 해당 메뉴가 활성이다', () => {
     expect(isNavActive(find('랭킹'), '/ranking')).toBe(true)
     expect(isNavActive(find('랭킹'), '/ranking/bite100')).toBe(true)

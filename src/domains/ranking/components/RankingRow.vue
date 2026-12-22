@@ -12,6 +12,8 @@ const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
+// 카드에는 첫 항목(범위가 가장 넓은 것) 하나만 붙인다 (FUNC-AWARD-003).
+const award = computed(() => store.value.badges.bite100[0])
 const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
 const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
@@ -48,10 +50,8 @@ const meta = computed(() =>
 
     <div class="ranking-row__side">
       <span
-        v-for="(award, index) in store.badges.bite100"
-        :key="`${award.year}-${award.regionName}-${award.categoryName}`"
+        v-if="award"
         class="ranking-row__badge"
-        :class="{ 'ranking-row__badge--dark': index > 0 }"
         role="img"
         :aria-label="`${award.categoryName} ${award.year} BITE 100 뱃지`"
       >
@@ -154,11 +154,6 @@ const meta = computed(() =>
   font-weight: var(--font-weight-bold);
   line-height: 1.1;
   text-align: center;
-}
-
-.ranking-row__badge--dark {
-  background: var(--color-text);
-  box-shadow: 0 0 0 1px var(--color-text);
 }
 
 .ranking-row__badge-top {
