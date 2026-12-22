@@ -12,8 +12,7 @@ const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
-// 명세에는 대표 사진 thumbnailUrl 1장뿐이다. 사진 목록 필드가 생기면 여기만 바꾼다.
-const photos = computed(() => (store.value.thumbnailUrl ? [store.value.thumbnailUrl] : []).slice(0, MAX_PHOTOS))
+const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
 const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
 )
@@ -67,7 +66,7 @@ const meta = computed(() =>
     </div>
 
     <div v-if="photos.length" class="ranking-row__photos">
-      <img v-for="url in photos" :key="url" :src="url" alt="" class="ranking-row__photo" loading="lazy" />
+      <img v-for="(url, index) in photos" :key="index" :src="url" alt="" class="ranking-row__photo" loading="lazy" />
     </div>
   </li>
 </template>
@@ -208,7 +207,7 @@ const meta = computed(() =>
   display: flex;
   grid-column: 2 / -1;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  margin-top: var(--space-5);
   overflow-x: auto;
 }
 
@@ -251,7 +250,7 @@ const meta = computed(() =>
   /* 사진 줄은 화면 오른쪽 끝까지 이어지며 가로로 스크롤된다 */
   .ranking-row__photos {
     gap: var(--space-1);
-    margin-top: var(--space-2);
+    margin-top: var(--space-4);
     margin-right: calc(-1 * var(--space-5));
     padding-right: var(--space-5);
   }

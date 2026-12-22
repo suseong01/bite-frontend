@@ -11,6 +11,7 @@
   --color-surface-sub: #f2f4f6;
   --color-surface-mute: #f8f9fa;
   --color-surface-selected: rgb(25 31 40 / 8%);
+  --color-surface-hover: #e5e8eb;
   --color-border: #d9dde3;
   --color-border-sub: #e8ebf0;
   --color-brand: #3182f6;
@@ -126,6 +127,13 @@
   --size-info-label: 120px;
   --size-icon-button: 44px;
   --control-height-cta: 52px;
+
+  /* 순위 기준 팝업. 와이어프레임에 없어 사람이 정한 값 */
+  --size-dialog-width: 400px;
+  --size-dialog-min-height: 240px;
+
+  /* 호버 */
+  --filter-hover: brightness(0.94);
 
   /* 모션 */
   --duration-skeleton: 1.4s;

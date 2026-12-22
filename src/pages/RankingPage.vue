@@ -4,7 +4,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { fetchCategories, fetchRegions, type CategoryNode, type RegionNode } from '@/domains/common'
-import { fetchRankings, RankingRow, type RankingResponse } from '@/domains/ranking'
+import { fetchRankings, RankingGuideDialog, RankingRow, type RankingResponse } from '@/domains/ranking'
 import { ApiError } from '@/shared/api'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import { shortRegionName } from '@/shared/utils/regionName'
@@ -27,6 +27,7 @@ const ranking = ref<RankingResponse | null>(null)
 const rankingLoading = ref(true)
 const rankingError = ref('')
 const expanded = ref(false)
+const guideOpen = ref(false)
 
 const filter = reactive<RankingFilter>({
   sidoId: 1,
@@ -101,6 +102,9 @@ onMounted(async () => {
           <RouterLink :to="{ name: 'award' }" class="head-tabs__item">BITE 100 선정</RouterLink>
         </nav>
         <h1 class="ranking-page__title">{{ title }}</h1>
+        <button type="button" class="ranking-page__guide" aria-haspopup="dialog" @click="guideOpen = true">
+          랭킹은 어떻게 정해지나요?
+        </button>
       </div>
     </header>
 
@@ -227,6 +231,8 @@ onMounted(async () => {
       </svg>
       지도로 보기
     </RouterLink>
+
+    <RankingGuideDialog :open="guideOpen" @close="guideOpen = false" />
   </section>
 </template>
 
@@ -273,6 +279,17 @@ onMounted(async () => {
   font-size: var(--font-size-page-title);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-page-title);
+}
+
+.ranking-page__guide {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-body);
+  color: var(--color-text-weak);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* 필터 띠 */
@@ -442,6 +459,10 @@ onMounted(async () => {
 
   .head-tabs {
     font-size: var(--font-size-body);
+  }
+
+  .ranking-page__guide {
+    font-size: var(--font-size-body-sm);
   }
 
   .filters {
