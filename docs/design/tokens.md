@@ -171,3 +171,35 @@
 | `--control-height-cta` | 52px | 52px | 저장·리뷰 쓰기 버튼 |
 
 - 보드의 순위 뱃지 색(`#0058CC` / `#E8F1FF`)은 `--color-brand-gradient-end` / `--color-brand-soft`로, 모서리 16·24px은 `--radius-lg`·`--radius-xl`로 가깝게 맞췄다.
+
+## 홈 화면(S01) 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `메인 · 웹`, `메인 · 모바일 웹` 보드(버전 `1797945474-5554`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-card-new` | `#F5D28A` | 신상 오픈 카드 |
+| `--color-trend-bg` | `#E6ECF5` | 트렌드 구역 배경 |
+| `--color-title-gradient-end` | `#4B3FC4` | 큰 제목 그라데이션 끝색 |
+| `--color-medal-gold` / `-silver` / `-bronze` | `#C9A227` `#9AA3AE` `#B87333` | 모바일 1~3위 |
+| `--color-move-up-bg` / `-text` | `#E6F0EA` / `#23613F` | 순위 상승 표시 |
+| `--color-rank-badge-bg` | `rgb(0 12 30 / 60%)` | 사진 위 "N위" |
+| `--gradient-card-sheen`, `--gradient-photo-shade` | - | 카드 광택, 사진 아래 어둡게 |
+| `--shadow-collection`, `-hover` | - | 소개 카드 |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--font-size-hero` / `--line-height-hero` | 64px / 1.3 | 22px / 30px | 큰 제목(굵기는 보드 800 대신 700) |
+| `--font-size-hero-sub` | 19px | (숨김) | 제목 아래 문구 |
+| `--font-size-section` | 26px | 20px | 구역 제목 |
+| `--space-section` / `--space-hero-top` / `--space-home-bottom` | 112 / 72 / 160px | 28 / 18 / 36px | 구역 사이, 위, 아래 여백 |
+| `--radius-section` | 28px | 24px | 구역 모서리 |
+| `--size-collection-width` / `-height` | 316 × 400px | 120 × 148px | 소개 카드 |
+| `--size-collection-padding` / `-gap`, `--radius-collection` | 24 / 20 / 28px | 12 / 8 / 26px | 소개 카드 |
+| `--font-size-collection-kicker` / `-title` / `-title-lg` / `-sub` | 13 / 30 / 34 / 15px | 10 / 17 / 17 / 11px | 소개 카드 글자 |
+| `--collection-stagger-1` ~ `-4` | 57 / 22 / 79 / 44px | 28 / 10 / 34 / 14px | 카드의 위아래 어긋남 |
+| `--size-arrow-button` | 40px | (숨김) | 좌우 넘김 버튼 |
+| `--size-rank-photo` | 220px | - | 1~3위 사진 |
+| `--size-rank-thumb` / `--size-medal` | - | 56 / 22px | 모바일 1~3위 |
+| `--size-trend-width` / `-height`, `--font-size-trend-number` | 150 × 200px, 64px | 132 × 184px, 56px | 트렌드 카드 |
+| `--size-live-card` / `--size-live-thumb` / `--size-live-dot` | 320 / 72 / 10px | 260 / 60 / 10px | 리뷰 띠 |
+| `--duration-marquee-item` | 10s | 6.3s | 리뷰 띠에서 카드 하나가 지나가는 시간 |
