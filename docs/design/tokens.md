@@ -127,6 +127,7 @@
 | `--size-filter-label` | 72px | (숨김, 특화만 표시) | 필터 줄 왼쪽 이름 칸 |
 | `--size-filter-tab-height` | 52px | 46px | 탭 높이 |
 | `--size-chip-height` | 34px | 34px | 칩 높이 |
+| `--size-area-chip-height` | 36px | 36px | 랭킹 동네 칩 높이. 사람이 정함 |
 | `--size-filter-pill-height` | - | 36px | 모바일 지역·음식 종류 알약 버튼 높이 |
 | `--size-rank-column` | 56px | 30px | 순위 숫자 칸 |
 | `--size-award-badge` | 56px | 30px | 원형 BITE 100 뱃지 |

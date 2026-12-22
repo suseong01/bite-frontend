@@ -11,12 +11,12 @@ import { shortRegionName } from '@/shared/utils/regionName'
 
 import {
   ALL_CATEGORY_ID,
+  areaGroupsOf,
   buildTitle,
-  hasGuChips,
   hasMore,
-  requestParams,
+  mergeRankings,
+  rankingRequests,
   visibleItems,
-  findSeoul,
   type RankingFilter,
 } from './ranking/rankingFilter'
 
@@ -30,18 +30,13 @@ const expanded = ref(false)
 
 const filter = reactive<RankingFilter>({
   sidoId: 1,
-  guId: null,
+  area: null,
   categoryId: ALL_CATEGORY_ID,
-  specialtyId: null,
   limit: 100,
 })
 
 const sidos = computed(() => root.value?.children ?? [])
-const guList = computed(() => {
-  const seoul = root.value ? findSeoul(root.value) : undefined
-  return root.value && seoul && hasGuChips(root.value, filter.sidoId) ? seoul.children : []
-})
-const specialties = computed(() => categories.value.find((c) => c.categoryId === filter.categoryId)?.children ?? [])
+const areaGroups = computed(() => (root.value ? areaGroupsOf(root.value, filter.sidoId) : []))
 const title = computed(() => (root.value ? buildTitle(filter, root.value, categories.value) : ''))
 const items = computed(() => ranking.value?.items ?? [])
 // 필터가 아니라 받아 온 응답 기준이라 화면의 목록과 어긋나지 않는다.
@@ -73,8 +68,8 @@ async function loadRanking() {
   rankingError.value = ''
   expanded.value = false
   try {
-    const data = await fetchRankings(requestParams(filter))
-    if (seq === requestSeq) ranking.value = data
+    const responses = await Promise.all(rankingRequests(filter, root.value).map((params) => fetchRankings(params)))
+    if (seq === requestSeq) ranking.value = mergeRankings(responses, filter.limit)
   } catch (error) {
     if (seq === requestSeq) rankingError.value = messageOf(error)
   } finally {
@@ -84,17 +79,13 @@ async function loadRanking() {
 
 function pickSido(id: number) {
   filter.sidoId = id
-  filter.guId = null
+  filter.area = null
 }
 function pickCategory(id: number) {
   filter.categoryId = id
-  filter.specialtyId = null
-}
-function toggleSpecialty(id: number) {
-  filter.specialtyId = filter.specialtyId === id ? null : id
 }
 
-watch(() => requestParams(filter), loadRanking, { deep: true })
+watch(() => rankingRequests(filter, root.value), loadRanking, { deep: true })
 onMounted(async () => {
   await loadTree()
   await loadRanking()
@@ -145,31 +136,31 @@ onMounted(async () => {
             </button>
           </nav>
           <div
-            v-if="guList.length"
-            class="filter-row filter-row--chips filter-row--gu"
+            v-if="areaGroups.length"
+            class="filter-row filter-row--chips filter-row--area"
             role="group"
-            aria-label="서울 구"
+            aria-label="동네"
           >
-            <span class="filter-row__label">서울 구</span>
+            <span class="filter-row__label">동네</span>
             <button
               type="button"
               class="chip"
-              :class="{ 'chip--on': filter.guId === null }"
-              :aria-pressed="filter.guId === null"
-              @click="filter.guId = null"
+              :class="{ 'chip--on': filter.area === null }"
+              :aria-pressed="filter.area === null"
+              @click="filter.area = null"
             >
               전체
             </button>
             <button
-              v-for="gu in guList"
-              :key="gu.regionId"
+              v-for="group in areaGroups"
+              :key="group.label"
               type="button"
               class="chip"
-              :class="{ 'chip--on': filter.guId === gu.regionId }"
-              :aria-pressed="filter.guId === gu.regionId"
-              @click="filter.guId = gu.regionId"
+              :class="{ 'chip--on': filter.area === group.label }"
+              :aria-pressed="filter.area === group.label"
+              @click="filter.area = group.label"
             >
-              {{ gu.name }}
+              {{ group.label }}
             </button>
           </div>
           <nav class="filter-row filter-row--category" aria-label="음식 종류">
@@ -195,25 +186,6 @@ onMounted(async () => {
               {{ category.name }}
             </button>
           </nav>
-          <div
-            v-if="specialties.length"
-            class="filter-row filter-row--chips filter-row--specialty"
-            role="group"
-            aria-label="특화 카테고리"
-          >
-            <span class="filter-row__label filter-row__label--keep">특화</span>
-            <button
-              v-for="specialty in specialties"
-              :key="specialty.categoryId"
-              type="button"
-              class="chip"
-              :class="{ 'chip--on': filter.specialtyId === specialty.categoryId }"
-              :aria-pressed="filter.specialtyId === specialty.categoryId"
-              @click="toggleSpecialty(specialty.categoryId)"
-            >
-              {{ specialty.name }}
-            </button>
-          </div>
         </template>
       </div>
     </div>
@@ -332,12 +304,8 @@ onMounted(async () => {
   padding: var(--space-4) 0;
 }
 
-.filter-row--gu {
+.filter-row--area {
   border-bottom: 1px solid var(--color-border-sub);
-}
-
-.filter-row--specialty {
-  border-top: 1px solid var(--color-border-sub);
 }
 
 .filter-row__label {
@@ -378,6 +346,11 @@ onMounted(async () => {
   color: var(--color-text);
   white-space: nowrap;
   cursor: pointer;
+}
+
+/* 동네 칩은 누르기 쉽게 한 단계 크다 */
+.filter-row--area .chip {
+  height: var(--size-area-chip-height);
 }
 
 .chip--on {
@@ -451,7 +424,7 @@ onMounted(async () => {
   stroke-linejoin: round;
 }
 
-/* 모바일: 회색 바탕, 좁은 여백. 필터 줄 순서(구·특화 칩이 위, 지역·음식 종류 탭이 아래)는 보드 그대로 */
+/* 모바일: 회색 바탕, 좁은 여백. 필터 줄 순서(동네 칩이 위, 지역·음식 종류 탭이 아래)는 보드 그대로 */
 @media (max-width: 767px) {
   .ranking-page {
     background: var(--color-surface-sub);
@@ -491,8 +464,7 @@ onMounted(async () => {
   }
 
   .filter-row--region,
-  .filter-row--gu,
-  .filter-row--specialty {
+  .filter-row--area {
     border-bottom: 0;
   }
 
@@ -504,30 +476,17 @@ onMounted(async () => {
     order: 4;
   }
 
-  .filter-row--gu {
+  .filter-row--area {
     order: 1;
-  }
-
-  .filter-row--specialty {
-    order: 2;
   }
 
   .filter-row--chips {
     flex-wrap: nowrap;
     padding: var(--space-3) var(--space-5);
-    border-top: 0;
   }
 
   .filter-row__label {
-    width: auto;
-  }
-
-  .filter-row:not(.filter-row--specialty) .filter-row__label {
     display: none;
-  }
-
-  .filter-row__label--keep {
-    font-size: var(--font-size-small);
   }
 
   /* 지역·음식 종류 탭은 알약형 버튼이고 선택하면 옅은 회색 배경이 된다 */
