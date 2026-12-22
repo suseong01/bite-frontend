@@ -12,9 +12,9 @@ export function registerAuth(pinia: Pinia) {
     getAccessToken: () => store.accessToken,
     refresh: async () => {
       try {
-        const { accessToken } = await refreshToken()
-        store.setToken(accessToken)
-        return accessToken
+        const session = await refreshToken()
+        store.setSession(session)
+        return session.accessToken
       } catch {
         return null
       }

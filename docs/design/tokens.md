@@ -208,6 +208,16 @@
 | `--size-live-card` / `--size-live-thumb` / `--size-live-dot` | 320 / 72 / 10px | 260 / 60 / 10px | 리뷰 띠 |
 | `--duration-marquee-item` | 10s | 6.3s | 리뷰 띠에서 카드 하나가 지나가는 시간 |
 
+## 로그인·회원가입 팝업(S10) 색·크기
+- 와이어프레임에 없어 사람이 정한 값이다. 팝업 폭은 `--size-dialog-width`를 같이 쓴다.
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--blur-backdrop` | `8px` | 팝업 뒷배경 흐림 |
+| `--color-brand-disabled` | `#A3C7FA` | 비활성 주요 버튼 |
+| `--color-success` | `#23613F` | 사용 가능·비밀번호 일치 안내 |
+| `--color-google-red` `-blue` `-yellow` `-green` | Google 브랜드 색 | Google 로고 |
+
 ## MY 화면(S09) 색·크기 (웹 / 모바일)
 - 출처: `와이어프레임` 페이지 `MY · 웹`, `MY · 모바일 웹` 보드(버전 `1797956838-c2f4`, 2026-12-23 확인).
 

@@ -30,6 +30,8 @@
 | 로딩 스켈레톤(`LoadingState`, `SkeletonBlock`) | 모든 화면 | 회색 틀을 화면 모양에 맞게 조합. 와이어프레임에 없어 사람이 정한 것 | 로딩 |
 | 오류 안내(`ErrorState`) | 모든 화면 | 옅은 빨간 박스(제목 선택 + API message + "다시 시도" 버튼). 기준은 위치 인증 실패 박스. 오류 강조색은 미정 | 오류 |
 | 최근 검색어·최근 본 가게 목록 | S02 | 최근 검색어(전체 삭제), 최근 본 가게(전체 보기) | 값 있음. 비어 있음 미확인 |
+| 로그인·가입 팝업 | S10 | 방법 선택 / 로그인 폼 / 가입 폼 | 구현됨(`pages/AuthModal.vue`, 틀은 `InfoDialog`의 `blurred`, 내용은 `domains/auth/components/AuthMethods.vue`·`LoginForm.vue`·`SignupForm.vue`) |
+| 헤더 계정 표시 | 웹 헤더 | 프로필 사진 + 닉네임 | 로그인 후. 구현됨(`domains/auth/components/HeaderAccount.vue`) |
 | 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
 | 내 평점 분포 | S09 | 웹 / 모바일 | 평점 없음 / 있음. 구현됨(`domains/myp/components/RatingSummary.vue`) |
 | 팔로우 목록 | S14 | 웹 팝업 / 모바일 전체 화면 | 빈 목록만 보임 |

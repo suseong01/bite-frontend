@@ -1,7 +1,11 @@
 <script setup lang="ts">
 // 웹 상단 헤더: 검색바(S02로 이동)와 회원가입·로그인 버튼. 와이어프레임 `메인 · 웹` 헤더
-// 로그인·회원가입 동작은 S10 화면 이슈에서 연결한다(지금은 표시만).
+// 로그인하면 `actions` 슬롯(계정 표시)이 버튼 자리를 대신한다. shared는 도메인을 모르므로 pages가 넣어 준다.
+import { useRoute } from 'vue-router'
+
 import { headerSearchText } from './headerSearch'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -25,8 +29,17 @@ import { headerSearchText } from './headerSearch'
         </span>
       </RouterLink>
       <div class="web-header__actions">
-        <button type="button" class="web-header__button">회원가입</button>
-        <button type="button" class="web-header__button web-header__button--primary">로그인</button>
+        <slot name="actions">
+          <RouterLink :to="{ query: { ...route.query, auth: 'signup' } }" class="web-header__button">
+            회원가입
+          </RouterLink>
+          <RouterLink
+            :to="{ query: { ...route.query, auth: 'login' } }"
+            class="web-header__button web-header__button--primary"
+          >
+            로그인
+          </RouterLink>
+        </slot>
       </div>
     </div>
   </header>
@@ -74,6 +87,9 @@ import { headerSearchText } from './headerSearch'
 }
 
 .web-header__button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
   height: var(--control-height-button);
   padding: 0 var(--space-5);
   border: 0;
