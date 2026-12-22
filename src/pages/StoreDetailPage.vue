@@ -210,8 +210,22 @@ onBeforeUnmount(() => {
         <section class="panel home__map">
           <div class="panel__head">
             <h2 class="panel__title">지도</h2>
+            <button
+              v-if="store.lat !== null && store.lng !== null"
+              type="button"
+              class="panel__link"
+              @click="tab = 'map'"
+            >
+              <span class="home__map-prefix">지도 </span>크게 보기 ›
+            </button>
           </div>
-          <StoreLocation :address="address" :kakao-place-url="store.kakaoPlaceUrl" />
+          <StoreLocation
+            :name="store.name"
+            :lat="store.lat"
+            :lng="store.lng"
+            :address="address"
+            :kakao-place-url="store.kakaoPlaceUrl"
+          />
         </section>
       </div>
 
@@ -255,8 +269,15 @@ onBeforeUnmount(() => {
         </template>
       </section>
 
-      <section v-else-if="tab === 'map'" class="panel panel--plain">
-        <StoreLocation :address="address" :kakao-place-url="store.kakaoPlaceUrl" />
+      <section v-else-if="tab === 'map'" class="panel panel--plain panel--map">
+        <StoreLocation
+          :name="store.name"
+          :lat="store.lat"
+          :lng="store.lng"
+          :address="address"
+          :kakao-place-url="store.kakaoPlaceUrl"
+          large
+        />
       </section>
 
       <section v-else class="panel panel--plain">
@@ -585,6 +606,16 @@ onBeforeUnmount(() => {
     padding: var(--space-6) var(--space-5);
     border-radius: var(--radius-xl);
     background: var(--color-surface);
+  }
+
+  .panel--map {
+    margin: 0;
+    padding: 0 0 var(--space-5);
+    border-radius: 0;
+  }
+
+  .home__map-prefix {
+    display: none;
   }
 
   .panel__title {
