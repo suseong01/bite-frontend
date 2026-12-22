@@ -1,9 +1,13 @@
 <script setup lang="ts">
 // 공통 레이아웃: 웹(레일 + 헤더) / 모바일(헤더 + 하단 바). 화면은 <RouterView />로 들어온다.
+import { useRoute } from 'vue-router'
+
 import MobileHeader from './MobileHeader.vue'
 import MobileTabBar from './MobileTabBar.vue'
 import SideRail from './SideRail.vue'
 import WebHeader from './WebHeader.vue'
+
+const route = useRoute()
 </script>
 
 <template>
@@ -11,7 +15,7 @@ import WebHeader from './WebHeader.vue'
     <SideRail class="app-layout__rail" />
     <div class="app-layout__main">
       <WebHeader class="app-layout__web-header" />
-      <MobileHeader class="app-layout__mobile-header" />
+      <MobileHeader v-if="!route.meta.hideMobileHeader" class="app-layout__mobile-header" />
       <main class="app-layout__content"><RouterView /></main>
     </div>
     <MobileTabBar class="app-layout__tab-bar" />

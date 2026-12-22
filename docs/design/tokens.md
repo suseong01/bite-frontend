@@ -5,7 +5,7 @@
 - 코드에서는 이 표의 값을 `src/shared/styles/tokens.css`의 CSS 변수로만 쓴다. 화면 코드에 값을 직접 쓰지 않는다.
 - 와이어프레임에 없는 값은 만들지 않고 `정해지면 채움`으로 둔다.
 
-## 색 (20개)
+## 색 (21개)
 | 변수 | 값 | 역할 | 근거 |
 | --- | --- | --- | --- |
 | `--color-text` | `#1C1F25` | 기본 글자, 활성 탭, 어두운 버튼 배경 | 글자색 중 최다(193회) |
@@ -27,6 +27,7 @@
 | `--color-badge-bite100` | `#8A6D0B` | BITE 100 뱃지 배경(금색) | 랭킹 보드 순위 행 뱃지 |
 | `--color-rating` | `#F2A93B` | 별점 별 | 별 아이콘 |
 | `--color-danger-soft` | `#FDECEA` | 오류 박스 배경 | 위치 인증 실패 박스 |
+| `--color-overlay` | `rgb(0 0 0 / 45%)` | 사진 위 글자 배경 | 가게 상세 모바일 사진 장수 표시 |
 | `--color-danger` | 정해지면 채움 | 오류·실패(위치 인증 실패 등) | 와이어프레임에 색이 없음 |
 
 - 성공·경고 색, 다크 모드는 와이어프레임에 없어 정해지면 채운다.
@@ -136,3 +137,20 @@
 | `--radius-store-photo` | 10px | 8px | 가게 사진 모서리 |
 
 - 모바일 보드는 `<helmet>` 안 CSS가 템플릿 스타일을 덮어쓴다. 지역·음식 종류는 밑줄 탭이 아니라 알약형 버튼(선택 시 `--color-surface-selected` 배경, 굵은 글자)이고 구분선이 없다. 순위 행은 흰 카드(`--radius-xl` 20px, 좌우 12px 여백, 카드 간격, `--shadow-card`)다.
+
+## 가게 상세 화면(S04) 크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `가게 상세 · 웹`, `가게 상세 · 모바일 웹` 보드(버전 `1797925027-52c9`, 2026-12-22 확인).
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--size-detail-photo-row` | 200px | - | 사진 격자 한 줄 높이 |
+| `--size-detail-hero-height` | - | 260px | 가로로 넘기는 사진 높이(웹에서는 로딩 틀에만 쓴다) |
+| `--size-review-photo` | 200px | 140px | 리뷰 사진 |
+| `--size-review-thumb` | 72px | 64px | 간단형 리뷰 카드 사진 |
+| `--size-avatar` | 64px | 52px | 리뷰어 사진 |
+| `--size-avatar-sm` | 56px | 36px | 간단형 리뷰 카드 리뷰어 사진 |
+| `--size-info-label` | 120px | 88px | 정보 행 이름 칸 |
+| `--size-icon-button` | - | 44px | 사진 위 뒤로 버튼 |
+| `--control-height-cta` | 52px | 52px | 저장·리뷰 쓰기 버튼 |
+
+- 보드의 순위 뱃지 색(`#0058CC` / `#E8F1FF`)은 `--color-brand-gradient-end` / `--color-brand-soft`로, 모서리 16·24px은 `--radius-lg`·`--radius-xl`로 가깝게 맞췄다.
