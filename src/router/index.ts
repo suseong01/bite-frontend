@@ -2,11 +2,14 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
+import StoreDetailPage from '@/pages/StoreDetailPage.vue'
 import AppLayout from '@/shared/components/layout/AppLayout.vue'
 
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
+    /** 모바일 상단 헤더 없이 화면이 맨 위부터 그려진다 */
+    hideMobileHeader?: boolean
   }
 }
 
@@ -23,7 +26,13 @@ const router = createRouter({
         { path: 'ranking', name: 'ranking', component: RankingPage, meta: { title: '랭킹' } }, // S05
         { path: 'award', name: 'award', component: PlaceholderPage, meta: { title: 'BITE 100 선정' } }, // S06
         { path: 'explore', name: 'explore', component: PlaceholderPage, meta: { title: '탐색' } }, // S03
-        { path: 'stores/:storeId', name: 'store-detail', component: PlaceholderPage, meta: { title: '가게 상세' } }, // S04
+        {
+          path: 'stores/:storeId', // S04
+          name: 'store-detail',
+          component: StoreDetailPage,
+          props: true,
+          meta: { title: '가게 상세', hideMobileHeader: true },
+        },
         { path: 'reviews', name: 'reviews', component: PlaceholderPage, meta: { title: '리뷰' } }, // S13
         { path: 'saved', name: 'saved', component: PlaceholderPage, meta: { title: '저장' } },
         { path: 'my', name: 'my', component: PlaceholderPage, meta: { title: 'MY' } }, // S09

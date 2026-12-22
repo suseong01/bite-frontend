@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // 웹 상단 헤더: 검색바(S02로 이동)와 회원가입·로그인 버튼. 와이어프레임 `메인 · 웹` 헤더
 // 로그인·회원가입 동작은 S10 화면 이슈에서 연결한다(지금은 표시만).
+import { headerSearchText } from './headerSearch'
 </script>
 
 <template>
@@ -19,7 +20,9 @@
           <circle cx="11" cy="11" r="7" />
           <path d="M20 20l-3.5-3.5" />
         </svg>
-        <span>가게 이름, 지역, 메뉴로 검색</span>
+        <span :class="{ 'web-header__search-text--filled': headerSearchText }">
+          {{ headerSearchText || '가게 이름, 지역, 메뉴로 검색' }}
+        </span>
       </RouterLink>
       <div class="web-header__actions">
         <button type="button" class="web-header__button">회원가입</button>
@@ -55,6 +58,10 @@
   width: var(--icon-size-search);
   height: var(--icon-size-search);
   flex: none;
+}
+
+.web-header__search-text--filled {
+  color: var(--color-text-sub);
 }
 
 .web-header__actions {
