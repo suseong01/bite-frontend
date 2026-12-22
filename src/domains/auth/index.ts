@@ -1,0 +1,7 @@
+export { fetchMe, logout } from './api/authApi'
+export { default as ProfileCard } from './components/ProfileCard.vue'
+export { default as ProfileEditDialog } from './components/ProfileEditDialog.vue'
+export { default as WithdrawDialog } from './components/WithdrawDialog.vue'
+export { registerAuth } from './registerAuth'
+export { useAuthStore } from './stores/authStore'
+export type { Me } from './types/auth'
