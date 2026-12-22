@@ -8,7 +8,7 @@ import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/co
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { scoreText } from './homeView'
-import { useLoad } from './useLoad'
+import { useLoad } from '../useLoad'
 
 const props = defineProps<{
   regionId: number

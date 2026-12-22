@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 안내 팝업 (S05 순위 기준, S06 선정 기준). 와이어프레임에 없어 사람이 정한 모양이고 본문은 아직 비어 있다.
+// 팝업 (S05 순위 기준, S06 선정 기준, S09 수정·탈퇴). 와이어프레임에 없어 사람이 정한 모양이고 본문은 slot으로 넣는다.
 // <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
 import { useTemplateRef, watch } from 'vue'
 
@@ -28,6 +28,9 @@ function closeOnBackdrop(event: MouseEvent) {
       <button type="button" class="info-dialog__close" aria-label="닫기" @click="dialog?.close()">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
+      <div v-if="$slots.default" class="info-dialog__body">
+        <slot />
+      </div>
     </div>
   </dialog>
 </template>
@@ -49,10 +52,18 @@ function closeOnBackdrop(event: MouseEvent) {
 
 .info-dialog__panel {
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
+  flex-direction: column;
+  align-items: flex-end;
   min-height: var(--size-dialog-min-height);
   padding: var(--space-4);
+}
+
+.info-dialog__body {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: 0 var(--space-3) var(--space-3);
 }
 
 .info-dialog__close {

@@ -10,7 +10,7 @@ import { storeAreaLabel } from '@/shared/utils/regionName'
 import { moveOf, scoreText } from './homeView'
 import ScrollArrows from './ScrollArrows.vue'
 import { useDragScroll } from './useDragScroll'
-import { useLoad } from './useLoad'
+import { useLoad } from '../useLoad'
 
 const props = defineProps<{ regionId: number; regionLabel: string }>()
 

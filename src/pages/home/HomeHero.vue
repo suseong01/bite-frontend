@@ -8,7 +8,7 @@ import { fetchCategories } from '@/domains/common'
 import ScrollArrows from './ScrollArrows.vue'
 import { collectionCards, findSpecialtyId } from './homeView'
 import { useDragScroll } from './useDragScroll'
-import { useLoad } from './useLoad'
+import { useLoad } from '../useLoad'
 
 const years = useLoad(fetchAwardYears)
 const categories = useLoad(fetchCategories)

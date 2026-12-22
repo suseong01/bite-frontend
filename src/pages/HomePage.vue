@@ -10,7 +10,7 @@ import HomeLiveReviews from './home/HomeLiveReviews.vue'
 import HomeRanking from './home/HomeRanking.vue'
 import HomeStats from './home/HomeStats.vue'
 import HomeTrend from './home/HomeTrend.vue'
-import { useLoad } from './home/useLoad'
+import { useLoad } from './useLoad'
 
 // 전국. API-RANKING-001·002의 regionId 기본값과 같다.
 const NATION_ID = 1
