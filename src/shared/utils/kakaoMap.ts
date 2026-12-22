@@ -28,7 +28,7 @@ function inject(appKey: string): Promise<KakaoMaps> {
     }
     const timer = setTimeout(fail, LOAD_TIMEOUT_MS)
 
-    script.src = `${SDK_URL}?appkey=${encodeURIComponent(appKey)}&autoload=false`
+    script.src = `${SDK_URL}?appkey=${encodeURIComponent(appKey)}&autoload=false&libraries=clusterer`
     script.onerror = fail
     script.onload = () => {
       const maps = (window as KakaoWindow).kakao?.maps

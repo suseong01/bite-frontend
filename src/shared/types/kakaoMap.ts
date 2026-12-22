@@ -4,8 +4,16 @@ export interface KakaoLatLng {
   getLng: () => number
 }
 
+export interface KakaoBounds {
+  getSouthWest: () => KakaoLatLng
+  getNorthEast: () => KakaoLatLng
+}
+
 export interface KakaoMapInstance {
+  getCenter: () => KakaoLatLng
+  getBounds: () => KakaoBounds
   setCenter: (position: KakaoLatLng) => void
+  setLevel: (level: number) => void
   setDraggable: (draggable: boolean) => void
   setZoomable: (zoomable: boolean) => void
   relayout: () => void
@@ -13,6 +21,13 @@ export interface KakaoMapInstance {
 
 export interface KakaoCustomOverlay {
   setMap: (map: KakaoMapInstance | null) => void
+  setZIndex: (zIndex: number) => void
+}
+
+/** SDK 주소에 `libraries=clusterer`가 있어야 생긴다 */
+export interface KakaoClusterer {
+  addMarkers: (overlays: KakaoCustomOverlay[]) => void
+  clear: () => void
 }
 
 export interface KakaoMaps {
@@ -24,5 +39,15 @@ export interface KakaoMaps {
     content: HTMLElement
     xAnchor?: number
     yAnchor?: number
+    /** true면 핀을 눌러도 지도의 끌기·클릭이 일어나지 않는다 */
+    clickable?: boolean
   }) => KakaoCustomOverlay
+  MarkerClusterer: new (options: {
+    map: KakaoMapInstance
+    averageCenter?: boolean
+    minLevel?: number
+    calculator?: number[]
+    styles?: Record<string, string>[]
+  }) => KakaoClusterer
+  event: { addListener: (target: KakaoMapInstance, type: 'idle', handler: () => void) => void }
 }
