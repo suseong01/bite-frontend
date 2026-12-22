@@ -231,7 +231,7 @@ onMounted(async () => {
       지도로 보기
     </RouterLink>
 
-    <InfoDialog :open="guideOpen" title="랭킹은 어떻게 정해지나요?" @close="guideOpen = false" />
+    <InfoDialog :open="guideOpen" title="랭킹은 어떻게 정해지나요?" blurred @close="guideOpen = false" />
   </section>
 </template>
 

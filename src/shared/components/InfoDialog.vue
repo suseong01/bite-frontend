@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 팝업 (S05 순위 기준, S06 선정 기준, S09 수정·탈퇴). 와이어프레임에 없어 사람이 정한 모양이고 본문은 slot으로 넣는다.
-// `blurred`면 뒷배경을 흐리게 한다 (S10 로그인·가입).
+// `blurred`면 뒷배경을 흐리게 한다 (S05 순위 기준, S06 선정 기준, S10 로그인·가입).
 // <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
 import { onMounted, useTemplateRef, watch } from 'vue'
 

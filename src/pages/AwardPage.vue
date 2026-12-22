@@ -132,7 +132,7 @@ onMounted(loadBoard)
       </template>
     </main>
 
-    <InfoDialog :open="guideOpen" title="선정 기준 보기" @close="guideOpen = false" />
+    <InfoDialog :open="guideOpen" title="선정 기준 보기" blurred @close="guideOpen = false" />
   </section>
 </template>
 
