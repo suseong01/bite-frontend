@@ -54,6 +54,10 @@ import { headerSearchText } from './headerSearch'
   text-decoration: none;
 }
 
+.web-header__search:hover {
+  background: var(--color-surface-hover);
+}
+
 .web-header__search-icon {
   width: var(--icon-size-search);
   height: var(--icon-size-search);
@@ -81,8 +85,17 @@ import { headerSearchText } from './headerSearch'
   cursor: pointer;
 }
 
-.web-header__button--primary {
+.web-header__button:hover {
+  background: var(--color-surface-sub);
+}
+
+.web-header__button--primary,
+.web-header__button--primary:hover {
   background: var(--color-brand);
   color: var(--color-text-inverse);
+}
+
+.web-header__button--primary:hover {
+  filter: var(--filter-hover);
 }
 </style>
