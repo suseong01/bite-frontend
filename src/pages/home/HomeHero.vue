@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // S01 소개: 제목과 가로로 넘기는 카드. API-AWARD-001, API-COMMON-001
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import { fetchAwardYears } from '@/domains/award'
 import { fetchCategories } from '@/domains/common'
 
 import ScrollArrows from './ScrollArrows.vue'
 import { collectionCards, findSpecialtyId } from './homeView'
+import { loopPosition } from './loopScroll'
 import { useDragScroll } from './useDragScroll'
 import { useLoad } from '../useLoad'
 
@@ -18,9 +19,50 @@ const cards = computed(() =>
 )
 
 const track = useTemplateRef<HTMLElement>('track')
-const drag = useDragScroll(track)
+// 창이 넓어도 넘길 수 있게 같은 카드를 여러 벌 그린다. 읽기·키보드 이동은 두 번째 벌만 한다.
+const COPIES = 5
+const MAIN_COPY = 1
+const SETTLE_MS = 150
+
+const loopCards = computed(() =>
+  Array.from({ length: COPIES }, (_, copy) =>
+    cards.value.map((card, index) => ({ ...card, copy, index, id: `${copy}-${card.key}` })),
+  ).flat(),
+)
+
+/** 카드 한 벌의 폭(간격 포함). offsetLeft는 기울임(transform)의 영향을 받지 않는다 */
+function setWidth(): number {
+  const items = track.value?.children
+  const first = items?.[0] as HTMLElement | undefined
+  const next = items?.[cards.value.length] as HTMLElement | undefined
+  return first && next ? next.offsetLeft - first.offsetLeft : 0
+}
+
+const wrap = (left: number) => loopPosition(left, setWidth())
+const drag = useDragScroll(track, wrap)
+
+// 터치·휠로 넘긴 뒤에는 스크롤이 멈추면 위치를 되돌린다(화면에는 똑같이 보인다)
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+function onScroll() {
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(() => {
+    const target = track.value
+    if (!target || drag.dragging.value) return
+    const left = wrap(target.scrollLeft)
+    if (Math.abs(left - target.scrollLeft) > 1) target.scrollLeft = left
+  }, SETTLE_MS)
+}
+
+function alignStart() {
+  if (track.value) track.value.scrollLeft = setWidth()
+}
+
+// 라멘 카드처럼 조회 뒤에 카드 수가 달라지면 첫 카드 위치로 다시 맞춘다
+watch(() => cards.value.length, alignStart, { flush: 'post' })
+onUnmounted(() => clearTimeout(settleTimer))
 
 onMounted(() => {
+  alignStart()
   years.load()
   categories.load()
 })
@@ -46,13 +88,16 @@ onMounted(() => {
       @pointercancel="drag.onPointerEnd"
       @click.capture="drag.onClick"
       @dragstart.prevent
+      @scroll.passive="onScroll"
     >
       <RouterLink
-        v-for="card in cards"
-        :key="card.key"
+        v-for="card in loopCards"
+        :key="card.id"
         :to="card.to"
         class="hero__card"
-        :class="{ 'hero__card--light': card.light, 'hero__card--large': card.large }"
+        :aria-hidden="card.copy === MAIN_COPY ? undefined : 'true'"
+        :tabindex="card.copy === MAIN_COPY ? undefined : -1"
+        :class="[`hero__card--${card.index}`, { 'hero__card--light': card.light, 'hero__card--large': card.large }]"
         :style="{ background: card.background }"
       >
         <span class="hero__card-head">
@@ -157,23 +202,25 @@ onMounted(() => {
   pointer-events: none;
 }
 
-.hero__card:nth-child(even) {
+/* 벌마다 모양이 같아야 해서 전체 순서가 아니라 벌 안의 순서(0부터)로 정한다 */
+.hero__card--1,
+.hero__card--3 {
   transform: rotateY(10deg) rotateX(2deg);
 }
 
-.hero__card:nth-child(5n + 2) {
+.hero__card--1 {
   margin-top: var(--collection-stagger-1);
 }
 
-.hero__card:nth-child(5n + 3) {
+.hero__card--2 {
   margin-top: var(--collection-stagger-2);
 }
 
-.hero__card:nth-child(5n + 4) {
+.hero__card--3 {
   margin-top: var(--collection-stagger-3);
 }
 
-.hero__card:nth-child(5n + 5) {
+.hero__card--4 {
   margin-top: var(--collection-stagger-4);
 }
 
