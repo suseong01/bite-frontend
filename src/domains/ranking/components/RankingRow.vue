@@ -2,11 +2,13 @@
 // FUNC-RANKING-003 랭킹 순위 행 (API-RANKING-001 items[] 하나). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
 import { computed } from 'vue'
 
+import { storeAreaLabel } from '@/shared/utils/regionName'
+
 import type { RankingItem } from '../types/ranking'
 
 const MAX_PHOTOS = 5
 
-const props = defineProps<{ item: RankingItem }>()
+const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
@@ -16,7 +18,11 @@ const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
 )
 const meta = computed(() =>
-  [store.value.specialtyName ?? store.value.categoryName, store.value.regionName, statusLabel.value]
+  [
+    store.value.specialtyName ?? store.value.categoryName,
+    storeAreaLabel(store.value.regionName, store.value.areaName, props.nationwide),
+    statusLabel.value,
+  ]
     .filter(Boolean)
     .join(' · '),
 )

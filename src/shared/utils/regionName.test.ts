@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { shortRegionName } from './regionName'
+import { shortRegionName, storeAreaLabel } from './regionName'
 
 describe('shortRegionName', () => {
   it('특별시·광역시·도를 줄인다', () => {
@@ -19,5 +19,23 @@ describe('shortRegionName', () => {
   it('전국과 시군구는 그대로 둔다', () => {
     expect(shortRegionName('전국')).toBe('전국')
     expect(shortRegionName('마포구')).toBe('마포구')
+  })
+})
+
+describe('storeAreaLabel', () => {
+  it('전국 화면은 시도 약칭을 붙인다', () => {
+    expect(storeAreaLabel('마포구', '홍대', true)).toBe('서울 홍대')
+    expect(storeAreaLabel('부산광역시', '전포', true)).toBe('부산 전포')
+    expect(storeAreaLabel('경기도', '인계', true)).toBe('경기 인계')
+  })
+
+  it('지역을 고른 화면은 동네 이름만 보여 준다', () => {
+    expect(storeAreaLabel('마포구', '합정', false)).toBe('합정')
+    expect(storeAreaLabel('부산광역시', '전포', false)).toBe('전포')
+  })
+
+  it('동네 이름이 없으면 지역 이름을 그대로 보여 준다', () => {
+    expect(storeAreaLabel('마포구', null, true)).toBe('마포구')
+    expect(storeAreaLabel('부산광역시', null, false)).toBe('부산광역시')
   })
 })
