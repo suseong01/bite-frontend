@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { shortRegionName, storeAreaLabel } from './regionName'
+import { shortRegionName, sortByCitySize, storeAreaLabel } from './regionName'
 
 describe('shortRegionName', () => {
   it('특별시·광역시·도를 줄인다', () => {
@@ -19,6 +19,20 @@ describe('shortRegionName', () => {
   it('전국과 시군구는 그대로 둔다', () => {
     expect(shortRegionName('전국')).toBe('전국')
     expect(shortRegionName('마포구')).toBe('마포구')
+  })
+})
+
+describe('sortByCitySize', () => {
+  it('가나다순 시도를 큰 도시순으로 바꾼다', () => {
+    const names = ['강원특별자치도', '경기도', '광주광역시', '대전광역시', '부산광역시', '서울특별시']
+    const sorted = sortByCitySize(names, (name) => name).map(shortRegionName)
+    expect(sorted).toEqual(['서울', '부산', '대전', '광주', '경기', '강원'])
+  })
+
+  it('모르는 이름은 뒤에 두고 원본은 바꾸지 않는다', () => {
+    const names = ['새지역', '서울특별시']
+    expect(sortByCitySize(names, (name) => name)).toEqual(['서울특별시', '새지역'])
+    expect(names).toEqual(['새지역', '서울특별시'])
   })
 })
 

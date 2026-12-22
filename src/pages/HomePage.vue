@@ -3,7 +3,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { fetchRegions } from '@/domains/common'
-import { shortRegionName } from '@/shared/utils/regionName'
+import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 import HomeHero from './home/HomeHero.vue'
 import HomeLiveReviews from './home/HomeLiveReviews.vue'
@@ -22,7 +22,10 @@ const regions = useLoad(fetchRegions)
 const tabs = computed(() => {
   const root = regions.data.value?.[0]
   if (!root) return []
-  return [root, ...root.children].map((region) => ({ id: region.regionId, label: shortRegionName(region.name) }))
+  return [root, ...sortByCitySize(root.children, (sido) => sido.name)].map((region) => ({
+    id: region.regionId,
+    label: shortRegionName(region.name),
+  }))
 })
 const regionLabel = computed(() => tabs.value.find((tab) => tab.id === regionId.value)?.label ?? '전국')
 

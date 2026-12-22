@@ -9,7 +9,7 @@ import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
-import { shortRegionName } from '@/shared/utils/regionName'
+import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 import {
   ALL_CATEGORY_ID,
@@ -38,7 +38,7 @@ const filter = reactive<RankingFilter>({
   limit: 100,
 })
 
-const sidos = computed(() => root.value?.children ?? [])
+const sidos = computed(() => sortByCitySize(root.value?.children ?? [], (sido) => sido.name))
 const areaGroups = computed(() => (root.value ? areaGroupsOf(root.value, filter.sidoId) : []))
 const title = computed(() => (root.value ? buildTitle(filter, root.value, categories.value) : ''))
 const items = computed(() => ranking.value?.items ?? [])

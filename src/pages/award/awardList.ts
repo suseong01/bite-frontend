@@ -5,7 +5,7 @@ import type { AwardGroup, AwardSelectionItem } from '@/domains/award'
 import type { RegionNode } from '@/domains/common'
 import { ApiError } from '@/shared/api'
 import type { PageResponse } from '@/shared/types'
-import { shortRegionName } from '@/shared/utils/regionName'
+import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 export const AWARD_PAGE_SIZE = 20
 const OVERALL_CATEGORY_ID = 0
@@ -46,16 +46,17 @@ export function splitGroups(groups: AwardGroup[], country: RegionNode): { foods:
       dark: false,
       count: g.count,
     }))
-  const areas = groups
-    .filter((g) => sidoIds.has(g.region.regionId) && g.category.categoryId === OVERALL_CATEGORY_ID)
-    .map((g) => ({
-      regionId: g.region.regionId,
-      categoryId: g.category.categoryId,
-      label: `${shortRegionName(g.region.name)} 지역`,
-      badgeLabel: shortRegionName(g.region.name),
-      dark: true,
-      count: g.count,
-    }))
+  const sidoGroups = groups.filter(
+    (g) => sidoIds.has(g.region.regionId) && g.category.categoryId === OVERALL_CATEGORY_ID,
+  )
+  const areas = sortByCitySize(sidoGroups, (g) => g.region.name).map((g) => ({
+    regionId: g.region.regionId,
+    categoryId: g.category.categoryId,
+    label: `${shortRegionName(g.region.name)} 지역`,
+    badgeLabel: shortRegionName(g.region.name),
+    dark: true,
+    count: g.count,
+  }))
   return { foods, areas }
 }
 

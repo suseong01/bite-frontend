@@ -23,7 +23,7 @@ const auth = useAuthStore()
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: var(--control-height-button);
+  height: var(--control-height-field);
   padding: 0 var(--space-4) 0 var(--space-1);
   border-radius: var(--radius-full);
   color: var(--color-text);
@@ -41,8 +41,8 @@ const auth = useAuthStore()
   flex: none;
   align-items: flex-end;
   justify-content: center;
-  width: var(--space-8);
-  height: var(--space-8);
+  width: var(--size-header-avatar);
+  height: var(--size-header-avatar);
   overflow: hidden;
   border-radius: var(--radius-full);
   background: var(--color-border-sub);
