@@ -41,3 +41,18 @@ export interface StorePhotoItem {
   sortOrder: number
   createdAt: string
 }
+
+// API-STORE-001
+export interface StoreListRequest {
+  regionId?: number
+  categoryId?: number
+  specialtyId?: number
+  ratingMin?: number
+  ratingMax?: number
+  minReviews?: number
+  keyword?: string
+  award?: 'MICHELIN' | 'BLUE_RIBBON'
+  sort?: `${'weightedScore' | 'reviewCount' | 'createdAt'},${'asc' | 'desc'}`
+  page?: number
+  size?: number
+}
