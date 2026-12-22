@@ -16,7 +16,7 @@ const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
 )
 const meta = computed(() =>
-  [store.value.regionName, store.value.specialtyName ?? store.value.categoryName, statusLabel.value]
+  [store.value.specialtyName ?? store.value.categoryName, store.value.regionName, statusLabel.value]
     .filter(Boolean)
     .join(' · '),
 )
