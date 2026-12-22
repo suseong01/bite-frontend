@@ -6,7 +6,7 @@ import { fetchReviewFeed } from '@/domains/review'
 import { fetchStores } from '@/domains/store'
 import { ErrorState, SkeletonBlock } from '@/shared/components/state'
 
-import { useLoad } from './useLoad'
+import { useLoad } from '../useLoad'
 
 const totals = useLoad(async () => {
   const [reviews, stores] = await Promise.all([fetchReviewFeed({ size: 1 }), fetchStores({ size: 1 })])

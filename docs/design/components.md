@@ -15,7 +15,7 @@
 | 가게 카드 | S01, S03, S05, S06, 저장, 저장목록 지도 | 목록 행, 랭킹 행, 홈 카드 | 기본. 랭킹 행은 구현됨(`domains/ranking/components/RankingRow.vue`: 순위·평점·뱃지·북마크(동작 없음)·사진 최대 5장, 모바일은 카드). 휴업·폐업은 메타 줄에 글자로 표시. 선정 명단 행은 `domains/award/components/AwardStoreRow.vue`(순위 없음, 연속 선정, 사진 1장, 뱃지 1개) |
 | 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). 홈 리뷰 띠 카드는 모양이 달라 `domains/review/components/LiveReviewCard.vue` |
 | 수상·순위 뱃지 | S01, S04, S05, S06 | 순위("서울 Top 100 · 3위"), 미슐랭, 블루리본, BITE 100 | 기본. S04는 `StoreSummary` 안에 알약형으로, S05는 `RankingRow` 안에 원형으로 구현. S06은 `domains/award/components/AwardBadge.vue`(원형, 카드용·행용) |
-| 팝업 | S05 순위 기준, S06 선정 기준 | 어두운 배경 + 둥근 흰 창 + X 버튼 | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 제목만 받고 본문은 비어 있음) |
+| 팝업 | S05 순위 기준, S06 선정 기준, S09 수정·탈퇴 | 어두운 배경 + 둥근 흰 창 + X 버튼 | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 본문은 slot. S05·S06은 비어 있고 S09 수정·탈퇴 팝업이 채운다) |
 | 별점 표시 | S01, S04, S13, 리뷰 카드 | 숫자 + 별 | 기본. 구현됨(`shared/components/RatingStar.vue`). `RankingRow`는 아직 자체 별을 쓴다 |
 | 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전 / 입력됨 |
 | 홈 컬렉션 카드 | S01 | BITE 100(큰 카드), 미슐랭, 블루리본, 신상 오픈 | 기본. 구현됨(`pages/home/HomeHero.vue`, 라멘 카드 포함) |
@@ -30,6 +30,8 @@
 | 로딩 스켈레톤(`LoadingState`, `SkeletonBlock`) | 모든 화면 | 회색 틀을 화면 모양에 맞게 조합. 와이어프레임에 없어 사람이 정한 것 | 로딩 |
 | 오류 안내(`ErrorState`) | 모든 화면 | 옅은 빨간 박스(제목 선택 + API message + "다시 시도" 버튼). 기준은 위치 인증 실패 박스. 오류 강조색은 미정 | 오류 |
 | 최근 검색어·최근 본 가게 목록 | S02 | 최근 검색어(전체 삭제), 최근 본 가게(전체 보기) | 값 있음. 비어 있음 미확인 |
+| 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
+| 내 평점 분포 | S09 | 웹 / 모바일 | 평점 없음 / 있음. 구현됨(`domains/myp/components/RatingSummary.vue`) |
 | 팔로우 목록 | S14 | 웹 팝업 / 모바일 전체 화면 | 빈 목록만 보임 |
 
 ## 그 밖에 정해야 할 것

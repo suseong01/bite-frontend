@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import AwardPage from '@/pages/AwardPage.vue'
 import HomePage from '@/pages/HomePage.vue'
+import MyPage from '@/pages/MyPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
@@ -37,7 +38,8 @@ const router = createRouter({
         },
         { path: 'reviews', name: 'reviews', component: PlaceholderPage, meta: { title: '리뷰' } }, // S13
         { path: 'saved', name: 'saved', component: PlaceholderPage, meta: { title: '저장' } },
-        { path: 'my', name: 'my', component: PlaceholderPage, meta: { title: 'MY' } }, // S09
+        { path: 'my', name: 'my', component: MyPage, meta: { title: 'MY', hideMobileHeader: true } }, // S09
+        { path: 'my/follow', name: 'follow', component: PlaceholderPage, meta: { title: '팔로우' } }, // S14
       ],
     },
   ],
