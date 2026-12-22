@@ -4,7 +4,11 @@ import { ref, type Ref } from 'vue'
 // 이만큼 움직이기 전에는 클릭으로 본다.
 const DRAG_THRESHOLD = 5
 
-export function useDragScroll(element: Readonly<Ref<HTMLElement | null>>) {
+// wrap: 끝없이 도는 줄에서 가려는 위치를 똑같이 보이는 위치로 바꾼다.
+export function useDragScroll(
+  element: Readonly<Ref<HTMLElement | null>>,
+  wrap: (left: number) => number = (left) => left,
+) {
   const dragging = ref(false)
   let pressed = false
   let moved = false
@@ -32,7 +36,7 @@ export function useDragScroll(element: Readonly<Ref<HTMLElement | null>>) {
       dragging.value = true
       target.setPointerCapture(event.pointerId)
     }
-    target.scrollLeft = startLeft - distance
+    target.scrollLeft = wrap(startLeft - distance)
   }
 
   function end() {
@@ -53,6 +57,7 @@ export function useDragScroll(element: Readonly<Ref<HTMLElement | null>>) {
     const card = target?.firstElementChild
     if (!target || !card) return
     const gap = parseFloat(getComputedStyle(target).columnGap) || 0
+    target.scrollLeft = wrap(target.scrollLeft)
     target.scrollBy({ left: direction * (card.clientWidth + gap), behavior: 'smooth' })
   }
 
