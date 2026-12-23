@@ -50,11 +50,14 @@ function onTap(to: string) {
   left: 0;
   z-index: 10;
   height: var(--tabbar-height);
-  padding: var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding: 0 var(--space-6) var(--space-tabbar-bottom);
+  display: flex;
+  align-items: flex-end;
 }
 
 .tab-bar__pill {
   position: relative;
+  flex: 1;
   height: var(--tabbar-pill-height);
   padding: var(--space-1);
   display: grid;
@@ -97,7 +100,7 @@ function onTap(to: string) {
   font-weight: var(--font-weight-bold);
 }
 
-.tab-bar__item--active .tab-bar__icon {
+.tab-bar__item--active .nav-icon {
   fill: currentcolor;
 }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// 모바일 상단 헤더: 높이 48px, 로고와 검색바(S02로 이동)를 한 줄에 둔다. 보드는 로고만 있고 검색바가 아래 줄이다(사람이 정함)
+// 모바일 상단 헤더: 스크롤해도 위에 붙어 있고 뒤가 비친다(사람이 정함). 높이 48px, 로고와 검색바(S02로 이동)를 한 줄에 둔다. 보드는 로고만 있고 검색바가 아래 줄이다(사람이 정함)
 import BrandLogo from './BrandLogo.vue'
 </script>
 
@@ -18,12 +18,16 @@ import BrandLogo from './BrandLogo.vue'
 
 <style scoped>
 .mobile-header {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   height: var(--header-height-mobile);
   padding: 0 var(--page-gutter);
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  background: var(--color-surface-sub);
+  background: var(--color-header-glass);
+  backdrop-filter: saturate(180%) blur(var(--blur-tabbar));
 }
 
 .mobile-header__search {

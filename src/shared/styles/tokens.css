@@ -97,6 +97,8 @@
     inset 0 1px 1px rgb(255 255 255 / 95%), inset 0 -1px 1px rgb(255 255 255 / 45%), 0 0 0 1px rgb(25 31 40 / 6%),
     0 8px 28px rgb(25 31 40 / 20%);
   --blur-tabbar: 10px;
+  --space-tabbar-bottom: 16px; /* 하단 바 아래 여백 */
+  --color-header-glass: rgb(242 244 246 / 78%); /* 모바일 상단 헤더. --color-surface-sub가 비치는 색 */
   --control-height-field: 48px;
   --control-height-button: 40px;
   --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
@@ -319,14 +321,16 @@
   :root {
     --gradient-tabbar-glass: var(--color-tabbar-bg);
     --color-tabbar-border: rgb(25 31 40 / 8%);
+    --color-header-glass: var(--color-surface-sub);
   }
 }
 
 @media (max-width: 767px) {
   :root {
     --page-gutter: 16px;
-    /* 아이폰 홈 표시줄만큼 하단 바 영역을 늘린다 */
-    --tabbar-height: calc(84px + env(safe-area-inset-bottom, 0px));
+    /* 아이폰은 홈 표시줄(34px)에 살짝 겹쳐 화면 아래에서 21px 위에 둔다 */
+    --space-tabbar-bottom: max(16px, env(safe-area-inset-bottom, 0px) - 13px);
+    --tabbar-height: calc(68px + var(--space-tabbar-bottom));
     --font-size-page-title: 26px;
     --line-height-page-title: 1.3;
     --font-size-rank-number: 26px;
