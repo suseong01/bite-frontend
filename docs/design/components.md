@@ -37,7 +37,7 @@
 | 헤더 계정 표시 | 웹 헤더 | 프로필 사진 + 닉네임 | 로그인 후. 구현됨(`domains/auth/components/HeaderAccount.vue`) |
 | 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
 | 내 평점 분포 | S09 | 웹 / 모바일 | 평점 없음 / 있음. 구현됨(`domains/myp/components/RatingSummary.vue`) |
-| 팔로우 목록 | S14 | 팔로워 / 팔로잉 / 닉네임 검색 결과 | 로딩, 빈 목록, 오류. 구현됨(`pages/my/FollowDialog.vue`, 틀은 `InfoDialog`, 한 줄은 `domains/follow/components/FollowMemberRow.vue`, 버튼은 `FollowButton.vue`) |
+| 팔로우 목록 | S14 | 팔로워 / 팔로잉 / 닉네임 검색 결과 | 로딩, 빈 목록, 오류. 구현됨(`pages/my/FollowDialog.vue`, 틀은 `InfoDialog`, 한 줄은 `domains/follow/components/FollowMemberRow.vue`, 버튼은 `FollowButton.vue`: 높이 28px의 작은 알약 모양, 리뷰 카드와 같이 쓴다. 사람이 정함) |
 | 저장목록 카드 | 저장 | 사진 4칸 + 이름 + 개수. "전체 저장" 포함 | 사진 0~4장. 구현됨(`domains/myp/components/WishListCard.vue`) |
 | 저장한 가게 행 | 저장 | 웹 2열 / 모바일 1열 | 메모 있음·없음, 휴업, 폐업. 구현됨(`domains/myp/components/WishStoreCard.vue`) |
 | 저장목록 가게 카드 | 저장목록 지도, 전체 저장 지도 | 웹("가게 상세" 글자) / 모바일(오른쪽 화살표). "빼기" 또는 `⋯` | 지도에서 고름, 휴업, 폐업. 구현됨(`domains/myp/components/ListStoreCard.vue`) |
