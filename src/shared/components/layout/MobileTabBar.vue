@@ -52,10 +52,11 @@ const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   border-radius: var(--radius-pill);
-  background: var(--color-tabbar-bg);
+  /* 뒤가 비치는 유리 느낌 (사람이 정함) */
+  background: var(--gradient-tabbar-glass);
   border: 1px solid var(--color-tabbar-border);
   box-shadow: var(--shadow-tabbar);
-  backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(var(--blur-tabbar));
 }
 
 /* 고른 메뉴의 배경. 메뉴를 옮기면 미끄러진다 */
@@ -66,7 +67,7 @@ const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item
   left: var(--space-1);
   width: calc((100% - 2 * var(--space-1)) / 5);
   border-radius: var(--radius-full);
-  background: var(--color-border-sub);
+  background: var(--color-tabbar-marker);
   transition: transform var(--duration-move) var(--ease-in-out);
 }
 
@@ -80,13 +81,12 @@ const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item
   border-radius: var(--radius-full);
   font-size: var(--font-size-caption);
   font-weight: var(--font-weight-medium);
-  color: var(--color-text-sub);
+  color: var(--color-text); /* 뒤에 사진이 비쳐도 읽히게 진한 색으로 둔다 */
   text-decoration: none;
 }
 
 .tab-bar__item--active {
   font-weight: var(--font-weight-bold);
-  color: var(--color-text);
 }
 
 .tab-bar__item--active .tab-bar__icon {
