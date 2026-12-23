@@ -1,15 +1,16 @@
 <script setup lang="ts">
-// BITE 로고. 그림을 바꾸면 public/favicon.svg·favicon.ico도 같이 바꾼다. 웹 레일은 세로(stacked), 모바일 헤더는 가로로 쓴다.
+// BITE 로고. 글자 없이 그림만 쓴다(사람이 정함). 그림을 바꾸면 public/favicon.svg·favicon.ico·icons/도 같이 바꾼다.
+// 웹 레일은 크게(large), 모바일 헤더는 기본 크기로 쓴다.
 import { useId } from 'vue'
 
-defineProps<{ stacked?: boolean }>()
+defineProps<{ large?: boolean }>()
 
 // 로고가 화면에 둘(레일·모바일 헤더) 있어서 그라데이션 id를 겹치지 않게 만든다.
 const gradientId = useId()
 </script>
 
 <template>
-  <RouterLink to="/" class="brand-logo" :class="{ 'brand-logo--stacked': stacked }" aria-label="BITE 홈">
+  <RouterLink to="/" class="brand-logo" :class="{ 'brand-logo--large': large }" aria-label="BITE 홈">
     <svg class="brand-logo__mark" viewBox="180 191 880 880" fill="none" aria-hidden="true">
       <defs>
         <linearGradient :id="gradientId" x1="230" y1="650" x2="960" y2="850" gradientUnits="userSpaceOnUse">
@@ -35,31 +36,24 @@ const gradientId = useId()
       />
       <circle cx="393" cy="703" r="45" fill="var(--color-surface)" />
     </svg>
-    <span class="brand-logo__text">BITE</span>
   </RouterLink>
 </template>
 
 <style scoped>
 .brand-logo {
   display: inline-flex;
+  flex: none;
   align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text);
-  font-size: var(--font-size-heading);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
-  text-decoration: none;
+  height: var(--size-icon-button);
 }
 
 .brand-logo__mark {
-  width: var(--icon-size-tabbar);
-  height: var(--icon-size-tabbar);
+  width: var(--space-8);
+  height: var(--space-8);
 }
 
-.brand-logo--stacked {
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-1);
-  font-size: var(--font-size-body);
+.brand-logo--large .brand-logo__mark {
+  width: var(--control-height-button);
+  height: var(--control-height-button);
 }
 </style>

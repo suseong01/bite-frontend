@@ -13,7 +13,7 @@ const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item
 
 <template>
   <nav class="side-rail" aria-label="주 메뉴">
-    <div class="side-rail__logo"><BrandLogo stacked /></div>
+    <div class="side-rail__logo"><BrandLogo large /></div>
     <span
       v-if="activeIndex >= 0"
       class="side-rail__marker"
