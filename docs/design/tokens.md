@@ -134,7 +134,7 @@
 | 사이드바 좁은 형태 폭 | `76px` (메뉴 칸 높이 76px, 로고 칸 높이 84px) |
 | 사이드바 넓은 형태 폭 | `270px` (로고 칸 높이 66px) |
 | 모바일 상단 헤더 높이 | `48px` |
-| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 뒤가 비치는 유리 효과(사람이 정함. 보드는 흰색 95%): 배경 흰색 72→55% `--gradient-tabbar-glass`, 흐림 16px `--blur-tabbar`, 테두리 흰색 70%, 고른 칸 `--color-tabbar-marker`, 그림자 `--shadow-tabbar`(안쪽 빛 반사 + 바깥 그림자). 투명도 줄이기 설정이면 흰색 95% |
+| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 뒤가 비치는 유리 효과(사람이 정함. 보드는 흰색 95%): 배경 흰색 45→25% `--gradient-tabbar-glass`, 흐림 10px `--blur-tabbar`, 테두리 흰색 60%, 고른 칸 `--color-tabbar-marker`, 그림자 `--shadow-tabbar`(안쪽 빛 반사 + 옅은 바깥 선 + 그림자). 이보다 투명하면 어두운 사진 위에서 글자가 묻힌다. 투명도 줄이기 설정이면 흰색 95% |
 
 - 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 모바일은 아이폰 홈 표시줄 높이를 더한다), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`(흰색 95%. 가게 상세와 투명도 줄이기 설정에서 쓴다), `--gradient-tabbar-glass`, `--color-tabbar-border`, `--color-tabbar-marker`, `--shadow-tabbar`, `--blur-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).

@@ -90,12 +90,13 @@
   --radius-pill: 30px;
   --color-tabbar-bg: rgb(255 255 255 / 95%);
   /* 하단 바 유리 효과. 투명도 줄이기 설정이면 아래 미디어 쿼리에서 불투명하게 바꾼다 */
-  --gradient-tabbar-glass: linear-gradient(180deg, rgb(255 255 255 / 72%), rgb(255 255 255 / 55%));
-  --color-tabbar-border: rgb(255 255 255 / 70%);
-  --color-tabbar-marker: rgb(25 31 40 / 8%);
+  --gradient-tabbar-glass: linear-gradient(180deg, rgb(255 255 255 / 45%), rgb(255 255 255 / 25%));
+  --color-tabbar-border: rgb(255 255 255 / 60%);
+  --color-tabbar-marker: rgb(25 31 40 / 10%);
   --shadow-tabbar:
-    inset 0 1px 1px rgb(255 255 255 / 90%), inset 0 -1px 1px rgb(25 31 40 / 6%), 0 8px 32px rgb(25 31 40 / 18%);
-  --blur-tabbar: 16px;
+    inset 0 1px 1px rgb(255 255 255 / 95%), inset 0 -1px 1px rgb(255 255 255 / 45%), 0 0 0 1px rgb(25 31 40 / 6%),
+    0 8px 28px rgb(25 31 40 / 20%);
+  --blur-tabbar: 10px;
   --control-height-field: 48px;
   --control-height-button: 40px;
   --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
