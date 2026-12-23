@@ -2,11 +2,18 @@
 // FUNC-STORE-011 카카오 지도 기본 부품. 크기는 쓰는 쪽에서 정한다.
 // 핀 모양은 `pin` 슬롯으로 바꿀 수 있다. 지도를 옮기며 가게를 찾는 화면은 `explorable`을 켠다.
 // 핀에 붙는 말풍선은 `popup` 슬롯에 넣는다. 핀 버튼 밖이라 안에 링크를 둘 수 있다.
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ErrorState, SkeletonBlock } from '@/shared/components/state'
-import type { KakaoClusterer, KakaoCustomOverlay, KakaoMapInstance, KakaoMaps } from '@/shared/types/kakaoMap'
+import type {
+  KakaoCluster,
+  KakaoClusterer,
+  KakaoCustomOverlay,
+  KakaoMapInstance,
+  KakaoMaps,
+} from '@/shared/types/kakaoMap'
 import { loadKakaoMap } from '@/shared/utils/kakaoMap'
+import { findStacks, isSamePoint } from '@/shared/utils/mapStacks'
 
 import MapPin from './MapPin.vue'
 
@@ -46,6 +53,8 @@ const props = withDefaults(
     explorable?: boolean
     /** false면 겹친 핀을 묶지 않는다. 화면이 직접 묶어서 줄 때 쓴다 */
     clustered?: boolean
+    /** 같은 자리에 겹친 핀을 숫자 하나로 보여 주고, 누르면 stackClick을 알린다 */
+    stacked?: boolean
     /** 다른 핀보다 위에 그릴 핀 */
     selectedId?: number | string | null
     /** 핀의 아래 끝을 좌표에 맞춘다. 끄면 explorable 지도는 핀 가운데를 맞춘다 */
@@ -60,6 +69,7 @@ const props = withDefaults(
     interactive: true,
     explorable: false,
     clustered: true,
+    stacked: false,
     selectedId: null,
     pinTip: false,
     fit: false,
@@ -71,6 +81,8 @@ const emit = defineEmits<{
   /** explorable 지도가 준비되거나 이동·확대가 끝났을 때 */
   idle: [bounds: MapBounds, level: number]
   pinClick: [id: number | string]
+  /** 같은 자리에 겹친 핀들을 눌렀다 */
+  stackClick: [ids: (number | string)[]]
   /** 마우스를 올리거나 키보드로 고른 핀. 벗어나면 null. 터치로는 일어나지 않는다 */
   pinHover: [id: number | string | null]
 }>()
@@ -104,6 +116,13 @@ let alive = true
 // 화면이 중심·확대를 바꾸는 중에는 중간 상태를 알리지 않는다.
 let moving = false
 
+// 묶음의 첫 핀만 숫자를 그린다. 나머지도 지도에는 올려 두어야 묶음 원의 개수가 맞는다.
+const stacks = computed(() =>
+  props.stacked ? findStacks(props.markers) : new Map<number | string, (number | string)[]>(),
+)
+const stackOf = (id: number | string) => stacks.value.get(id)
+const leaderOf = (id: number | string) => stackOf(id)?.[0] ?? id
+
 const centerPosition = (sdk: KakaoMaps) => new sdk.LatLng(props.center.lat, props.center.lng)
 
 function clearMarkers() {
@@ -122,7 +141,7 @@ function drawMarkers() {
       position: new maps.LatLng(marker.lat, marker.lng),
       content: element,
       xAnchor: 0.5,
-      yAnchor: props.explorable && !props.pinTip ? 0.5 : 1,
+      yAnchor: (props.explorable && !props.pinTip) || stackOf(marker.id) ? 0.5 : 1,
       clickable: props.explorable,
     })
     if (!clusterer) overlay.setMap(map)
@@ -138,7 +157,7 @@ function fitMarkers() {
   if (!maps || !map || !first) return
   const { top, right, bottom, left } = props.fitPadding?.() ?? { top: 0, right: 0, bottom: 0, left: 0 }
   // 핀이 하나면 범위에 맞출 때 끝까지 확대되므로 확대 단계는 그대로 두고 가려지지 않은 곳의 가운데로 옮긴다.
-  if (props.markers.length === 1) {
+  if (isSamePoint(props.markers)) {
     map.setLevel(props.level)
     map.setCenter(new maps.LatLng(first.lat, first.lng))
     map.panBy((right - left) / 2, (bottom - top) / 2)
@@ -150,7 +169,23 @@ function fitMarkers() {
 }
 
 function raiseSelected() {
-  overlays.forEach((overlay, id) => overlay.setZIndex(id === String(props.selectedId) ? 1 : 0))
+  const top = props.selectedId === null ? null : String(leaderOf(props.selectedId))
+  overlays.forEach((overlay, id) => overlay.setZIndex(id === top ? 1 : 0))
+}
+
+// 한 자리에 겹친 묶음은 확대해도 나뉘지 않으므로 바로 알리고, 나머지는 SDK처럼 한 단계 확대한다.
+function onClusterClick(cluster: KakaoCluster) {
+  const inside = new Set(cluster.getMarkers())
+  const markers = props.markers.filter((marker) => {
+    const overlay = overlays.get(String(marker.id))
+    return overlay && inside.has(overlay)
+  })
+  if (isSamePoint(markers)) {
+    emit(
+      'stackClick',
+      markers.map((marker) => marker.id),
+    )
+  } else map?.setLevel(map.getLevel() - 1, { anchor: cluster.getCenter() })
 }
 
 function emitIdle() {
@@ -198,7 +233,9 @@ async function init() {
           minLevel: CLUSTER_MIN_LEVEL,
           calculator: [],
           styles: [CLUSTER_STYLE],
+          disableClickZoom: props.stacked,
         })
+        if (props.stacked) sdk.event.addListener(clusterer, 'clusterclick', onClusterClick)
       }
       sdk.event.addListener(map, 'idle', emitIdle)
       emitIdle()
@@ -268,7 +305,20 @@ onBeforeUnmount(() => {
           @focusin="onFocus($event, marker.id)"
           @focusout="onBlur"
         >
+          <template v-if="stackOf(marker.id)">
+            <button
+              v-if="leaderOf(marker.id) === marker.id"
+              type="button"
+              class="kakao-map__stack"
+              :class="{ 'kakao-map__stack--selected': selectedId !== null && leaderOf(selectedId) === marker.id }"
+              :aria-label="`이 위치의 가게 ${stackOf(marker.id)?.length}곳 보기`"
+              @click="emit('stackClick', stackOf(marker.id) ?? [])"
+            >
+              {{ stackOf(marker.id)?.length }}
+            </button>
+          </template>
           <component
+            v-else
             :is="explorable ? 'button' : 'div'"
             :type="explorable ? 'button' : undefined"
             :role="explorable ? undefined : 'img'"
@@ -327,5 +377,26 @@ onBeforeUnmount(() => {
   border: 0;
   background: transparent;
   cursor: pointer;
+}
+
+/* 묶음 원(CLUSTER_STYLE)과 같은 모양 */
+.kakao-map__stack {
+  display: grid;
+  place-items: center;
+  width: var(--control-height-button);
+  height: var(--control-height-button);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-brand);
+  box-shadow: var(--shadow-float);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+}
+
+.kakao-map__stack--selected {
+  background: var(--color-brand-gradient-end);
 }
 </style>

@@ -18,7 +18,7 @@ export interface KakaoMapInstance {
   getBounds: () => KakaoBounds
   setCenter: (position: KakaoLatLng) => void
   getLevel: () => number
-  setLevel: (level: number) => void
+  setLevel: (level: number, options?: { anchor: KakaoLatLng }) => void
   setDraggable: (draggable: boolean) => void
   setZoomable: (zoomable: boolean) => void
   relayout: () => void
@@ -36,6 +36,12 @@ export interface KakaoCustomOverlay {
 export interface KakaoClusterer {
   addMarkers: (overlays: KakaoCustomOverlay[]) => void
   clear: () => void
+}
+
+/** 묶음 원 하나 */
+export interface KakaoCluster {
+  getCenter: () => KakaoLatLng
+  getMarkers: () => KakaoCustomOverlay[]
 }
 
 export interface KakaoMaps {
@@ -56,7 +62,14 @@ export interface KakaoMaps {
     averageCenter?: boolean
     minLevel?: number
     calculator?: number[]
+    /** true면 묶음을 눌러도 SDK가 확대하지 않는다 */
+    disableClickZoom?: boolean
     styles?: Record<string, string>[]
   }) => KakaoClusterer
-  event: { addListener: (target: KakaoMapInstance, type: 'idle', handler: () => void) => void }
+  event: {
+    addListener: {
+      (target: KakaoMapInstance, type: 'idle', handler: () => void): void
+      (target: KakaoClusterer, type: 'clusterclick', handler: (cluster: KakaoCluster) => void): void
+    }
+  }
 }
