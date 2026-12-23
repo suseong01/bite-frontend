@@ -1,0 +1,6 @@
+/* 개발 서버에서만 불러온다 (main.ts). Vue DevTools 버튼이 모바일 하단 바를 가리지 않게 숨긴다 */
+@media (max-width: 767px) {
+  #__vue-devtools-container__ {
+    display: none;
+  }
+}

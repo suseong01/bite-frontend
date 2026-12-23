@@ -143,4 +143,11 @@ const photo = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder
   color: var(--color-text-sub);
   text-decoration: none;
 }
+
+@media (max-width: 767px) {
+  .live-card__avatar {
+    width: var(--size-avatar);
+    height: var(--size-avatar);
+  }
+}
 </style>

@@ -519,6 +519,11 @@ onBeforeUnmount(() => {
     font-size: var(--font-size-title-sm);
   }
 
+  /* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대한다 */
+  .write__content {
+    font-size: var(--font-size-title-sm);
+  }
+
   .write__submit {
     position: fixed;
     right: 0;

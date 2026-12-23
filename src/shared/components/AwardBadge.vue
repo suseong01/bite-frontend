@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // FUNC-AWARD-003 연도 리본이 달린 원형 BITE 100 뱃지. 랭킹(S05)과 선정 화면(S06)에서 쓴다.
 // 특화 카테고리는 금색, 지역(종합)은 어두운 색이고 그림도 같은 색을 따른다. 가게 상세(S04)는 AwardLabel을 쓴다.
-// 작은 크기(선정 카드, 모바일 행)에서는 이름을 빼고 그림을 키운다. popover(랭킹의 작은 창)는 모바일에서도 이름을 보여 준다. 좌표는 56×66 그림 기준이다.
+// 선정 카드의 작은 뱃지(card)만 이름을 빼고 그림을 키운다. 좌표는 56×66 그림 기준이다.
 import { computed } from 'vue'
 
 import { awardIconPath, awardShortLabel } from './awardBadgeIcons'
@@ -22,12 +22,12 @@ const nameSize = computed(() => (name.value.length >= 4 ? 9.5 : 11))
     :aria-label="`BITE 100 ${label} ${year} 뱃지`"
   >
     <circle class="award-badge__base" cx="28" cy="28" r="27" />
-    <g v-if="size !== 'card'" class="award-badge__full">
+    <g v-if="size !== 'card'">
       <path class="award-badge__icon" :transform="`translate(17.5 ${dark ? 7 : 8.5}) scale(0.75)`" :d="icon" />
       <text class="award-badge__name" x="28" y="38" :font-size="nameSize">{{ name }}</text>
       <text class="award-badge__title" x="28" y="47" font-size="6.5">BITE 100</text>
     </g>
-    <g v-if="size !== 'popover'" class="award-badge__compact">
+    <g v-else>
       <path class="award-badge__icon" :transform="`translate(14 ${dark ? 7.5 : 9})`" :d="icon" />
       <text class="award-badge__title" x="28" y="46" font-size="10.5">100</text>
     </g>
@@ -99,19 +99,5 @@ const nameSize = computed(() => (name.value.length >= 4 ? 9.5 : 11))
 
 .award-badge__year {
   fill: var(--color-text-inverse);
-}
-
-.award-badge--row .award-badge__compact {
-  display: none;
-}
-
-@media (max-width: 767px) {
-  .award-badge--row .award-badge__full {
-    display: none;
-  }
-
-  .award-badge--row .award-badge__compact {
-    display: inline;
-  }
 }
 </style>

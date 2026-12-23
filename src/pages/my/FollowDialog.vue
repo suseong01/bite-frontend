@@ -222,6 +222,13 @@ html:has(.follow-dialog[open]) {
   font-size: var(--font-size-body);
 }
 
+/* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대한다 */
+@media (max-width: 767px) {
+  .follow__search input {
+    font-size: var(--font-size-title-sm);
+  }
+}
+
 .follow__error {
   margin: 0;
   padding: var(--space-3) var(--space-4);

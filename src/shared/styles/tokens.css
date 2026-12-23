@@ -312,6 +312,8 @@
 @media (max-width: 767px) {
   :root {
     --page-gutter: 16px;
+    /* 아이폰 홈 표시줄만큼 하단 바 영역을 늘린다 */
+    --tabbar-height: calc(84px + env(safe-area-inset-bottom, 0px));
     --font-size-page-title: 26px;
     --line-height-page-title: 1.3;
     --font-size-rank-number: 26px;
@@ -322,8 +324,8 @@
     --font-size-filter-tab: 15px;
     --size-filter-tab-height: 46px;
     --size-rank-column: 30px;
-    --size-award-badge: 40px;
-    --size-bookmark-button: 44px;
+    --size-award-badge: 52px;
+    --size-bookmark-button: 36px;
     --size-store-photo-width: 112px;
     --size-store-photo-height: 76px;
     --radius-store-photo: 8px;
@@ -339,8 +341,8 @@
     --size-explore-pin: 24px;
     --size-explore-pin-selected: 30px;
     --size-award-card-badge: 32px;
-    --size-award-photo-width: 84px;
-    --size-award-photo-height: 56px;
+    --size-award-photo-width: 112px;
+    --size-award-photo-height: 76px;
     --font-size-hero: 22px;
     --line-height-hero: 30px;
     --font-size-section: 20px;

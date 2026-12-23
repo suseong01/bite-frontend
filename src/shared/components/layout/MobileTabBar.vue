@@ -34,7 +34,7 @@ const route = useRoute()
   left: 0;
   z-index: 10;
   height: var(--tabbar-height);
-  padding: var(--space-3) var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-5) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
 
 .tab-bar__pill {

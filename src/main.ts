@@ -8,6 +8,8 @@ import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './shared/styles/tokens.css'
 import './shared/styles/global.css'
 
+if (import.meta.env.DEV) void import('./shared/styles/dev.css')
+
 const app = createApp(App)
 
 const pinia = createPinia()

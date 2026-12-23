@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 
 import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { RankingItem } from '../types/ranking'
@@ -64,7 +65,7 @@ const meta = computed(() =>
       />
     </div>
 
-    <div v-if="photos.length" class="ranking-row__photos">
+    <div v-if="photos.length" v-drag-scroll class="ranking-row__photos">
       <button
         v-for="(url, index) in photos"
         :key="index"
@@ -193,7 +194,7 @@ const meta = computed(() =>
   .ranking-row {
     column-gap: var(--space-3);
     margin: 0 var(--space-4) var(--space-3);
-    padding: var(--space-5);
+    padding: var(--space-7) var(--space-5);
     border-top: 0;
     border-radius: var(--radius-xl);
     background: var(--color-surface);
@@ -210,6 +211,10 @@ const meta = computed(() =>
 
   .ranking-row__side {
     gap: var(--space-4);
+  }
+
+  .ranking-row__bookmark {
+    --bookmark-icon-size: var(--font-size-title);
   }
 
   /* 사진 줄은 화면 오른쪽 끝까지 이어지며 가로로 스크롤된다 */
