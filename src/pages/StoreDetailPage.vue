@@ -43,8 +43,9 @@ const TABS = [
   { key: 'info', label: '정보' },
 ] as const
 const SORTS: { value: StoreReviewSort; label: string }[] = [
-  { value: 'weight,desc', label: '신뢰도순' },
   { value: 'createdAt,desc', label: '최신순' },
+  { value: 'rating,desc', label: '별점 높은순' },
+  { value: 'rating,asc', label: '별점 낮은순' },
 ]
 const NOT_FOUND_CODES = ['STORE_NOT_FOUND', 'INVALID_INPUT']
 const HOME_REVIEWS = 2
