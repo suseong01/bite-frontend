@@ -184,6 +184,25 @@
   --size-sheet-top-mid: 50%;
   --size-sheet-top-full: 14%;
 
+  /* 내 리뷰 지도 화면 (S13) 색·크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --color-pin-korean: #c0392b;
+  --color-pin-chinese: #b5651d;
+  --color-pin-japanese: #2c6e8f;
+  --color-pin-cafe: #6b4e3d;
+  --color-pin-ring: rgb(229 72 45 / 35%);
+  --size-review-map: 620px;
+  --size-cluster-base: 34px;
+  --size-cluster-step: 6px;
+  --font-size-cluster-name: 10px;
+  --size-review-pin: 32px;
+  --size-review-pin-selected: 40px;
+  --size-cluster-popup: 200px;
+  --size-cluster-popup-list: 120px;
+  --size-pin-popup: 260px;
+  --size-popup-photo: 48px;
+  --size-my-review-photo: 88px;
+  --size-review-skeleton: 260px;
+
   /* 호버 */
   --filter-hover: brightness(0.94);
 
@@ -312,5 +331,8 @@
     --font-size-my-rating: 44px;
     --size-my-rating-star: 30px;
     --size-rating-chart: 150px;
+    --size-review-map: 460px;
+    --size-pin-popup: 220px;
+    --size-my-review-photo: 72px;
   }
 }

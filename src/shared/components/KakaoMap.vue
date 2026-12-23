@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // FUNC-STORE-011 카카오 지도 기본 부품. 크기는 쓰는 쪽에서 정한다.
 // 핀 모양은 `pin` 슬롯으로 바꿀 수 있다. 지도를 옮기며 가게를 찾는 화면은 `explorable`을 켠다.
+// 핀에 붙는 말풍선은 `popup` 슬롯에 넣는다. 핀 버튼 밖이라 안에 링크를 둘 수 있다.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ErrorState, SkeletonBlock } from '@/shared/components/state'
@@ -33,16 +34,20 @@ const props = withDefaults(
     interactive?: boolean
     /** 핀을 누를 수 있고, 겹친 핀은 숫자로 묶고, 크기가 바뀌어도 사용자가 옮긴 위치를 유지한다 */
     explorable?: boolean
+    /** false면 겹친 핀을 묶지 않는다. 화면이 직접 묶어서 줄 때 쓴다 */
+    clustered?: boolean
     /** 다른 핀보다 위에 그릴 핀 */
     selectedId?: number | string | null
   }>(),
-  { markers: () => [], level: 3, interactive: true, explorable: false, selectedId: null },
+  { markers: () => [], level: 3, interactive: true, explorable: false, clustered: true, selectedId: null },
 )
 
 const emit = defineEmits<{
   /** explorable 지도가 준비되거나 이동·확대가 끝났을 때 */
-  idle: [bounds: MapBounds]
+  idle: [bounds: MapBounds, level: number]
   pinClick: [id: number | string]
+  /** 마우스를 올리거나 키보드로 고른 핀. 벗어나면 null. 터치로는 일어나지 않는다 */
+  pinHover: [id: number | string | null]
 }>()
 
 // 묶음의 모양. SDK가 요소의 style에 그대로 넣으므로 CSS 변수를 쓸 수 있다.
@@ -71,6 +76,8 @@ let clusterer: KakaoClusterer | null = null
 let overlays = new Map<string, KakaoCustomOverlay>()
 let observer: ResizeObserver | null = null
 let alive = true
+// 화면이 중심·확대를 바꾸는 중에는 중간 상태를 알리지 않는다.
+let moving = false
 
 const centerPosition = (sdk: KakaoMaps) => new sdk.LatLng(props.center.lat, props.center.lng)
 
@@ -105,10 +112,30 @@ function raiseSelected() {
 }
 
 function emitIdle() {
-  if (!alive || !map) return
+  if (!alive || !map || moving) return
   const bounds = map.getBounds()
   const [sw, ne] = [bounds.getSouthWest(), bounds.getNorthEast()]
-  emit('idle', { swLat: sw.getLat(), swLng: sw.getLng(), neLat: ne.getLat(), neLng: ne.getLng() })
+  emit('idle', { swLat: sw.getLat(), swLng: sw.getLng(), neLat: ne.getLat(), neLng: ne.getLng() }, map.getLevel())
+}
+
+function moveTo(move: (target: KakaoMapInstance) => void) {
+  if (!map) return
+  moving = true
+  move(map)
+  moving = false
+  if (props.explorable) emitIdle()
+}
+
+function onPointer(event: PointerEvent, id: number | string | null) {
+  if (props.explorable && event.pointerType === 'mouse') emit('pinHover', id)
+}
+// 터치로 눌러도 버튼에 포커스가 가므로 키보드로 옮겨 온 때만 알린다.
+function onFocus(event: FocusEvent, id: number | string) {
+  if (props.explorable && (event.target as HTMLElement).matches(':focus-visible')) emit('pinHover', id)
+}
+function onBlur(event: FocusEvent) {
+  const next = event.relatedTarget as Node | null
+  if (props.explorable && !(event.currentTarget as HTMLElement).contains(next)) emit('pinHover', null)
 }
 
 async function init() {
@@ -122,13 +149,15 @@ async function init() {
     map.setZoomable(props.interactive)
     status.value = 'ready'
     if (props.explorable) {
-      clusterer = new sdk.MarkerClusterer({
-        map,
-        averageCenter: true,
-        minLevel: CLUSTER_MIN_LEVEL,
-        calculator: [],
-        styles: [CLUSTER_STYLE],
-      })
+      if (props.clustered) {
+        clusterer = new sdk.MarkerClusterer({
+          map,
+          averageCenter: true,
+          minLevel: CLUSTER_MIN_LEVEL,
+          calculator: [],
+          styles: [CLUSTER_STYLE],
+        })
+      }
       sdk.event.addListener(map, 'idle', emitIdle)
       emitIdle()
     }
@@ -145,17 +174,15 @@ async function init() {
   }
 }
 
-watch(
-  () => [props.center.lat, props.center.lng],
-  () => {
-    if (maps) map?.setCenter(centerPosition(maps))
-  },
-)
-
-watch(
-  () => props.level,
-  (level) => map?.setLevel(level),
-)
+// 둘을 같이 바꾸면 한 번에 옮긴다. 확대는 중심을 옮긴 뒤에 한다.
+watch([() => props.center, () => props.level], ([center, level], [oldCenter]) => {
+  const centerMoved = center !== oldCenter
+  if (!centerMoved && map?.getLevel() === level) return
+  moveTo((target) => {
+    if (centerMoved && maps) target.setCenter(centerPosition(maps))
+    if (target.getLevel() !== level) target.setLevel(level)
+  })
+})
 
 watch(() => props.selectedId, raiseSelected)
 
@@ -190,20 +217,29 @@ onBeforeUnmount(() => {
     <!-- 안쪽 요소는 지도 위로 옮겨진다. 바깥 div는 Vue가 목록을 관리하도록 제자리에 남는다. -->
     <div hidden>
       <div v-for="marker in markers" :key="marker.id">
-        <component
-          :is="explorable ? 'button' : 'div'"
+        <div
           ref="pins"
+          class="kakao-map__marker"
           :data-marker-id="marker.id"
-          :type="explorable ? 'button' : undefined"
-          :role="explorable ? undefined : 'img'"
-          :aria-label="marker.label"
-          :class="{ 'kakao-map__pin-button': explorable }"
-          @click="explorable && emit('pinClick', marker.id)"
+          @pointerenter="onPointer($event, marker.id)"
+          @pointerleave="onPointer($event, null)"
+          @focusin="onFocus($event, marker.id)"
+          @focusout="onBlur"
         >
-          <slot name="pin" :marker="marker">
-            <span class="kakao-map__pin" />
-          </slot>
-        </component>
+          <component
+            :is="explorable ? 'button' : 'div'"
+            :type="explorable ? 'button' : undefined"
+            :role="explorable ? undefined : 'img'"
+            :aria-label="marker.label"
+            :class="{ 'kakao-map__pin-button': explorable }"
+            @click="explorable && emit('pinClick', marker.id)"
+          >
+            <slot name="pin" :marker="marker">
+              <span class="kakao-map__pin" />
+            </slot>
+          </component>
+          <slot name="popup" :marker="marker" />
+        </div>
       </div>
     </div>
   </div>
@@ -237,6 +273,10 @@ onBeforeUnmount(() => {
   place-content: center;
   gap: var(--space-3);
   padding: var(--space-4);
+}
+
+.kakao-map__marker {
+  position: relative;
 }
 
 .kakao-map__pin-button {
