@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from 'vitest'
 
 import type { AwardGroup, AwardSelectionItem } from '@/domains/award'
-import type { RegionNode } from '@/domains/common'
+import type { CategoryNode, RegionNode } from '@/domains/common'
 import { ApiError } from '@/shared/api'
 import type { PageResponse } from '@/shared/types'
 
-import { appendSelections, splitGroups, useAwardBoard, type AwardFetchers } from './awardList'
+import { appendSelections, specialtyIdsOf, splitGroups, useAwardBoard, type AwardFetchers } from './awardList'
 
 const country: RegionNode = {
   regionId: 1,
@@ -14,6 +14,12 @@ const country: RegionNode = {
   children: [{ regionId: 2, name: '서울특별시', level: 'SIDO', children: [] }],
 }
 
+const ramen = { categoryId: 41, name: '라멘' }
+const categories: CategoryNode[] = [
+  { categoryId: 1, name: '한식', children: [ramen] },
+  { categoryId: 3, name: '일식', children: [ramen] },
+]
+
 function group(regionId: number, regionName: string, categoryId: number, categoryName: string): AwardGroup {
   return { region: { regionId, name: regionName }, category: { categoryId, name: categoryName }, count: 100 }
 }
@@ -21,8 +27,9 @@ function group(regionId: number, regionName: string, categoryId: number, categor
 const groups = [
   group(1, '전국', 0, '전체'),
   group(1, '전국', 3, '일식'),
+  group(1, '전국', 41, '라멘'),
   group(2, '서울특별시', 0, '전체'),
-  group(2, '서울특별시', 3, '일식'),
+  group(2, '서울특별시', 41, '라멘'),
   group(30, '마포구', 0, '전체'),
 ]
 
@@ -38,6 +45,7 @@ function fetchers(overrides: Partial<AwardFetchers> = {}): AwardFetchers {
   return {
     fetchYears: async () => [2026, 2025],
     fetchRegions: async () => [country],
+    fetchCategories: async () => categories,
     fetchGroups: async () => groups,
     fetchSelections: async () => pageOf([1]),
     ...overrides,
@@ -48,9 +56,9 @@ const ids = (items: AwardSelectionItem[]) => items.map((item) => item.store.stor
 const settle = () => new Promise((resolve) => setTimeout(resolve))
 
 describe('splitGroups', () => {
-  it('음식 분야는 전국×분야, 지역은 시도×전체만 남긴다', () => {
-    const { foods, areas } = splitGroups(groups, country)
-    expect(foods.map((c) => c.label)).toEqual(['일식'])
+  it('음식 분야는 전국×특화 카테고리, 지역은 시도×전체만 남긴다', () => {
+    const { foods, areas } = splitGroups(groups, country, specialtyIdsOf(categories))
+    expect(foods.map((c) => c.label)).toEqual(['라멘'])
     expect(areas.map((c) => [c.label, c.badgeLabel])).toEqual([['서울 지역', '서울']])
   })
 })
@@ -70,7 +78,8 @@ describe('useAwardBoard', () => {
     await settle()
 
     expect(board.year.value).toBe(2026)
-    expect(fetchSelections).toHaveBeenCalledWith({ year: 2026, regionId: 1, categoryId: 3, page: 0, size: 20 })
+    expect(board.selected.value).toBe(board.foods.value[0])
+    expect(fetchSelections).toHaveBeenCalledWith({ year: 2026, regionId: 1, categoryId: 41, page: 0, size: 20 })
     expect(ids(board.items.value)).toEqual([1])
   })
 

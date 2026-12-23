@@ -43,13 +43,20 @@ describe('badgeLabels', () => {
 
     expect(labels.map((l) => l.text)).toEqual([
       '마포구 일식 2위',
-      'BITE 100 · 서울특별시 일식 · 2026 · 2년 연속',
+      'BITE 100 · 서울 일식 · 2026 · 2년 연속',
       'BITE 100 · 마포구 라멘 · 2026',
       '미쉐린 1스타 · 2026',
       '미쉐린 빕 구르망 · 2025',
       '블루리본 2개 · 2026',
     ])
     expect(new Set(labels.map((l) => l.key)).size).toBe(labels.length)
+  })
+
+  it('시도 이름은 짧게 쓴다', () => {
+    const ranking = { regionName: '서울특별시', categoryName: '한식', rank: 1 }
+    expect(badgeLabels({ ranking, bite100: [], awards: [] })[0]?.text).toBe('서울 한식 1위')
+    const rows = infoRows({ ...store, badges: { ranking, bite100: [], awards: [] } })
+    expect(rows.find((r) => r.label === '랭킹')?.value).toBe('서울 한식 1위')
   })
 
   it('전국·전체 랭킹은 "전국 n위"로 줄인다', () => {

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // 저장목록 지도 (FUNC-MYP-012)와 "전체 저장" 지도(`/saved/all`, FUNC-MYP-002·003)
 // 디자인 기준: 와이어프레임 `저장목록 지도 · 웹`/`저장목록 지도 · 모바일 웹`
-// 쓰는 API: 목록 API-MYP-015, 016, 017, 019 / 전체 저장 API-MYP-002, 014 (+ 관리 창 003, 004, 013, 018) / API-COMMON-001
+// 쓰는 API: 목록 API-MYP-015, 016, 017, 019 (+ 담기 창 002, 018) / 전체 저장 API-MYP-002, 014 (+ 관리 창 003, 004, 013, 018) / API-COMMON-001
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -29,6 +29,7 @@ import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 
+import ListStoreAdder from './saved/ListStoreAdder.vue'
 import WishManager from './saved/WishManager.vue'
 import { isAuthCode, useAction } from './useAction'
 import { useLoad } from './useLoad'
@@ -88,6 +89,8 @@ function messageOf(cause: unknown): string {
 }
 
 const selectedId = ref<number | null>(null)
+/** 가게 담기 창이 열려 있다 */
+const adding = ref(false)
 const sheet = ref(1)
 
 function load(options?: { keep?: boolean }) {
@@ -103,6 +106,7 @@ watch(
   () => {
     info.value = null
     missing.value = false
+    adding.value = false
     selectedId.value = null
     loadLists()
     load()
@@ -170,6 +174,7 @@ function lostList(code: string | null) {
   if (code !== 'WISH_LIST_NOT_FOUND') return
   editOpen.value = false
   removing.value = null
+  adding.value = false
   missing.value = true
 }
 
@@ -179,6 +184,12 @@ const manager = useTemplateRef('manager')
 function refresh() {
   void lists.load()
   load({ keep: true })
+}
+
+// 북마크한 가게를 이 목록에 담는 창 (API-MYP-018)
+function closeAdder(changed: boolean) {
+  adding.value = false
+  if (changed) load({ keep: true })
 }
 
 // 가게 빼기 (API-MYP-019)
@@ -277,7 +288,19 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <template v-if="header">
           <div class="saved-list__title-row">
             <h1 class="saved-list__title">{{ header.name }}</h1>
-            <button v-if="!all" type="button" class="saved-list__edit" @click="openEdit">편집</button>
+            <div v-if="!all" class="saved-list__tools">
+              <button
+                type="button"
+                class="saved-list__edit saved-list__add"
+                aria-label="가게 담기"
+                aria-haspopup="dialog"
+                title="가게 담기"
+                @click="adding = true"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              </button>
+              <button type="button" class="saved-list__edit" @click="openEdit">편집</button>
+            </div>
           </div>
           <p v-if="header.memo" class="saved-list__memo">{{ header.memo }}</p>
           <span v-if="header.storeCount !== undefined" class="saved-list__count">가게 {{ header.storeCount }}곳</span>
@@ -395,6 +418,12 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       @changed="refresh"
       @list-created="lists.load"
       @retry-lists="lists.load"
+    />
+    <ListStoreAdder
+      v-if="adding && !all"
+      :list-id="Number(listId)"
+      @close="closeAdder"
+      @lost="lostList('WISH_LIST_NOT_FOUND')"
     />
     <WishListFormDialog
       :open="editOpen"
@@ -544,6 +573,28 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   background: var(--color-surface);
   font-size: var(--font-size-body-sm);
   cursor: pointer;
+}
+
+.saved-list__tools {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.saved-list__add {
+  display: grid;
+  place-items: center;
+  width: var(--size-filter-pill-height);
+  padding: 0;
+}
+
+.saved-list__add svg {
+  width: var(--icon-size-search);
+  height: var(--icon-size-search);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
 }
 
 .saved-list__memo {
@@ -824,6 +875,10 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   .saved-list__edit {
     height: var(--space-8);
     font-size: var(--font-size-small);
+  }
+
+  .saved-list__add {
+    width: var(--space-8);
   }
 
   .saved-list__memo {

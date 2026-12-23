@@ -5,6 +5,7 @@ import { computed } from 'vue'
 
 import RatingStar from '@/shared/components/RatingStar.vue'
 import type { StoreCard } from '@/shared/types'
+import { pickBite100 } from '@/shared/utils/bite100'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { badgeLabels, distanceText, scoreText } from './storeDisplay'
@@ -17,8 +18,11 @@ const props = defineProps<{
   selected?: boolean
 }>()
 
-// FUNC-AWARD-003 카드에는 BITE 100 첫 번째 항목만 보여 준다
-const badges = computed(() => badgeLabels({ ...props.store.badges, bite100: props.store.badges.bite100.slice(0, 1) }))
+// FUNC-AWARD-003 카드에는 BITE 100 항목 하나만 보여 준다
+const badges = computed(() => {
+  const award = pickBite100(props.store)
+  return badgeLabels({ ...props.store.badges, bite100: award ? [award] : [] })
+})
 const meta = computed(() =>
   [
     `리뷰 ${props.store.reviewCount}`,

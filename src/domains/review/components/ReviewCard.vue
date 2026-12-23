@@ -1,17 +1,13 @@
 <script setup lang="ts">
 // FUNC-REVIEW-005 리뷰 카드 (API-REVIEW-003 items[] 하나). compact는 가게 상세 홈 탭의 간단형.
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
-import { computed } from 'vue'
-
 import RatingStar from '@/shared/components/RatingStar.vue'
 import type { ReviewCard } from '@/shared/types'
 import { formatDate } from '@/shared/utils/date'
 
-import ReviewText from './ReviewText.vue'
+import ReviewBody from './ReviewBody.vue'
 
-const props = defineProps<{ review: ReviewCard; compact?: boolean }>()
-
-const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder - b.sortOrder))
+defineProps<{ review: ReviewCard; compact?: boolean }>()
 </script>
 
 <template>
@@ -37,27 +33,7 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
       <span class="review-card__date">{{ formatDate(review.createdAt) }}</span>
     </div>
 
-    <div class="review-card__body">
-      <ReviewText class="review-card__content" :content="review.content" />
-      <div v-if="photos.length" class="review-card__photos">
-        <img
-          v-for="photo in photos"
-          :key="photo.photoId"
-          :src="photo.url"
-          alt="리뷰 사진"
-          class="review-card__photo"
-          loading="lazy"
-        />
-      </div>
-    </div>
-
-    <div v-if="!compact" class="review-card__foot">
-      <span v-if="review.menus.length" class="review-card__menus" :title="review.menus.join(' · ')">
-        먹은 메뉴 <b>{{ review.menus.join(' · ') }}</b>
-      </span>
-      <!-- TODO: 로그인 화면이 생기면 API-MYP-007·008에 연결한다 -->
-      <button type="button" class="review-card__bookmark" disabled>리뷰 북마크</button>
-    </div>
+    <ReviewBody :review="review" :compact="compact" />
   </article>
 </template>
 
@@ -159,86 +135,6 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   color: var(--color-text-sub);
 }
 
-/* 글 3줄과 사진을 나란히 둔다. 사진이 없어도 높이가 같다 */
-.review-card__body {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  min-height: var(--size-my-review-photo);
-}
-
-.review-card--compact .review-card__body {
-  min-height: var(--size-review-thumb);
-}
-
-.review-card__photos {
-  display: flex;
-  flex: none;
-  gap: var(--space-3);
-  max-width: 40%;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.review-card__photo {
-  flex: none;
-  width: var(--size-my-review-photo);
-  height: var(--size-my-review-photo);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sub);
-  object-fit: cover;
-}
-
-.review-card--compact .review-card__photo {
-  width: var(--size-review-thumb);
-  height: var(--size-review-thumb);
-}
-
-.review-card__foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.review-card__menus {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--font-size-body);
-  color: var(--color-text-sub);
-}
-
-.review-card:has([aria-expanded='true']) .review-card__menus {
-  white-space: normal;
-}
-
-.review-card__menus b {
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
-}
-
-.review-card__content {
-  flex: 1;
-  font-size: var(--font-size-body-lg);
-  line-height: 1.65;
-  white-space: pre-line;
-}
-
-.review-card--compact .review-card__content {
-  font-size: var(--font-size-body);
-}
-
-.review-card__bookmark {
-  flex: none;
-  margin-left: auto;
-  padding: var(--space-3) 0;
-  border: 0;
-  background: transparent;
-  font-size: var(--font-size-body-sm);
-  color: var(--color-text-sub);
-}
-
 @media (max-width: 767px) {
   .review-card {
     padding: var(--space-5);
@@ -264,14 +160,6 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   .review-card--compact .review-card__expert,
   .review-card--compact .review-card__date {
     font-size: var(--font-size-small);
-  }
-
-  .review-card__content {
-    font-size: var(--font-size-body);
-  }
-
-  .review-card--compact .review-card__content {
-    font-size: var(--font-size-body-sm);
   }
 }
 </style>

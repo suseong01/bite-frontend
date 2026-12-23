@@ -24,7 +24,7 @@
 | `--color-badge-michelin` | `#8E1B1B` | 미슐랭 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-badge-blueribbon` | `#1E4FA0` | 블루리본 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-text-weak` | `#727780` | 비활성 상단 탭, 안내 링크 | 랭킹 보드 |
-| `--color-badge-bite100` | `#8A6D0B` | BITE 100 뱃지 배경(금색) | 랭킹 보드 순위 행 뱃지 |
+| `--color-badge-bite100` | `#8A6D0B` | BITE 100 특화 카테고리 뱃지의 테두리·그림·띠(금색) | 랭킹 보드 순위 행 뱃지 |
 | `--color-rating` | `#F2A93B` | 별점 별 | 별 아이콘 |
 | `--color-danger-soft` | `#FDECEA` | 오류 박스 배경 | 위치 인증 실패 박스 |
 | `--color-overlay` | `rgb(0 0 0 / 45%)` | 사진 위 글자 배경 | 가게 상세 모바일 사진 장수 표시 |
@@ -128,14 +128,15 @@
 | `--font-size-store-score` | 16px | 14px | 평점 숫자 |
 | `--font-size-store-meta` | 14px | 12px | 리뷰 수·지역·분야 줄 |
 | `--font-size-filter-tab` | 16px | 15px | 지역·음식 종류 탭 |
-| `--font-size-badge-top` / `-mid` / `-bottom` | 8 / 10 / 7px | 4 / 8 / 6px | 원형 뱃지 글자 |
 | `--size-filter-label` | 72px | (숨김, 특화만 표시) | 필터 줄 왼쪽 이름 칸 |
 | `--size-filter-tab-height` | 52px | 46px | 탭 높이 |
 | `--size-chip-height` | 34px | 34px | 칩 높이 |
 | `--size-area-chip-height` | 36px | 36px | 랭킹 동네 칩 높이. 사람이 정함 |
 | `--size-filter-pill-height` | - | 36px | 모바일 지역·음식 종류 알약 버튼 높이 |
 | `--size-rank-column` | 56px | 30px | 순위 숫자 칸 |
-| `--size-award-badge` | 56px | 30px | 원형 BITE 100 뱃지 |
+| `--size-award-badge` | 56px | 40px | 랭킹 행과 선정 명단(S06)의 원형 BITE 100 뱃지 폭(높이는 66/56배). 모바일 보드는 30px이지만 그림이 보이도록 사람이 정한 값 |
+| `--size-award-label-icon` | 30px | 30px | 가게 상세(S04) 가로형 BITE 100 뱃지의 그림 원. 보드에 없고 사람이 정한 값 |
+| `--size-award-popover-badge` | 48px | 48px | 랭킹(S05) 뱃지의 작은 창에 나오는 원형 뱃지. 보드에 없고 사람이 정한 값 |
 | `--size-bookmark-button` | 48px | 44px | 북마크 원형 버튼 |
 | `--size-store-photo-width` / `-height` | 150 × 100px | 112 × 76px | 가게 사진 |
 | `--radius-store-photo` | 10px | 8px | 가게 사진 모서리 |
@@ -150,11 +151,9 @@
 | 변수 | 웹 | 모바일 | 쓰임 |
 | --- | --- | --- | --- |
 | `--size-award-card-badge` | 36px | 32px | 선정 카드의 원형 뱃지 |
-| `--font-size-card-badge-top` | 6px | 4px | 카드 뱃지의 "BITE 100". 웹 보드는 8px이지만 36px 원에서 두 줄로 깨져 줄였다 |
-| `--font-size-card-badge-text` | 7px | 6px | 카드 뱃지의 분야·지역, 연도 |
 | `--size-award-photo-width` / `-height` | 110 × 72px | 84 × 56px | 선정 가게 사진 |
 
-- 명단 행의 원형 뱃지는 랭킹 화면의 `--size-award-badge`, `--font-size-badge-*`를 같이 쓴다.
+- 명단 행의 원형 뱃지는 `--size-award-badge`를 쓴다. 뱃지 안 글자는 SVG 좌표(56×66)로 그려 글자 크기 토큰이 없다.
 
 ## 가게 상세 화면(S04) 크기 (웹 / 모바일)
 - 출처: `와이어프레임` 페이지 `가게 상세 · 웹`, `가게 상세 · 모바일 웹` 보드(버전 `1797925027-52c9`, 2026-12-22 확인).
@@ -164,8 +163,9 @@
 | `--size-detail-photo-row` | 200px | - | 사진 격자 한 줄 높이 |
 | `--size-detail-hero-height` | - | 260px | 가로로 넘기는 사진 높이(웹에서는 로딩 틀에만 쓴다) |
 | `--size-review-thumb` | 72px | 64px | 간단형 리뷰 카드 사진 |
-| `--size-avatar` | 64px | 52px | 리뷰어 사진 |
-| `--size-avatar-sm` | 56px | 36px | 간단형 리뷰 카드 리뷰어 사진 |
+| `--size-avatar` | 48px | 44px | 리뷰어 사진 |
+| `--size-avatar-sm` | 44px | 36px | 간단형 리뷰 카드 리뷰어 사진 |
+| `--padding-detail-badge` | 5px 9px | 5px 9px | 이름 위 랭킹·수상 배지 안쪽 여백. 글자는 14 / 13px(사람이 정함) |
 | `--size-info-label` | 120px | 88px | 정보 행 이름 칸 |
 | `--size-icon-button` | - | 44px | 사진 위 뒤로 버튼 |
 | `--control-height-cta` | 52px | 52px | 저장·리뷰 쓰기 버튼 |
@@ -269,7 +269,6 @@
 | `--size-review-pin` / `--size-review-pin-selected` | 32 / 40px | 같음 | 가게 핀 |
 | `--size-cluster-popup` / `--size-cluster-popup-list` | 200 / 120px | 같음 | 지역 말풍선 폭, 가게 목록의 최대 높이(넘으면 스크롤) |
 | `--size-pin-popup` / `--size-popup-photo` | 260 / 48px | 220 / 48px | 가게 말풍선 폭, 사진 |
-| `--size-my-review-photo` | 88px | 72px | 리뷰 카드 사진(가게 상세 리뷰 탭도 쓴다) |
 | `--size-review-skeleton` | 260px | 같음 | 로딩 중 카드 높이 |
 
 - 보드의 "삭제" 색(`#0058CC`)은 `--color-brand`, 지도 배경(`#EEF3F6`)은 `--color-surface-sub`를 쓴다.
@@ -284,7 +283,7 @@
 | `--size-write-store-photo` | 56px | 48px | 가게 사진 |
 | `--size-rating-input-star` / `--font-size-rating-input` | 56 / 36px | 48 / 30px | 별점 입력의 별, 점수 |
 | `--size-rating-number-input` | 84px | 같음 | 별점 직접 입력 칸 폭 |
-| `--size-photo-slot` | 120px | 96px | 사진 칸 높이 |
+| `--size-photo-slot` | 120px | 96px | 사진 칸 높이. 리뷰 카드의 사진(가게 상세, 내 리뷰)도 쓴다 |
 | `--size-remove-button` | 28px | 같음 | 사진·메뉴 빼기 버튼 |
 | `--size-write-textarea` | 220px | 180px | 리뷰 내용 입력창 최소 높이 |
 

@@ -18,9 +18,9 @@ export interface InfoRow {
 
 const MICHELIN_GRADE: Record<string, string> = { '1': '1스타', '2': '2스타', '3': '3스타', BIB: '빕 구르망' }
 
-// FUNC-RANKING-004 "{regionName} {categoryName} {rank}위", 전국·전체는 "전국 {rank}위"
+// FUNC-RANKING-004 "{regionName} {categoryName} {rank}위", 전국·전체는 "전국 {rank}위". 시도는 "서울"처럼 짧게 쓴다
 function rankingText(ranking: NonNullable<StoreBadges['ranking']>): string {
-  const scope = [ranking.regionName, ranking.categoryName === '전체' ? '' : ranking.categoryName]
+  const scope = [shortRegionName(ranking.regionName), ranking.categoryName === '전체' ? '' : ranking.categoryName]
   return `${scope.filter(Boolean).join(' ')} ${ranking.rank}위`
 }
 
@@ -32,7 +32,7 @@ function awardText({ awardType, grade, awardYear }: StoreBadges['awards'][number
   return `블루리본${grade ? ` ${grade}개` : ''} · ${awardYear}`
 }
 
-// FUNC-RANKING-004, FUNC-AWARD-003 배지. 상세에는 BITE 100 항목을 모두 보여 준다
+// FUNC-RANKING-004, FUNC-AWARD-003 배지. 받은 BITE 100 항목을 모두 문구로 만든다
 export function badgeLabels({ ranking, bite100, awards }: StoreBadges): BadgeLabel[] {
   const labels: BadgeLabel[] = []
   if (ranking) labels.push({ key: 'ranking', text: rankingText(ranking), tone: 'ranking' })
@@ -40,7 +40,7 @@ export function badgeLabels({ ranking, bite100, awards }: StoreBadges): BadgeLab
     const streak = award.consecutiveYears >= 2 ? ` · ${award.consecutiveYears}년 연속` : ''
     labels.push({
       key: `bite100-${award.regionName}-${award.categoryName}`,
-      text: `BITE 100 · ${award.regionName} ${award.categoryName} · ${award.year}${streak}`,
+      text: `BITE 100 · ${shortRegionName(award.regionName)} ${award.categoryName} · ${award.year}${streak}`,
       tone: 'bite100',
     })
   }
