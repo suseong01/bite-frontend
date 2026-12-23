@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // FUNC-AUTH-008 내 프로필. 디자인 기준: 와이어프레임 `MY · 웹`/`MY · 모바일 웹`
 import type { Me } from '../types/auth'
+import ProfileAvatar from './ProfileAvatar.vue'
 
 defineProps<{ me: Me }>()
 defineEmits<{ edit: [] }>()
@@ -9,13 +10,7 @@ defineEmits<{ edit: [] }>()
 <template>
   <section class="profile-card" aria-label="내 프로필">
     <div class="profile-card__photo">
-      <span class="profile-card__avatar">
-        <img v-if="me.profileImageUrl" :src="me.profileImageUrl" alt="" />
-        <svg v-else viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="9" r="5" />
-          <path d="M2 24a10 10 0 0 1 20 0z" />
-        </svg>
-      </span>
+      <ProfileAvatar :url="me.profileImageUrl" />
       <button type="button" class="profile-card__camera" aria-label="프로필 사진 변경" @click="$emit('edit')">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
@@ -50,29 +45,6 @@ defineEmits<{ edit: [] }>()
   flex: none;
   width: var(--size-my-avatar);
   height: var(--size-my-avatar);
-}
-
-.profile-card__avatar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-full);
-  background: var(--color-border-sub);
-}
-
-.profile-card__avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.profile-card__avatar svg {
-  width: 80%;
-  height: 80%;
-  fill: var(--color-avatar-figure);
 }
 
 .profile-card__camera {
