@@ -7,7 +7,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
 import { deleteWish, saveWish, updateWishMemo, WishMemoForm } from '@/domains/myp'
-import { fetchStoreReviews, ReviewCard, type StoreReviewSort } from '@/domains/review'
+import { fetchStoreReviews, ReviewCard, type StoreReviewSort, vEqualRows } from '@/domains/review'
 import {
   addressOf,
   fetchStoreDetail,
@@ -316,7 +316,7 @@ onBeforeUnmount(() => {
           <LoadingState v-if="reviewsLoading" />
           <ErrorState v-else-if="reviewsError" :message="reviewsError" @retry="reviews.reload" />
           <EmptyState v-else-if="!reviewItems.length" inline message="첫 리뷰를 남겨 보세요" />
-          <div v-else class="home__review-grid">
+          <div v-else v-equal-rows class="home__review-grid">
             <ReviewCard
               v-for="review in reviewItems.slice(0, HOME_REVIEWS)"
               :key="review.reviewId"
@@ -372,7 +372,7 @@ onBeforeUnmount(() => {
         <ErrorState v-else-if="reviewsError" :message="reviewsError" @retry="reviews.reload" />
         <EmptyState v-else-if="!reviewItems.length" message="첫 리뷰를 남겨 보세요" />
         <template v-else>
-          <div class="reviews__list">
+          <div v-equal-rows class="reviews__list">
             <ReviewCard v-for="review in reviewItems" :key="review.reviewId" :review="review" />
           </div>
           <ErrorState v-if="reviewsMoreError" :message="reviewsMoreError" @retry="reviews.loadMore" />
@@ -641,7 +641,7 @@ onBeforeUnmount(() => {
 .reviews__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: start; /* 같은 줄의 높이는 v-equal-rows가 맞춘다 */
   gap: var(--space-4);
 }
 

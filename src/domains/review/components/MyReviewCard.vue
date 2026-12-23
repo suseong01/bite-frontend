@@ -8,7 +8,7 @@ import { formatDate } from '@/shared/utils/date'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { MyReviewItem } from '../types/review'
-import ReviewText from './ReviewText.vue'
+import ReviewBody from './ReviewBody.vue'
 
 const props = defineProps<{ review: MyReviewItem; selected?: boolean }>()
 defineEmits<{ locate: []; remove: [] }>()
@@ -20,7 +20,6 @@ const meta = computed(() => {
   const date = `${formatDate(props.review.createdAt)} 작성`
   return [categoryName, storeAreaLabel(regionName, areaName, true), date].join(' · ')
 })
-const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder - b.sortOrder))
 const locatable = computed(() => props.review.store.lat !== null && props.review.store.lng !== null)
 </script>
 
@@ -57,12 +56,7 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
       <StarRow class="my-review__rating" :value="review.rating" />
       <span v-if="hidden" class="my-review__badge">관리자에 의해 숨겨진 리뷰</span>
     </div>
-    <div class="my-review__body">
-      <ReviewText v-if="review.content" class="my-review__content" :content="review.content" />
-      <div v-if="photos.length" class="my-review__photos">
-        <img v-for="photo in photos" :key="photo.photoId" :src="photo.url" alt="리뷰 사진" loading="lazy" />
-      </div>
-    </div>
+    <ReviewBody class="my-review__body" :review="review" />
     <div class="my-review__actions">
       <!-- TODO: 리뷰 수정 화면(S08)이 생기면 연결한다 -->
       <button type="button" class="my-review__action" disabled>수정</button>
@@ -75,6 +69,7 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
 .my-review {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   gap: var(--space-4);
   padding: var(--space-5);
   border: 1px solid var(--color-border);
@@ -92,13 +87,18 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   background: var(--color-surface-sub);
 }
 
-.my-review--hidden .my-review__photos,
+/* 카드 배경과 같은 회색이라 묻히지 않게 한다 */
+.my-review--hidden :deep(.review-body__menu) {
+  background: var(--color-surface);
+}
+
+.my-review--hidden :deep(.review-photos__strip),
 .my-review--hidden .my-review__rating {
   filter: grayscale(1);
 }
 
 .my-review--hidden .my-review__name,
-.my-review--hidden .my-review__content {
+.my-review--hidden .my-review__body {
   color: var(--color-text-weak);
 }
 
@@ -193,45 +193,9 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   font-size: var(--font-size-body-lg);
 }
 
-/* 글 3줄과 사진을 나란히 둔다. 글이나 사진이 없어도 높이가 같다 */
-.my-review__body {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
-  min-height: max(var(--size-my-review-photo), 4lh);
-  font-size: var(--font-size-body);
-  line-height: 1.6;
-}
-
-.my-review__content {
-  flex: 1;
-  white-space: pre-line;
-}
-
-.my-review__content + .my-review__photos {
-  max-width: 40%;
-}
-
-.my-review__photos {
-  display: flex;
-  flex: none;
-  max-width: 100%;
-  gap: var(--space-2);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.my-review__photos img {
-  flex: none;
-  width: var(--size-my-review-photo);
-  height: var(--size-my-review-photo);
-  border-radius: var(--radius-store-photo);
-  background: var(--color-surface-sub);
-  object-fit: cover;
-}
-
 .my-review__actions {
   display: flex;
+  margin-top: auto;
   gap: var(--space-4);
 }
 
