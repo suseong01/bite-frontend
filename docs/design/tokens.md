@@ -134,9 +134,9 @@
 | 사이드바 좁은 형태 폭 | `76px` (메뉴 칸 높이 76px, 로고 칸 높이 84px) |
 | 사이드바 넓은 형태 폭 | `270px` (로고 칸 높이 66px) |
 | 모바일 상단 헤더 높이 | `48px` |
-| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 배경 흰색 95% + 블러, 테두리 `rgba(25,31,40,.08)`, 그림자 `0 8px 32px rgba(25,31,40,.12)` |
+| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 뒤가 비치는 유리 효과(사람이 정함. 보드는 흰색 95%): 배경 흰색 72→55% `--gradient-tabbar-glass`, 흐림 16px `--blur-tabbar`, 테두리 흰색 70%, 고른 칸 `--color-tabbar-marker`, 그림자 `--shadow-tabbar`(안쪽 빛 반사 + 바깥 그림자). 투명도 줄이기 설정이면 흰색 95% |
 
-- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 모바일은 아이폰 홈 표시줄 높이를 더한다), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
+- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 모바일은 아이폰 홈 표시줄 높이를 더한다), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`(흰색 95%. 가게 상세와 투명도 줄이기 설정에서 쓴다), `--gradient-tabbar-glass`, `--color-tabbar-border`, `--color-tabbar-marker`, `--shadow-tabbar`, `--blur-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
 - 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 닉네임은 `--font-size-header-account`(17px), 누르는 영역(호버 배경) 높이는 52px이다(사람이 정함).
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
@@ -231,7 +231,7 @@
 | `--color-move-up-bg` / `-text` | `#E6F0EA` / `#23613F` | 순위 상승 표시 |
 | `--color-rank-badge-bg` | `rgb(0 12 30 / 60%)` | 사진 위 "N위" |
 | `--gradient-card-sheen`, `--gradient-photo-shade` | - | 카드 광택, 사진 아래 어둡게 |
-| `--shadow-collection`, `-hover` | - | 소개 카드 |
+| `--shadow-collection`, `-hover` | - | 소개 카드. 모바일은 카드가 작아 더 짧은 그림자를 쓴다 |
 
 | 변수 | 웹 | 모바일 | 쓰임 |
 | --- | --- | --- | --- |
