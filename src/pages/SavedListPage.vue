@@ -493,6 +493,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 }
 
 .saved-list {
+  position: relative; /* 목록 안의 숨은 글자(RatingStar)가 틀 밖으로 나가 페이지가 길어지지 않게 한다 */
   display: grid;
   grid-template: auto minmax(0, 1fr) / var(--size-saved-panel) minmax(0, 1fr);
   height: 100vh;
@@ -734,7 +735,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 /* 모바일: 지도가 바탕이고 검색바는 위에, 목록은 아래 시트에 놓인다 */
 @media (max-width: 767px) {
   .saved-list {
-    position: relative;
     display: block;
     height: 100dvh;
     /* 하단 바 뒤까지 화면을 채운다 (AppLayout이 하단 바만큼 아래 여백을 둔다) */
