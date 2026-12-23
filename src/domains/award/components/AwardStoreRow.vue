@@ -6,6 +6,7 @@ import { computed, ref } from 'vue'
 import AwardBadge from '@/shared/components/AwardBadge.vue'
 import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { AwardSelectionItem } from '../types/award'
@@ -13,6 +14,8 @@ import type { AwardSelectionItem } from '../types/award'
 const props = defineProps<{
   item: AwardSelectionItem
   nationwide: boolean
+  /** 보여 줄 사진. 명단 응답에는 1장뿐이라 쓰는 화면이 채워 넘긴다 */
+  photos: string[]
   /** 고른 연도와 카드. 응답의 badges는 최근 연도라 지난 연도 명단과 다를 수 있어 쓰지 않는다 */
   badge: { label: string; year: number; dark: boolean }
   /** 저장한 가게인지 */
@@ -22,7 +25,7 @@ const props = defineProps<{
 }>()
 defineEmits<{ wish: [] }>()
 
-const opened = ref(false)
+const opened = ref<number | null>(null)
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
 const statusLabel = computed(() =>
@@ -60,22 +63,6 @@ const meta = computed(() =>
         (리뷰 {{ store.reviewCount }}) · {{ meta }}
       </span>
       <span v-if="wishError" class="award-row__error" role="alert">{{ wishError }}</span>
-      <button
-        v-if="store.thumbnailUrl"
-        type="button"
-        class="award-row__photo"
-        :aria-label="`${store.name} 사진 크게 보기`"
-        @click="opened = true"
-      >
-        <img :src="store.thumbnailUrl" alt="" loading="lazy" />
-      </button>
-      <PhotoViewer
-        v-if="opened && store.thumbnailUrl"
-        :photos="[{ url: store.thumbnailUrl }]"
-        :start="0"
-        :credit="store.thumbnailSource === 'TOUR_API'"
-        @close="opened = false"
-      />
     </div>
 
     <div class="award-row__side">
@@ -88,21 +75,42 @@ const meta = computed(() =>
         @click="$emit('wish')"
       />
     </div>
+
+    <div v-if="photos.length" v-drag-scroll class="award-row__photos">
+      <button
+        v-for="(url, index) in photos"
+        :key="index"
+        type="button"
+        class="award-row__photo"
+        :aria-label="`${store.name} 사진 ${index + 1} 크게 보기`"
+        @click="opened = index"
+      >
+        <img :src="url" alt="" loading="lazy" />
+      </button>
+    </div>
+    <PhotoViewer
+      v-if="opened !== null"
+      :photos="photos.map((url) => ({ url }))"
+      :start="opened"
+      :credit="store.thumbnailSource === 'TOUR_API'"
+      @close="opened = null"
+    />
   </li>
 </template>
 
 <style scoped>
 .award-row {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  align-content: start;
+  column-gap: var(--space-4);
   padding: var(--space-7) 0;
   border-top: 1px solid var(--color-border-sub);
 }
 
 .award-row__body {
   display: flex;
-  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
   min-width: 0;
@@ -153,10 +161,19 @@ const meta = computed(() =>
   fill: var(--color-rating);
 }
 
+.award-row__photos {
+  display: flex;
+  grid-column: 1;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
 .award-row__photo {
+  flex: none;
   width: var(--size-award-photo-width);
   height: var(--size-award-photo-height);
-  margin-top: var(--space-3);
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -171,9 +188,11 @@ const meta = computed(() =>
   object-fit: cover;
 }
 
+/* 웹: 뱃지가 사진 줄을 밀어내지 않게 두 줄에 걸친다 */
 .award-row__side {
   display: flex;
-  flex: none;
+  grid-row: 1 / span 2;
+  grid-column: 2;
   align-items: center;
   gap: var(--space-4);
 }
@@ -190,8 +209,25 @@ const meta = computed(() =>
 
 @media (max-width: 767px) {
   .award-row {
-    gap: var(--space-3);
-    padding: var(--space-5);
+    column-gap: var(--space-3);
+    padding: var(--space-7) var(--space-5);
+  }
+
+  .award-row__side {
+    grid-row: 1;
+  }
+
+  .award-row__bookmark {
+    --bookmark-size: var(--size-bookmark-button);
+  }
+
+  /* 사진 줄은 카드 오른쪽 끝까지 이어진다 */
+  .award-row__photos {
+    grid-column: 1 / -1;
+    gap: var(--space-1);
+    margin-top: var(--space-4);
+    margin-right: calc(-1 * var(--space-5));
+    padding-right: var(--space-5);
   }
 
   .award-row__body {

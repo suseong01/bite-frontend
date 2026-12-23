@@ -112,4 +112,11 @@ function onEnter(event: KeyboardEvent) {
 .menu-input__field::placeholder {
   color: var(--color-text-mute);
 }
+
+/* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대한다 */
+@media (max-width: 767px) {
+  .menu-input__field {
+    font-size: var(--font-size-title-sm);
+  }
+}
 </style>

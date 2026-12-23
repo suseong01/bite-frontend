@@ -176,6 +176,7 @@ function onKeydown(event: KeyboardEvent) {
 
   .rating-input__direct input {
     border-radius: var(--radius-md);
+    font-size: var(--font-size-title-sm); /* 아이폰은 16px보다 작은 입력창을 누르면 화면을 확대한다 */
   }
 }
 </style>

@@ -11,6 +11,7 @@ import RankingTabs from '@/shared/components/RankingTabs.vue'
 import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
@@ -151,6 +152,7 @@ onMounted(async () => {
           </SlidingTabs>
           <div
             v-if="areaGroups.length"
+            v-drag-scroll
             class="filter-row filter-row--chips filter-row--area"
             role="group"
             aria-label="동네"
@@ -458,7 +460,7 @@ onMounted(async () => {
   stroke-linejoin: round;
 }
 
-/* 모바일: 회색 바탕, 좁은 여백. 필터 줄 순서(동네 칩이 위, 지역·음식 종류 탭이 아래)는 보드 그대로 */
+/* 모바일: 회색 바탕, 좁은 여백. 동네 칩은 고른 지역 바로 아래에 나온다 */
 @media (max-width: 767px) {
   .ranking-page {
     background: var(--color-surface-sub);
@@ -500,18 +502,6 @@ onMounted(async () => {
   .filter-row--region,
   .filter-row--area {
     border-bottom: 0;
-  }
-
-  .filter-row--region {
-    order: 3;
-  }
-
-  .filter-row--category {
-    order: 4;
-  }
-
-  .filter-row--area {
-    order: 1;
   }
 
   .filter-row--chips {

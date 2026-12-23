@@ -2,7 +2,7 @@
 // S02 검색 (FUNC-STORE-005, FUNC-STORE-016). 디자인 기준: 와이어프레임 `검색 · 웹`/`검색 · 모바일 웹`
 // 쓰는 API: API-STORE-002, API-STORE-010, API-STORE-011, API-STORE-012, API-STORE-013
 // 웹의 입력창은 상단 헤더(WebHeader)에 있다.
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter, type RouteLocationRaw } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
@@ -19,11 +19,11 @@ import InfoDialog from '@/shared/components/InfoDialog.vue'
 import { searchInput, searchResultLocation } from '@/shared/components/layout/headerSearch'
 import SearchField from '@/shared/components/layout/SearchField.vue'
 import { EmptyState, ErrorState, LoadingState } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { parseFilter } from './explore/exploreFilter'
 import { findSpecialtyId } from './home/homeView'
-import { useDragScroll } from './home/useDragScroll'
 import {
   clearGuestKeywords,
   type GuestStore,
@@ -156,9 +156,6 @@ async function removeAllKeywords() {
   }
 }
 
-const storeRow = useTemplateRef<HTMLElement>('storeRow')
-const { dragging, onPointerDown, onPointerMove, onPointerEnd, onClick } = useDragScroll(storeRow)
-
 function goBack() {
   if (window.history.state?.back) router.back()
   else router.push({ name: 'home' })
@@ -221,7 +218,7 @@ onBeforeUnmount(() => {
       </section>
 
       <div v-else class="panel">
-        <nav class="shortcuts" aria-label="바로가기">
+        <nav v-drag-scroll class="shortcuts" aria-label="바로가기">
           <RouterLink v-for="card in shortcuts" :key="card.title" :to="card.to" class="shortcut">
             <span class="shortcut__text">
               <span class="shortcut__title">{{ card.title }}</span>
@@ -279,17 +276,7 @@ onBeforeUnmount(() => {
             <h2 id="recent-stores" class="recent__title">최근 본 가게</h2>
           </div>
           <ErrorState v-if="recentStores.error.value" :message="recentStores.error.value" @retry="recentStores.load" />
-          <ul
-            v-else
-            ref="storeRow"
-            class="recent__chips"
-            :class="{ 'recent__chips--dragging': dragging }"
-            @pointerdown="onPointerDown"
-            @pointermove="onPointerMove"
-            @pointerup="onPointerEnd"
-            @pointercancel="onPointerEnd"
-            @click.capture="onClick"
-          >
+          <ul v-else v-drag-scroll class="recent__chips">
             <li v-for="store in recentStores.data.value" :key="store.storeId" class="chip">
               <RouterLink
                 :to="{ name: 'store-detail', params: { storeId: store.storeId } }"
@@ -446,11 +433,6 @@ onBeforeUnmount(() => {
 
 .recent__chips--wrap {
   flex-wrap: wrap;
-}
-
-.recent__chips--dragging {
-  cursor: grabbing;
-  user-select: none;
 }
 
 .recent__error {

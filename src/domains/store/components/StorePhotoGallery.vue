@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue'
 
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 
 import type { StoreDetailResponse } from '../types/store'
 
@@ -33,6 +34,7 @@ function onScroll(event: Event) {
 <template>
   <section class="gallery" aria-label="리뷰 사진">
     <div
+      v-drag-scroll
       class="gallery__list"
       :class="[`gallery__list--${gridCount}`, { 'gallery__list--more': hasMore }]"
       @scroll.passive="onScroll"

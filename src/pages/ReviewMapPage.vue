@@ -13,6 +13,7 @@ import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 
 import { currentYear, parseReviewFilter, type ReviewFilter, SORT_OPTIONS, toReviewQuery } from './reviewMap/reviewMap'
 import ReviewMapPanel from './reviewMap/ReviewMapPanel.vue'
@@ -139,7 +140,7 @@ onMounted(() => {
 
       <ReviewMapPanel ref="map" class="reviews__map" :filter="mapFilter" :categories="categoryList" />
 
-      <div class="filters">
+      <div v-drag-scroll class="filters">
         <div class="filters__group" role="group" aria-label="작성 연도">
           <button
             v-for="year in yearOptions"

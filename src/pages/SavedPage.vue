@@ -11,6 +11,7 @@ import { fetchWishes, fetchWishLists, type WishItem, WishListCard, type WishSort
 import { ApiError } from '@/shared/api'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 
 import WishManager from './saved/WishManager.vue'
@@ -129,7 +130,7 @@ onMounted(loadAll)
               </button>
             </div>
           </div>
-          <div class="saved__chips" role="group" aria-label="음식 카테고리">
+          <div v-drag-scroll class="saved__chips" role="group" aria-label="음식 카테고리">
             <button
               type="button"
               class="chip"

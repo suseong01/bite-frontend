@@ -4,6 +4,8 @@
 // 모바일은 알약형이 많아 밑줄을 숨긴다. 모바일도 밑줄형이면 `mobile`을 켠다.
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import { vDragScroll } from '@/shared/utils/dragScroll'
+
 const props = defineProps<{ active: number | string; mobile?: boolean }>()
 
 const root = useTemplateRef<HTMLElement>('root')
@@ -29,7 +31,7 @@ onBeforeUnmount(() => observer?.disconnect())
 </script>
 
 <template>
-  <nav ref="root" class="sliding-tabs">
+  <nav ref="root" v-drag-scroll class="sliding-tabs">
     <slot />
     <span
       v-if="line"

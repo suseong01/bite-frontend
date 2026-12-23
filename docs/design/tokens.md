@@ -105,6 +105,12 @@
 - 동작 줄이기 설정이면 `tokens.css`가 시간을 0으로 만들고 스켈레톤은 멈춘다. 새 효과도 위 시간 변수를 쓰면 같이 꺼진다.
 - 공통 효과는 `global.css`의 `motion-fade`(서서히), `motion-rise`(순서대로 떠오르기), `motion-dialog`(팝업), `motion-pop`(저장 버튼), `motion-grow`(방금 더한 항목)와 `shared/utils/reveal.ts`의 `v-reveal`(스크롤 등장)을 쓴다.
 
+## 모바일 스크롤·끌기
+- 모바일 폭에서는 스크롤바를 모두 숨긴다(`global.css`). 와이어프레임 모바일 보드와 같다.
+- 가로로 넘치는 줄에는 `shared/utils/dragScroll.ts`의 `v-drag-scroll`을 붙인다. 터치는 기본 스크롤, 마우스는 끌어서 넘긴다. 화살표나 끝없이 도는 줄은 같은 파일의 `useDragScroll`을 쓴다.
+- 아래 시트는 `shared/utils/sheetDrag.ts`의 `useSheetDrag`로 끈다.
+- 입력창 글자는 모바일에서 16px(`--font-size-title-sm`) 이상으로 둔다. 더 작으면 아이폰이 화면을 확대한다.
+
 ## 반응형·크기 (4개)
 | 변수 | 값 | 근거 |
 | --- | --- | --- |
@@ -129,7 +135,7 @@
 | 모바일 상단 헤더 높이 | `48px` |
 | 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 배경 흰색 95% + 블러, 테두리 `rgba(25,31,40,.08)`, 그림자 `0 8px 32px rgba(25,31,40,.12)` |
 
-- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
+- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 모바일은 아이폰 홈 표시줄 높이를 더한다), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
 - 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 닉네임은 `--font-size-header-account`(17px), 누르는 영역(호버 배경) 높이는 52px이다(사람이 정함).
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
@@ -155,10 +161,10 @@
 | `--size-area-chip-height` | 36px | 36px | 랭킹 동네 칩 높이. 사람이 정함 |
 | `--size-filter-pill-height` | - | 36px | 모바일 지역·음식 종류 알약 버튼 높이 |
 | `--size-rank-column` | 56px | 30px | 순위 숫자 칸 |
-| `--size-award-badge` | 56px | 40px | 랭킹 행과 선정 명단(S06)의 원형 BITE 100 뱃지 폭(높이는 66/56배). 모바일 보드는 30px이지만 그림이 보이도록 사람이 정한 값 |
+| `--size-award-badge` | 56px | 52px | 랭킹 행과 선정 명단(S06)의 원형 BITE 100 뱃지 폭(높이는 66/56배). 모바일 보드는 30px이지만 웹과 같은 그림(이름·BITE 100·연도)이 보이도록 사람이 정한 값 |
 | `--size-award-label-icon` | 30px | 30px | 가게 상세(S04) 가로형 BITE 100 뱃지의 그림 원. 보드에 없고 사람이 정한 값 |
 | `--size-award-popover-badge` | 48px | 48px | 랭킹(S05) 뱃지의 작은 창에 나오는 원형 뱃지. 보드에 없고 사람이 정한 값 |
-| `--size-bookmark-button` | 48px | 44px | 북마크 원형 버튼 |
+| `--size-bookmark-button` | 48px | 36px | 북마크 원형 버튼. 모바일은 사람이 정한 값 |
 | `--size-store-photo-width` / `-height` | 150 × 100px | 112 × 76px | 가게 사진 |
 | `--radius-store-photo` | 10px | 8px | 가게 사진 모서리 |
 
@@ -172,7 +178,7 @@
 | 변수 | 웹 | 모바일 | 쓰임 |
 | --- | --- | --- | --- |
 | `--size-award-card-badge` | 36px | 32px | 선정 카드의 원형 뱃지 |
-| `--size-award-photo-width` / `-height` | 110 × 72px | 84 × 56px | 선정 가게 사진 |
+| `--size-award-photo-width` / `-height` | 110 × 72px | 112 × 76px | 선정 가게 사진. 모바일은 랭킹 행과 같다(사람이 정함) |
 
 - 명단 행의 원형 뱃지는 `--size-award-badge`를 쓴다. 뱃지 안 글자는 SVG 좌표(56×66)로 그려 글자 크기 토큰이 없다.
 
