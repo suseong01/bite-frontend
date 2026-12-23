@@ -52,12 +52,12 @@ const bars = computed(() => barHeights(props.stats.distribution))
           나 {{ stats.myAvg.toFixed(2) }}
         </span>
         <ul class="rating-summary__bars">
-          <li v-for="{ bucket, height, top } in bars" :key="bucket.from">
+          <li v-for="({ bucket, height, top }, index) in bars" :key="bucket.from">
             <RouterLink
               :to="{ path: '/reviews', query: { ratingMin: bucket.from.toFixed(1), ratingMax: bucket.to.toFixed(1) } }"
               class="rating-summary__bar"
               :class="{ 'rating-summary__bar--top': top }"
-              :style="{ height: `${height}%` }"
+              :style="{ height: `${height}%`, '--motion-index': index }"
               :aria-label="`${bucket.from.toFixed(1)}점에서 ${bucket.to.toFixed(1)}점 ${bucket.count}개, 이 구간 리뷰 보기`"
               :title="`${bucket.from.toFixed(1)}점에서 ${bucket.to.toFixed(1)}점 ${bucket.count}개`"
             />
@@ -195,6 +195,21 @@ const bars = computed(() => barHeights(props.stats.distribution))
 
 .rating-summary__bar--top {
   background: var(--color-brand);
+}
+
+/* 웹: 막대가 아래에서 차례로 차오른다 */
+@media (min-width: 768px) {
+  .rating-summary__bar {
+    transform-origin: bottom;
+    animation: rating-bar-grow var(--duration-reveal) var(--ease-out) backwards;
+    animation-delay: calc(var(--motion-index) * var(--duration-stagger));
+  }
+}
+
+@keyframes rating-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
 }
 
 .rating-summary__ticks {

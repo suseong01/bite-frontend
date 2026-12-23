@@ -3,6 +3,7 @@
 import { computed, onMounted, ref } from 'vue'
 
 import { fetchRegions } from '@/domains/common'
+import { vReveal } from '@/shared/utils/reveal'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 import HomeHero from './home/HomeHero.vue'
@@ -49,6 +50,7 @@ onMounted(regions.load)
     <div class="home-page__sections page-container">
       <HomeStats class="home-page__stats" />
       <HomeRanking
+        v-reveal
         class="home-page__card"
         :region-id="regionId"
         :region-label="regionLabel"
@@ -57,8 +59,8 @@ onMounted(regions.load)
         @pick="regionId = $event"
         @retry-tabs="regions.load"
       />
-      <HomeTrend class="home-page__card home-page__trend" :region-id="regionId" :region-label="regionLabel" />
-      <HomeLiveReviews class="home-page__card" />
+      <HomeTrend v-reveal class="home-page__card home-page__trend" :region-id="regionId" :region-label="regionLabel" />
+      <HomeLiveReviews v-reveal class="home-page__card" />
     </div>
   </div>
 </template>

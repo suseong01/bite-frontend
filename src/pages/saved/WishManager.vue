@@ -25,12 +25,15 @@ const emit = defineEmits<{
 }>()
 
 const toast = ref('')
+// 사라지는 동안에도 글자가 남아 있게 표시 여부를 따로 둔다
+const toastOn = ref(false)
 let toastTimer: ReturnType<typeof setTimeout> | undefined
 
 function showToast(message: string) {
   clearTimeout(toastTimer)
   toast.value = message
-  toastTimer = setTimeout(() => (toast.value = ''), TOAST_MS)
+  toastOn.value = true
+  toastTimer = setTimeout(() => (toastOn.value = false), TOAST_MS)
 }
 
 const managing = ref<ManagedWish | null>(null)
@@ -68,7 +71,7 @@ defineExpose({ manage, openCreate })
 </script>
 
 <template>
-  <p class="toast" :class="{ 'toast--on': toast }" role="status">{{ toast }}</p>
+  <p class="toast" :class="{ 'toast--on': toastOn }" role="status">{{ toast }}</p>
 
   <WishManageDialog
     :wish="managing"
@@ -108,11 +111,18 @@ defineExpose({ manage, openCreate })
   font-size: var(--font-size-body);
   color: var(--color-text-inverse);
   white-space: nowrap;
-  transform: translateX(-50%);
+  opacity: 0;
+  transform: translate(-50%, var(--motion-distance));
   visibility: hidden;
+  transition:
+    opacity var(--duration-dialog) var(--ease-out),
+    transform var(--duration-dialog) var(--ease-out),
+    visibility var(--duration-dialog);
 }
 
 .toast--on {
+  opacity: 1;
+  transform: translate(-50%, 0);
   visibility: visible;
 }
 

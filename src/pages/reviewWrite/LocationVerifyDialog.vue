@@ -7,6 +7,7 @@ import { onMounted, ref, useTemplateRef, watch } from 'vue'
 import { PHOTO_ACCEPT, PHOTO_MAX, photoFilesError, uploadReviewPhotos } from '@/domains/review'
 import { distanceText, metaLine, type StoreDetailResponse } from '@/domains/store'
 import { ApiError } from '@/shared/api'
+import { useDialogMotion } from '@/shared/utils/dialogMotion'
 import { currentPosition, LocationError } from '@/shared/utils/geolocation'
 
 import { distanceMeters, isNearStore, type Verification } from './verification'
@@ -27,6 +28,7 @@ const PHOTO_MESSAGE =
   '사진에서 가게 근처 촬영 위치를 확인하지 못했어요. 다른 사진을 고르거나 현재 위치로 인증해 주세요.'
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const motion = useDialogMotion(dialog)
 const input = useTemplateRef<HTMLInputElement>('input')
 
 const checking = ref<'here' | 'photo' | null>(null)
@@ -45,8 +47,8 @@ function reset() {
 function sync(open: boolean) {
   if (open) {
     reset()
-    dialog.value?.showModal()
-  } else dialog.value?.close()
+    motion.open()
+  } else void motion.close()
 }
 watch(() => props.open, sync)
 onMounted(() => {
@@ -107,12 +109,19 @@ function checkPhoto(event: Event) {
 
 // 바깥(backdrop)을 누르면 target이 dialog 자신이다. 안쪽은 verify__panel이 다 덮는다.
 function closeOnBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value) dialog.value?.close()
+  if (event.target === dialog.value) void motion.close()
 }
 </script>
 
 <template>
-  <dialog ref="dialog" class="verify" aria-labelledby="verify-title" @click="closeOnBackdrop" @close="onClose">
+  <dialog
+    ref="dialog"
+    class="verify motion-dialog"
+    aria-labelledby="verify-title"
+    @click="closeOnBackdrop"
+    @cancel="motion.onCancel"
+    @close="onClose"
+  >
     <div class="verify__panel">
       <span class="verify__handle" aria-hidden="true" />
       <div class="verify__head">
@@ -120,7 +129,7 @@ function closeOnBackdrop(event: MouseEvent) {
           <h2 id="verify-title" class="verify__title">리뷰를 쓰기 전에 위치를 확인할게요</h2>
           <span class="verify__store">{{ store.name }} · {{ metaLine(store) }}</span>
         </div>
-        <button type="button" class="verify__close" aria-label="닫기" @click="dialog?.close()">
+        <button type="button" class="verify__close" aria-label="닫기" @click="motion.close()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
@@ -374,6 +383,9 @@ function closeOnBackdrop(event: MouseEvent) {
 
 @media (max-width: 767px) {
   .verify {
+    /* 아래에서 올라오는 시트 */
+    --motion-dialog-from: translateY(100%);
+
     width: 100%;
     max-width: none;
     margin: auto 0 0;

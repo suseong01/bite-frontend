@@ -8,6 +8,7 @@ import { fetchRankings, RankingRow, type RankingResponse } from '@/domains/ranki
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
+import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
@@ -122,7 +123,7 @@ onMounted(async () => {
           <SkeletonBlock height="var(--size-filter-tab-height)" />
         </LoadingState>
         <template v-else>
-          <nav class="filter-row filter-row--region" aria-label="지역">
+          <SlidingTabs :active="filter.sidoId" class="filter-row filter-row--region" aria-label="지역">
             <span class="filter-row__label">지역</span>
             <button
               type="button"
@@ -144,7 +145,7 @@ onMounted(async () => {
             >
               {{ shortRegionName(sido.name) }}
             </button>
-          </nav>
+          </SlidingTabs>
           <div
             v-if="areaGroups.length"
             class="filter-row filter-row--chips filter-row--area"
@@ -173,7 +174,7 @@ onMounted(async () => {
               {{ group.label }}
             </button>
           </div>
-          <nav class="filter-row filter-row--category" aria-label="음식 종류">
+          <SlidingTabs :active="filter.categoryId" class="filter-row filter-row--category" aria-label="음식 종류">
             <span class="filter-row__label">음식 종류</span>
             <button
               type="button"
@@ -195,7 +196,7 @@ onMounted(async () => {
             >
               {{ category.name }}
             </button>
-          </nav>
+          </SlidingTabs>
         </template>
       </div>
     </div>
@@ -221,7 +222,7 @@ onMounted(async () => {
       <ErrorState v-else-if="rankingError" class="ranking-page__state" :message="rankingError" @retry="loadRanking" />
       <EmptyState v-else-if="!items.length" message="조건에 맞는 랭킹이 아직 없어요" />
       <template v-else>
-        <ol class="ranking-page__rows">
+        <ol class="ranking-page__rows motion-fade">
           <RankingRow
             v-for="item in shown"
             :key="item.store.storeId"
@@ -356,7 +357,6 @@ onMounted(async () => {
 .tab--on {
   font-weight: var(--font-weight-bold);
   color: var(--color-brand);
-  box-shadow: var(--shadow-tab-underline-brand);
 }
 
 .chip {
@@ -519,13 +519,12 @@ onMounted(async () => {
     height: var(--size-filter-pill-height);
     padding: 0 var(--space-4);
     border-radius: var(--radius-full);
-    transition: background-color 0.2s ease;
+    transition: background-color var(--duration-hover) var(--ease-out);
   }
 
   .tab--on {
     background: var(--color-surface-selected);
     color: var(--color-text);
-    box-shadow: none;
   }
 
   .inner--list {

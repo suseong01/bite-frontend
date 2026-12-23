@@ -267,6 +267,17 @@ onMounted(trend.load)
   color: var(--color-text-mute);
 }
 
+/* 웹: 사진에 마우스를 올리면 살짝 커진다 */
+@media (min-width: 768px) {
+  .card__front img {
+    transition: transform var(--duration-reveal) var(--ease-out);
+  }
+
+  .card__photo:hover .card__front img {
+    transform: scale(var(--scale-photo-hover));
+  }
+}
+
 @media (max-width: 767px) {
   .trend {
     gap: var(--space-5);
@@ -285,7 +296,7 @@ onMounted(trend.load)
 
   .card__inner {
     transform-style: preserve-3d;
-    transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform var(--duration-reveal) var(--ease-in-out);
   }
 
   .card__photo--flipped .card__inner {
@@ -348,12 +359,6 @@ onMounted(trend.load)
 
   .card__meta {
     font-size: var(--font-size-caption);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card__inner {
-    transition: none;
   }
 }
 </style>

@@ -3,10 +3,13 @@
 // 옆으로 밀기, 화살표 버튼, 좌우 방향키로 넘긴다. <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
 import { onMounted, ref, useTemplateRef } from 'vue'
 
+import { useDialogMotion } from '@/shared/utils/dialogMotion'
+
 const props = defineProps<{ photos: { photoId: number; url: string }[]; start: number }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const motion = useDialogMotion(dialog)
 const track = useTemplateRef<HTMLElement>('track')
 const index = ref(props.start)
 
@@ -22,11 +25,11 @@ function onScroll() {
 // 사진 밖의 빈 곳이나 팝업 바깥을 누르면 닫는다
 function closeOnEmpty(event: MouseEvent) {
   const target = event.target as HTMLElement
-  if (target === dialog.value || target.classList.contains('photo-viewer__slide')) dialog.value?.close()
+  if (target === dialog.value || target.classList.contains('photo-viewer__slide')) void motion.close()
 }
 
 onMounted(() => {
-  dialog.value?.showModal()
+  motion.open()
   go(props.start)
 })
 </script>
@@ -34,9 +37,10 @@ onMounted(() => {
 <template>
   <dialog
     ref="dialog"
-    class="photo-viewer"
+    class="photo-viewer motion-dialog"
     aria-label="리뷰 사진 크게 보기"
     @click="closeOnEmpty"
+    @cancel="motion.onCancel"
     @close="emit('close')"
     @keydown.left.prevent="go(index - 1)"
     @keydown.right.prevent="go(index + 1)"
@@ -44,7 +48,7 @@ onMounted(() => {
     <div class="photo-viewer__panel">
       <div class="photo-viewer__head">
         <span aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
-        <button type="button" class="photo-viewer__button" aria-label="닫기" @click="dialog?.close()">
+        <button type="button" class="photo-viewer__button" aria-label="닫기" @click="motion.close()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>

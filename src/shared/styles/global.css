@@ -40,3 +40,102 @@ svg {
   max-width: var(--container-content);
   margin: 0 auto;
 }
+
+/* 모션. 기준은 docs/design/tokens.md "모션". 동작 줄이기 설정이면 tokens.css가 시간을 0으로 만든다.
+   :where()는 우선순위가 0이라 각 부품의 스타일이 항상 이긴다. */
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    transform: var(--motion-dialog-from);
+  }
+}
+
+@keyframes motion-dialog-out {
+  to {
+    opacity: 0;
+    transform: var(--motion-dialog-from);
+  }
+}
+
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 팝업 (shared/utils/dialogMotion.ts). 닫힐 때는 열릴 때보다 짧다 */
+.motion-dialog {
+  --motion-dialog-from: scale(var(--scale-dialog));
+}
+
+.motion-dialog[open] {
+  animation: motion-dialog-in var(--duration-dialog) var(--ease-out);
+}
+
+.motion-dialog[open]::backdrop {
+  animation: motion-fade var(--duration-dialog) var(--ease-out);
+}
+
+.motion-dialog[data-closing] {
+  animation: motion-dialog-out var(--duration-hover) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+
+.motion-dialog[data-closing]::backdrop {
+  animation: motion-fade-out var(--duration-hover) var(--ease-in-out) forwards;
+}
+
+/* 웹에서만 쓰는 효과 */
+@media (min-width: 768px) {
+  :where(a, button) {
+    transition:
+      background-color var(--duration-hover) var(--ease-out),
+      border-color var(--duration-hover) var(--ease-out),
+      color var(--duration-hover) var(--ease-out),
+      filter var(--duration-hover) var(--ease-out),
+      scale var(--duration-press) var(--ease-out);
+  }
+
+  :where(button:active:not(:disabled)) {
+    scale: var(--scale-press);
+  }
+
+  .motion-fade {
+    animation: motion-fade var(--duration-dialog) var(--ease-out);
+  }
+
+  /* 순서대로 떠오르기. 순서는 --motion-index로 넘긴다 */
+  .motion-rise {
+    animation: motion-rise var(--duration-reveal) var(--ease-out) backwards;
+    animation-delay: calc(var(--motion-index, 0) * var(--duration-stagger));
+  }
+
+  /* 스크롤 등장 (shared/utils/reveal.ts) */
+  [data-reveal] {
+    transition:
+      opacity var(--duration-reveal) var(--ease-out),
+      transform var(--duration-reveal) var(--ease-out);
+  }
+
+  [data-reveal='wait'] {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+
+  [data-reveal='wait'] .motion-rise {
+    animation-play-state: paused;
+  }
+}
