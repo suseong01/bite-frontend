@@ -43,8 +43,9 @@ const TABS = [
   { key: 'info', label: '정보' },
 ] as const
 const SORTS: { value: StoreReviewSort; label: string }[] = [
-  { value: 'weight,desc', label: '신뢰도순' },
   { value: 'createdAt,desc', label: '최신순' },
+  { value: 'rating,desc', label: '별점 높은순' },
+  { value: 'rating,asc', label: '별점 낮은순' },
 ]
 const NOT_FOUND_CODES = ['STORE_NOT_FOUND', 'INVALID_INPUT']
 const HOME_REVIEWS = 2
@@ -294,7 +295,7 @@ onBeforeUnmount(() => {
               >
                 <path d="M6 3h12v18l-6-4.5L6 21z" />
               </svg>
-              저장
+              <span class="actions__save-label">저장</span>
             </button>
             <button
               v-if="store.status !== 'CLOSED'"
@@ -303,6 +304,9 @@ onBeforeUnmount(() => {
               :disabled="openingReview"
               @click="openReview"
             >
+              <svg v-if="!store.my?.reviewed" class="actions__plus" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
               {{ store.my?.reviewed ? '내 리뷰 보기' : '리뷰 쓰기' }}
             </button>
           </div>
@@ -581,6 +585,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
+.actions__plus {
+  display: none;
+}
+
 .actions__write:hover {
   filter: var(--filter-hover);
 }
@@ -707,7 +715,7 @@ onBeforeUnmount(() => {
   color: var(--color-text-inverse);
 }
 
-/* 모바일: 회색 바탕에 흰 카드, 사진이 맨 위, 저장·리뷰 쓰기는 하단 바 위에 고정 */
+/* 모바일: 회색 바탕에 흰 카드, 사진이 맨 위, 저장·리뷰 쓰기는 하단 바 위에 떠 있다 */
 @media (max-width: 767px) {
   .store-detail {
     position: relative;
@@ -777,19 +785,55 @@ onBeforeUnmount(() => {
   .actions {
     position: fixed;
     right: 0;
-    bottom: var(--tabbar-height);
+    bottom: calc(var(--tabbar-height) + var(--space-3));
     left: 0;
     z-index: 5;
-    justify-content: flex-start;
     gap: var(--space-3);
-    padding: var(--space-3) var(--space-5);
-    border-top: 1px solid var(--color-border-sub);
+    padding: 0 var(--space-6);
+    pointer-events: none; /* 버튼 옆 빈 곳은 뒤 내용을 누를 수 있다 */
+  }
+
+  .actions > * {
+    pointer-events: auto;
+  }
+
+  .actions__error {
+    width: auto;
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
+    box-shadow: var(--shadow-fab);
+  }
+
+  .actions__save {
+    width: var(--control-height-field);
+    height: var(--control-height-field);
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-fab);
+  }
+
+  .actions__save-label {
+    display: none;
   }
 
   .actions__write {
-    flex: 1;
-    border-radius: var(--radius-md);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    height: var(--control-height-field);
+    padding: 0 var(--space-6);
+    box-shadow: var(--shadow-fab);
+  }
+
+  .actions__plus {
+    display: block;
+    width: var(--icon-size-rail);
+    height: var(--icon-size-rail);
+    fill: none;
+    stroke: currentcolor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
   }
 
   .tabs {

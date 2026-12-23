@@ -10,7 +10,7 @@ import { fetchCategories } from '@/domains/common'
 import { fetchReviewMapSummary, type ReviewMapFilter } from '@/domains/myp'
 import { deleteReview, fetchMyReviews, MyReviewCard, type MyReviewItem, vEqualRows } from '@/domains/review'
 import { ApiError } from '@/shared/api'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
+import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import { vDragScroll } from '@/shared/utils/dragScroll'
@@ -237,12 +237,16 @@ onMounted(() => {
       </section>
     </div>
 
-    <InfoDialog :open="removing !== null" title="리뷰 삭제" @close="removing = null">
-      <h2 class="remove__title">리뷰를 삭제할까요?</h2>
-      <p class="remove__text">삭제하면 되돌릴 수 없어요.</p>
-      <p v-if="removeError" class="remove__text" role="alert">{{ removeError }}</p>
-      <button type="button" class="remove__button" :disabled="removeBusy" @click="confirmRemove">삭제</button>
-    </InfoDialog>
+    <ConfirmDialog
+      :open="removing !== null"
+      title="리뷰를 삭제할까요?"
+      description="삭제하면 되돌릴 수 없어요."
+      confirm-label="삭제"
+      :busy="removeBusy"
+      :error="removeError"
+      @close="removing = null"
+      @confirm="confirmRemove"
+    />
   </div>
 </template>
 
@@ -369,31 +373,6 @@ onMounted(() => {
   background: var(--color-surface);
   font-weight: var(--font-weight-bold);
   cursor: pointer;
-}
-
-.remove__title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
-.remove__text {
-  margin: 0;
-  color: var(--color-text-sub);
-}
-
-.remove__button {
-  height: var(--control-height-field);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-text);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-inverse);
-  cursor: pointer;
-}
-
-.remove__button:disabled {
-  opacity: 0.5;
-  cursor: default;
 }
 
 /* 모바일: 지도가 맨 위에 가로로 꽉 차고 제목은 숨긴다 */

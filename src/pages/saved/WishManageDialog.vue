@@ -86,19 +86,27 @@ function addTo({ listId }: WishListSummary) {
 </script>
 
 <template>
-  <InfoDialog :open="wish !== null" :title="wish?.name ?? '저장한 가게'" @close="emit('close')">
+  <!-- 메모 입력은 키보드에 가리지 않게 모바일에서도 가운데 창으로 둔다 -->
+  <InfoDialog
+    :open="wish !== null"
+    :title="view === 'picker' ? '목록에 담기' : (wish?.name ?? '저장한 가게')"
+    :sheet="view !== 'memo'"
+    @close="emit('close')"
+  >
     <template v-if="wish">
       <template v-if="view === 'menu'">
-        <h2 class="manage__title">{{ wish.name }}</h2>
-        <button type="button" class="manage__item" @click="show('memo')">
-          {{ wish.reason ? '메모 수정' : '메모 남기기' }}
-        </button>
-        <button type="button" class="manage__item" @click="show('picker')">목록에 담기</button>
-        <button type="button" class="manage__item" :disabled="busy" @click="unsave">저장 해제</button>
+        <div class="manage__menu">
+          <button type="button" class="manage__item" @click="show('memo')">
+            {{ wish.reason ? '메모 수정' : '메모 남기기' }}
+          </button>
+          <button type="button" class="manage__item" @click="show('picker')">목록에 담기</button>
+          <button type="button" class="manage__item manage__item--danger" :disabled="busy" @click="unsave">
+            저장 해제
+          </button>
+        </div>
         <p v-if="error" class="manage__error" role="alert">{{ error }}</p>
       </template>
       <template v-else-if="view === 'memo'">
-        <h2 class="manage__title">{{ wish.name }}</h2>
         <WishMemoForm
           :key="wish.wishId"
           :memo="wish.reason"
@@ -125,19 +133,29 @@ function addTo({ listId }: WishListSummary) {
 </template>
 
 <style scoped>
-.manage__title {
-  margin: 0;
-  font-size: var(--font-size-title);
+.manage__menu {
+  display: flex;
+  flex-direction: column;
 }
 
 .manage__item {
-  min-height: var(--control-height-field);
-  padding: 0 var(--space-5);
+  min-height: var(--control-height-cta);
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sub);
-  font-weight: var(--font-weight-bold);
+  background: transparent;
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  text-align: left;
+  color: var(--color-text);
   cursor: pointer;
+}
+
+.manage__item + .manage__item {
+  border-top: 1px solid var(--color-border-sub);
+}
+
+.manage__item--danger {
+  color: var(--color-danger);
 }
 
 .manage__item:disabled {

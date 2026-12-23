@@ -25,7 +25,7 @@ export function appendReviews(current: StoreReviewItem[], next: StoreReviewItem[
 
 export function useReviewList(fetchPage: FetchPage) {
   const items = ref<StoreReviewItem[]>([])
-  const sort = ref<StoreReviewSort>('weight,desc')
+  const sort = ref<StoreReviewSort>('createdAt,desc')
   const loading = ref(false)
   const error = ref('')
   const hasNext = ref(false)

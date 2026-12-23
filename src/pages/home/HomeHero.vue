@@ -6,6 +6,7 @@ import { fetchAwardYears } from '@/domains/award'
 import { fetchCategories } from '@/domains/common'
 import { useDragScroll } from '@/shared/utils/dragScroll'
 
+import HeroCardArt from './HeroCardArt.vue'
 import ScrollArrows from './ScrollArrows.vue'
 import { collectionCards, findSpecialtyId } from './homeView'
 import { loopPosition } from './loopScroll'
@@ -98,12 +99,13 @@ onMounted(() => {
         :aria-hidden="card.copy === MAIN_COPY ? undefined : 'true'"
         :tabindex="card.copy === MAIN_COPY ? undefined : -1"
         :class="[`hero__card--${card.index}`, { 'hero__card--light': card.light, 'hero__card--large': card.large }]"
-        :style="{ background: card.background }"
+        :style="{ '--card-color': card.background }"
       >
         <span class="hero__card-head">
           <span class="hero__kicker">{{ card.kicker }}</span>
           <b class="hero__card-title">{{ card.title }}</b>
         </span>
+        <HeroCardArt class="hero__art" :name="card.key" />
         <span class="hero__card-sub">{{ card.sub }}</span>
       </RouterLink>
     </div>
@@ -154,11 +156,15 @@ onMounted(() => {
 }
 
 .hero__track {
+  /* 가로 스크롤 줄은 넘친 그림자를 잘라 선처럼 보인다. 아래 여백을 더 주고 같은 만큼 당겨 자리는 그대로 둔다 */
+  --shadow-room: var(--space-8);
+
   display: flex;
   align-items: flex-start;
   gap: var(--size-collection-gap);
+  margin-bottom: calc(-1 * var(--shadow-room));
   overflow-x: auto;
-  padding: var(--space-10) var(--hero-edge) var(--space-9);
+  padding: var(--space-10) var(--hero-edge) calc(var(--space-9) + var(--shadow-room));
   cursor: grab;
   user-select: none;
   scrollbar-width: none;
@@ -184,6 +190,7 @@ onMounted(() => {
   padding: var(--size-collection-padding);
   overflow: hidden;
   border-radius: var(--radius-collection);
+  background: var(--card-color);
   box-shadow: var(--shadow-collection);
   color: var(--color-text-inverse);
   text-decoration: none;
@@ -234,6 +241,21 @@ onMounted(() => {
   color: var(--color-text);
 }
 
+.hero__art {
+  position: absolute;
+  bottom: var(--space-collection-art);
+  left: 50%;
+  width: var(--size-collection-art);
+  height: var(--size-collection-art);
+  transform: translateX(-50%);
+}
+
+/* 글자가 그림보다 위에 온다 */
+.hero__card-head,
+.hero__card-sub {
+  position: relative;
+}
+
 .hero__card-head {
   display: flex;
   flex-direction: column;
@@ -275,7 +297,7 @@ onMounted(() => {
   }
 
   .hero__track {
-    padding: var(--space-6) var(--hero-edge) var(--space-5);
+    padding: var(--space-6) var(--hero-edge) calc(var(--space-5) + var(--shadow-room));
   }
 }
 </style>

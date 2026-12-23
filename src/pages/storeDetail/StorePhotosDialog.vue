@@ -36,10 +36,10 @@ onMounted(() => list.reload())
 </script>
 
 <template>
-  <InfoDialog open title="리뷰 사진 전체 보기" blurred class="photos-dialog" @close="emit('close')">
-    <h2 class="photos__title">
+  <InfoDialog open title="리뷰 사진 전체 보기" class="photos-dialog" @close="emit('close')">
+    <template #title>
       리뷰 사진 <span v-if="!loading && !error">{{ totalCount.toLocaleString() }}장</span>
-    </h2>
+    </template>
     <LoadingState v-if="loading" class="photos__grid">
       <SkeletonBlock v-for="n in 9" :key="n" variant="rect" height="var(--size-detail-photo-row)" />
     </LoadingState>
@@ -84,11 +84,6 @@ html:has(.photos-dialog[open]) {
 <style scoped>
 .photos-dialog {
   max-width: var(--size-photos-dialog);
-}
-
-.photos__title {
-  margin: 0;
-  font-size: var(--font-size-heading);
 }
 
 .photos__grid {

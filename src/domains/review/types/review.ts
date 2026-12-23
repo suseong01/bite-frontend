@@ -31,7 +31,7 @@ export interface CreateReviewResponse extends ReviewCard {
 }
 
 // API-REVIEW-003 가게별 리뷰 목록 요청·항목
-export type StoreReviewSort = 'weight,desc' | 'createdAt,desc'
+export type StoreReviewSort = 'createdAt,desc' | 'rating,desc' | 'rating,asc'
 
 export interface StoreReviewsRequest {
   sort?: StoreReviewSort

@@ -12,8 +12,7 @@ defineEmits<{ close: [] }>()
 </script>
 
 <template>
-  <InfoDialog :open="open" :title="title" blurred class="guide-dialog" @close="$emit('close')">
-    <h2 class="guide__title">{{ title }}</h2>
+  <InfoDialog :open="open" :title="title" class="guide-dialog" @close="$emit('close')">
     <section v-for="section in sections" :key="section.title" class="guide__section">
       <h3 class="guide__heading">{{ section.title }}</h3>
       <ul class="guide__list">
@@ -28,11 +27,6 @@ defineEmits<{ close: [] }>()
   max-width: var(--size-guide-dialog);
   color: var(--color-text);
   word-break: keep-all;
-}
-
-.guide__title {
-  margin: 0;
-  font-size: var(--font-size-heading);
 }
 
 .guide__section {

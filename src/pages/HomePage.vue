@@ -7,6 +7,7 @@ import { vReveal } from '@/shared/utils/reveal'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 import HomeHero from './home/HomeHero.vue'
+import HomeInstall from './home/HomeInstall.vue'
 import HomeLiveReviews from './home/HomeLiveReviews.vue'
 import HomeRanking from './home/HomeRanking.vue'
 import HomeStats from './home/HomeStats.vue'
@@ -38,6 +39,7 @@ onMounted(regions.load)
     <HomeHero />
 
     <div class="home-page__sections page-container">
+      <HomeInstall class="home-page__install" />
       <HomeStats class="home-page__stats" />
       <HomeRanking
         v-reveal
@@ -60,11 +62,13 @@ onMounted(regions.load)
   padding-bottom: var(--space-home-bottom);
 }
 
+.home-page__install,
 .home-page__stats {
   display: none;
 }
 
 .home-page__sections {
+  position: relative; /* 소개 카드 그림자보다 위에 그린다 */
   display: flex;
   flex-direction: column;
   gap: var(--space-section);
@@ -81,6 +85,10 @@ onMounted(regions.load)
   /* 홈 모바일은 회색 바탕 위에 흰 카드가 놓인다 */
   :global(.app-layout__main:has(.home-page)) {
     background: var(--color-surface-sub);
+  }
+
+  .home-page__install {
+    display: flex;
   }
 
   .home-page__stats {

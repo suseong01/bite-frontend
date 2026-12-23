@@ -77,7 +77,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 
 <template>
   <InfoDialog open title="가게 담기" @close="emit('close', changed)">
-    <h2 class="wish-title">가게 담기</h2>
     <input
       v-model="keyword"
       type="search"

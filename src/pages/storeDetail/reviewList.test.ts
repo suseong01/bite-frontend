@@ -29,13 +29,13 @@ function page(ids: number[], hasNext = false): PageResponse<StoreReviewItem> {
 const idsOf = (items: StoreReviewItem[]) => items.map((item) => item.reviewId)
 
 describe('useReviewList', () => {
-  it('처음에는 신뢰도순 첫 페이지를 받는다', async () => {
+  it('처음에는 최신순 첫 페이지를 받는다', async () => {
     const fetchPage = vi.fn().mockResolvedValue(page([1, 2]))
     const list = useReviewList(fetchPage)
 
     await list.reload()
 
-    expect(fetchPage).toHaveBeenCalledWith({ sort: 'weight,desc', page: 0, size: 20 })
+    expect(fetchPage).toHaveBeenCalledWith({ sort: 'createdAt,desc', page: 0, size: 20 })
     expect(idsOf(list.items.value)).toEqual([1, 2])
   })
 
@@ -49,7 +49,7 @@ describe('useReviewList', () => {
     await list.reload()
     await list.loadMore()
 
-    expect(fetchPage).toHaveBeenLastCalledWith({ sort: 'weight,desc', page: 1, size: 20 })
+    expect(fetchPage).toHaveBeenLastCalledWith({ sort: 'createdAt,desc', page: 1, size: 20 })
     expect(idsOf(list.items.value)).toEqual([1, 2, 3])
     expect(list.hasNext.value).toBe(false)
   })
@@ -68,7 +68,7 @@ describe('useReviewList', () => {
     expect(idsOf(list.items.value)).toEqual([1])
 
     await list.loadMore()
-    expect(fetchPage).toHaveBeenLastCalledWith({ sort: 'weight,desc', page: 1, size: 20 })
+    expect(fetchPage).toHaveBeenLastCalledWith({ sort: 'createdAt,desc', page: 1, size: 20 })
     expect(idsOf(list.items.value)).toEqual([1, 2])
   })
 
@@ -81,7 +81,7 @@ describe('useReviewList', () => {
     const list = useReviewList(fetchPage)
 
     const first = list.reload()
-    await list.changeSort('createdAt,desc')
+    await list.changeSort('rating,desc')
     resolveOld(page([1]))
     await first
 

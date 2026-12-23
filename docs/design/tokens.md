@@ -110,7 +110,9 @@
 - 모바일 폭에서는 스크롤바를 모두 숨긴다(`global.css`). 와이어프레임 모바일 보드와 같다.
 - 가로로 넘치는 줄에는 `shared/utils/dragScroll.ts`의 `v-drag-scroll`을 붙인다. 터치는 기본 스크롤, 마우스는 끌어서 넘긴다. 화살표나 끝없이 도는 줄은 같은 파일의 `useDragScroll`을 쓴다.
 - 아래 시트는 `shared/utils/sheetDrag.ts`의 `useSheetDrag`로 끈다.
+- 아래 시트 팝업(`InfoDialog`의 `sheet`, 위치 인증)은 손잡이와 제목 줄을 끌어내려 닫는다(`shared/utils/sheetDismiss.ts`). 팝업이 열린 동안 뒤 화면은 스크롤되지 않는다.
 - 입력창 글자는 모바일에서 16px(`--font-size-title-sm`) 이상으로 둔다. 더 작으면 아이폰이 화면을 확대한다.
+- 검색창과 팝업의 입력창은 누르면 2px 파란 테두리(`--color-brand`)를 두른다.
 
 ## 반응형·크기 (4개)
 | 변수 | 값 | 근거 |
@@ -133,10 +135,10 @@
 | --- | --- |
 | 사이드바 좁은 형태 폭 | `76px` (메뉴 칸 높이 76px, 로고 칸 높이 84px) |
 | 사이드바 넓은 형태 폭 | `270px` (로고 칸 높이 66px) |
-| 모바일 상단 헤더 높이 | `48px` |
-| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 모서리 `30px`, 배경 흰색 95% + 블러, 테두리 `rgba(25,31,40,.08)`, 그림자 `0 8px 32px rgba(25,31,40,.12)` |
+| 모바일 상단 헤더 | 높이 `48px`. 스크롤해도 위에 붙어 있고 뒤가 비친다: 배경 `--color-header-glass`(`#F2F4F6` 78%), 흐림 `--blur-tabbar`. 투명도 줄이기 설정이면 불투명 |
+| 하단 고정 바 | 영역 높이 `84px`, 알약형 바 높이 `60px`, 좌우 20px·아래 16px(`--space-tabbar-bottom`, 아이폰은 홈 표시줄에 겹쳐 21px. 사람이 준 당근 앱 화면 기준), 모서리 `30px`, 뒤가 비치는 유리 효과(사람이 정함. 보드는 흰색 95%): 배경 흰색 45→25% `--gradient-tabbar-glass`, 흐림 10px `--blur-tabbar`, 테두리 흰색 60%, 고른 칸 `--color-tabbar-marker`, 그림자 `--shadow-tabbar`(안쪽 빛 반사 + 옅은 바깥 선 + 그림자). 이보다 투명하면 어두운 사진 위에서 글자가 묻힌다. 투명도 줄이기 설정이면 흰색 95% |
 
-- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 모바일은 아이폰 홈 표시줄 높이를 더한다), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
+- 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px, 아이폰은 아래 여백이 늘어 89px), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`(흰색 95%. 가게 상세와 투명도 줄이기 설정에서 쓴다), `--gradient-tabbar-glass`, `--color-tabbar-border`, `--color-tabbar-marker`, `--shadow-tabbar`, `--blur-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
 - 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 닉네임은 `--font-size-header-account`(17px), 누르는 영역(호버 배경) 높이는 52px이다(사람이 정함).
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
@@ -153,8 +155,8 @@
 | `--font-size-rank-number` | 34px | 26px | 1~3위 순위 숫자(이탤릭, 강조색) |
 | `--font-size-rank-number-sub` | 30px | 24px | 4위부터의 순위 숫자. 보드에는 없고 사람이 정한 값(한 단계 작게) |
 | `--font-size-store-name` | 21px | 17px | 가게 이름 |
-| `--font-size-store-score` | 16px | 14px | 평점 숫자 |
-| `--font-size-store-meta` | 14px | 12px | 리뷰 수·지역·분야 줄 |
+| `--font-size-store-score` | 16px | 16px | 평점 숫자. 모바일은 보드 14px보다 크게 사람이 정함 |
+| `--font-size-store-meta` | 14px | 13px | 리뷰 수·지역·분야 줄. 모바일은 보드 12px보다 크게 사람이 정했고, 한 줄로 두고 넘치면 끝을 줄인다. 380px보다 좁으면 "리뷰" 글자를 뺀다 |
 | `--font-size-filter-tab` | 16px | 15px | 지역·음식 종류 탭 |
 | `--size-filter-label` | 72px | (숨김, 특화만 표시) | 필터 줄 왼쪽 이름 칸 |
 | `--size-filter-tab-height` | 52px | 46px | 탭 높이 |
@@ -171,7 +173,7 @@
 
 - 모바일 보드는 `<helmet>` 안 CSS가 템플릿 스타일을 덮어쓴다. 지역·음식 종류는 밑줄 탭이 아니라 알약형 버튼(선택 시 `--color-surface-selected` 배경, 굵은 글자)이고 구분선이 없다. 순위 행은 흰 카드(`--radius-xl` 20px, 좌우 12px 여백, 카드 간격, `--shadow-card`)다.
 
-- 와이어프레임에 없는 팝업의 폭: 기본 `--size-dialog-width`(400px), 순위·선정 기준 `--size-guide-dialog`(520px), 리뷰 사진 전체 보기 `--size-photos-dialog`(720px). 모바일은 모두 좌우 16px 여백, 최소 높이는 `--size-dialog-min-height`(240px).
+- 와이어프레임에 없는 팝업의 폭: 기본 `--size-dialog-width`(400px), 순위·선정 기준 `--size-guide-dialog`(520px), 리뷰 사진 전체 보기 `--size-photos-dialog`(720px). 높이는 내용만큼이고 길면 본문만 스크롤된다. 모바일은 좌우 16px 여백을 둔 가운데 창이거나, 고르기·확인 팝업이면 화면 폭을 채운 아래 시트(위쪽 모서리 `--radius-section`)다.
 
 ## BITE 100 화면(S06) 크기 (웹 / 모바일)
 - 출처: `와이어프레임` 페이지 `BITE 100 선정 · 웹`, `BITE 100 선정 · 모바일 웹` 보드(버전 `1797945474-5554`, 2026-12-22 확인).
@@ -231,7 +233,7 @@
 | `--color-move-up-bg` / `-text` | `#E6F0EA` / `#23613F` | 순위 상승 표시 |
 | `--color-rank-badge-bg` | `rgb(0 12 30 / 60%)` | 사진 위 "N위" |
 | `--gradient-card-sheen`, `--gradient-photo-shade` | - | 카드 광택, 사진 아래 어둡게 |
-| `--shadow-collection`, `-hover` | - | 소개 카드 |
+| `--shadow-collection`, `-hover` | - | 소개 카드. 모바일은 카드가 작아 더 짧은 그림자를 쓴다 |
 
 | 변수 | 웹 | 모바일 | 쓰임 |
 | --- | --- | --- | --- |
@@ -242,6 +244,7 @@
 | `--radius-section` | 28px | 24px | 구역 모서리 |
 | `--size-collection-width` / `-height` | 316 × 400px | 120 × 148px | 소개 카드 |
 | `--size-collection-padding` / `-gap`, `--radius-collection` | 24 / 20 / 28px | 12 / 8 / 26px | 소개 카드 |
+| `--size-collection-art`, `--space-collection-art` | 176 / 84px | 52 / 38px | 소개 카드 그림의 크기와 아래 간격. 그림은 흰색과 옅은 흰색으로 그리고 포인트 한 곳만 `--color-art-accent`를 쓴다. 보드에 없고 사람이 정한 값 |
 | `--font-size-collection-kicker` / `-title` / `-title-lg` / `-sub` | 13 / 30 / 34 / 15px | 10 / 17 / 17 / 11px | 소개 카드 글자 |
 | `--collection-stagger-1` ~ `-4` | 57 / 22 / 79 / 44px | 28 / 10 / 34 / 14px | 카드의 위아래 어긋남 |
 | `--size-arrow-button` | 40px | (숨김) | 좌우 넘김 버튼 |

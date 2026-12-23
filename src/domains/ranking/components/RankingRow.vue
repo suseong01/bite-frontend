@@ -4,8 +4,8 @@ import { computed, ref } from 'vue'
 
 import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+import StoreRowInfo from '@/shared/components/StoreRowInfo.vue'
 import { vDragScroll } from '@/shared/utils/dragScroll'
-import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { RankingItem } from '../types/ranking'
 import RankingBadge from './RankingBadge.vue'
@@ -18,41 +18,14 @@ defineEmits<{ wish: [] }>()
 
 const opened = ref<number | null>(null)
 const store = computed(() => props.item.store)
-const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
 const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
-const statusLabel = computed(() =>
-  store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
-)
-const meta = computed(() =>
-  [
-    store.value.specialtyName ?? store.value.categoryName,
-    storeAreaLabel(store.value.regionName, store.value.areaName, props.nationwide),
-    statusLabel.value,
-  ]
-    .filter(Boolean)
-    .join(' · '),
-)
 </script>
 
 <template>
   <li class="ranking-row">
     <span class="ranking-row__rank" :class="{ 'ranking-row__rank--top': item.rank <= 3 }">{{ item.rank }}</span>
 
-    <div class="ranking-row__body">
-      <RouterLink :to="{ name: 'store-detail', params: { storeId: store.storeId } }" class="ranking-row__name">
-        {{ store.name }}
-      </RouterLink>
-      <span class="ranking-row__info">
-        <b class="ranking-row__score">
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-            <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />
-          </svg>
-          {{ score }}
-        </b>
-        (리뷰 {{ store.reviewCount }}) · {{ meta }}
-      </span>
-      <span v-if="wishError" class="ranking-row__error" role="alert">{{ wishError }}</span>
-    </div>
+    <StoreRowInfo :store="store" :nationwide="nationwide" :wish-error="wishError" />
 
     <div class="ranking-row__side">
       <RankingBadge :store="store" />
@@ -112,42 +85,6 @@ const meta = computed(() =>
   color: var(--color-brand);
 }
 
-.ranking-row__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.ranking-row__name {
-  align-self: flex-start;
-  font-size: var(--font-size-store-name);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.ranking-row__info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--font-size-store-meta);
-  color: var(--color-text-sub);
-}
-
-.ranking-row__score {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--font-size-store-score);
-  color: var(--color-text);
-}
-
-.ranking-row__score svg {
-  fill: var(--color-rating);
-}
-
 .ranking-row__side {
   display: flex;
   align-items: center;
@@ -157,11 +94,6 @@ const meta = computed(() =>
 .ranking-row__bookmark {
   --bookmark-size: var(--size-bookmark-button);
   --bookmark-icon-size: var(--icon-size-rail);
-}
-
-.ranking-row__error {
-  font-size: var(--font-size-body-sm);
-  color: var(--color-danger);
 }
 
 .ranking-row__photos {
@@ -192,7 +124,7 @@ const meta = computed(() =>
 
 @media (max-width: 767px) {
   .ranking-row {
-    column-gap: var(--space-3);
+    column-gap: var(--space-1);
     margin: 0 var(--space-4) var(--space-3);
     padding: var(--space-7) var(--space-5);
     border-top: 0;
@@ -201,16 +133,8 @@ const meta = computed(() =>
     box-shadow: var(--shadow-card);
   }
 
-  .ranking-row__body {
-    gap: var(--space-1);
-  }
-
-  .ranking-row__info {
-    gap: var(--space-1);
-  }
-
   .ranking-row__side {
-    gap: var(--space-4);
+    gap: var(--space-2);
   }
 
   .ranking-row__bookmark {

@@ -18,16 +18,24 @@ defineProps<{ nickname: string; on: boolean; busy?: boolean }>()
 
 <style scoped>
 .follow-button {
+  position: relative;
   flex: none;
-  height: var(--size-chip-height);
-  padding: 0 var(--space-5);
+  padding: var(--space-1) var(--space-4);
   border: 1px solid var(--color-brand);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--color-brand);
   color: var(--color-text-inverse);
-  font-size: var(--font-size-body-sm);
+  font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);
+  line-height: 1.5;
   cursor: pointer;
+}
+
+/* 버튼은 작아도 누르는 영역은 위아래로 넓힌다 */
+.follow-button::after {
+  position: absolute;
+  inset: calc(-1 * var(--space-3)) 0;
+  content: '';
 }
 
 .follow-button--on {

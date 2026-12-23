@@ -6,8 +6,10 @@ import type { CategoryNode } from '@/domains/common'
 /** 리뷰 띠에 남기는 최대 개수 (FUNC-REVIEW-008) */
 export const LIVE_MAX = 50
 
+export type CollectionKey = 'bite100' | 'michelin' | 'blueribbon' | 'new' | 'ramen'
+
 export interface CollectionCard {
-  key: string
+  key: CollectionKey
   kicker: string
   title: string
   sub: string

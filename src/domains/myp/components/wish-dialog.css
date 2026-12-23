@@ -1,9 +1,4 @@
 /* 저장 팝업의 공통 모양. 와이어프레임에 없어 기존 팝업(S09 수정·탈퇴) 모양을 따른다 */
-.wish-title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
 .wish-form {
   display: flex;
   flex-direction: column;
@@ -32,9 +27,12 @@
   resize: vertical;
 }
 
+.wish-form__input:focus {
+  outline: 2px solid var(--color-brand);
+}
+
 .wish-form__row {
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-3);
 }
 
@@ -48,8 +46,12 @@
   cursor: pointer;
 }
 
+.wish-form__row .wish-button {
+  flex: 1;
+}
+
 .wish-button--primary {
-  background: var(--color-text);
+  background: var(--color-brand);
   color: var(--color-text-inverse);
 }
 

@@ -7,7 +7,7 @@ const DRAG_THRESHOLD = 5
 const FLICK_SPEED = 0.5
 // 단계와 이만큼(화면 높이 비율) 가까우면 튕겨도 그 단계에 멈춘다
 const NEAR_RATIO = 0.05
-const MOBILE_QUERY = '(max-width: 767px)'
+export const MOBILE_QUERY = '(max-width: 767px)'
 
 /** 손을 뗀 위치(ratio, 화면 높이 비율)와 속도(아래쪽이 +)로 멈출 단계를 고른다. tops는 단계별 위쪽 위치 */
 export function settleStage(ratio: number, speed: number, tops: number[]): number {

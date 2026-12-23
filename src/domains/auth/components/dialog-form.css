@@ -1,9 +1,4 @@
 /* S09 수정·탈퇴 팝업의 입력 폼. 와이어프레임에 없어 사람이 승인한 모양 */
-.dialog-title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
 .dialog-form {
   display: flex;
   flex-direction: column;
@@ -32,6 +27,10 @@
   background: var(--color-surface-sub);
 }
 
+.dialog-form__input:focus {
+  outline: 2px solid var(--color-brand);
+}
+
 .dialog-form__button {
   flex: none;
   min-height: var(--control-height-field);
@@ -44,8 +43,8 @@
   cursor: pointer;
 }
 
-.dialog-form__button--primary {
-  background: var(--color-text);
+.dialog-form__button--danger {
+  background: var(--color-danger);
   color: var(--color-text-inverse);
 }
 
