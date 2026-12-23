@@ -24,6 +24,8 @@ declare module 'vue-router' {
     hideMobileHeader?: boolean
     /** 웹 상단 헤더 없이 화면이 맨 위부터 그려진다 */
     hideWebHeader?: boolean
+    /** 당겨서 새로고침을 막는다. 입력하던 내용이 사라지는 화면에 쓴다 */
+    noPullRefresh?: boolean
   }
 }
 
@@ -62,7 +64,7 @@ const router = createRouter({
           name: 'review-write',
           component: ReviewWritePage,
           props: true,
-          meta: { title: '리뷰 쓰기', hideMobileHeader: true },
+          meta: { title: '리뷰 쓰기', hideMobileHeader: true, noPullRefresh: true },
         },
         {
           path: 'reviews', // S13

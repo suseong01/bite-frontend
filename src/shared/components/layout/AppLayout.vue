@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 
 import MobileHeader from './MobileHeader.vue'
 import MobileTabBar from './MobileTabBar.vue'
+import PullRefresh from './PullRefresh.vue'
 import SideRail from './SideRail.vue'
 import WebHeader from './WebHeader.vue'
 
@@ -24,6 +25,7 @@ const route = useRoute()
       </main>
     </div>
     <MobileTabBar class="app-layout__tab-bar" />
+    <PullRefresh />
   </div>
 </template>
 
