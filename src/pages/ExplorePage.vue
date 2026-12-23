@@ -794,7 +794,7 @@ onMounted(async () => {
     border: 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     box-shadow: var(--shadow-popover);
-    transition: top 0.2s ease;
+    transition: top var(--duration-move) var(--ease-out);
   }
 
   .explore__grip {

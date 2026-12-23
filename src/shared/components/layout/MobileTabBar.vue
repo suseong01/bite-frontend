@@ -1,16 +1,24 @@
 <script setup lang="ts">
 // 모바일 하단 고정 바(알약형). 와이어프레임 `하단 고정 바 · 모바일 웹`
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import NavIcon from './NavIcon.vue'
 import { isNavActive, navItems } from './navItems'
 
 const route = useRoute()
+const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item, route.path)))
 </script>
 
 <template>
   <nav class="tab-bar" aria-label="주 메뉴">
     <div class="tab-bar__pill">
+      <span
+        v-if="activeIndex >= 0"
+        class="tab-bar__marker"
+        :style="{ transform: `translateX(${activeIndex * 100}%)` }"
+        aria-hidden="true"
+      />
       <RouterLink
         v-for="item in navItems"
         :key="item.to"
@@ -38,6 +46,7 @@ const route = useRoute()
 }
 
 .tab-bar__pill {
+  position: relative;
   height: var(--tabbar-pill-height);
   padding: var(--space-1);
   display: grid;
@@ -49,7 +58,20 @@ const route = useRoute()
   backdrop-filter: saturate(180%) blur(20px);
 }
 
+/* 고른 메뉴의 배경. 메뉴를 옮기면 미끄러진다 */
+.tab-bar__marker {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: calc((100% - 2 * var(--space-1)) / 5);
+  border-radius: var(--radius-full);
+  background: var(--color-border-sub);
+  transition: transform var(--duration-move) var(--ease-in-out);
+}
+
 .tab-bar__item {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -65,7 +87,6 @@ const route = useRoute()
 .tab-bar__item--active {
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
-  background: var(--color-border-sub);
 }
 
 .tab-bar__item--active .tab-bar__icon {

@@ -388,13 +388,11 @@ defineExpose({ focusOn, reload, regionId, selectedStoreId })
   transform: rotate(-45deg);
 }
 
-/* 웹: 고른 핀이 부드럽게 커진다 */
-@media (min-width: 768px) {
-  .pin {
-    transition:
-      width var(--duration-hover) var(--ease-out),
-      height var(--duration-hover) var(--ease-out);
-  }
+/* 고른 핀이 부드럽게 커진다 */
+.pin {
+  transition:
+    width var(--duration-hover) var(--ease-out),
+    height var(--duration-hover) var(--ease-out);
 }
 
 .pin--closed {

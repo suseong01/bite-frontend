@@ -197,13 +197,11 @@ const bars = computed(() => barHeights(props.stats.distribution))
   background: var(--color-brand);
 }
 
-/* 웹: 막대가 아래에서 차례로 차오른다 */
-@media (min-width: 768px) {
-  .rating-summary__bar {
-    transform-origin: bottom;
-    animation: rating-bar-grow var(--duration-reveal) var(--ease-out) backwards;
-    animation-delay: calc(var(--motion-index) * var(--duration-stagger));
-  }
+/* 막대가 아래에서 차례로 차오른다 */
+.rating-summary__bar {
+  transform-origin: bottom;
+  animation: rating-bar-grow var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--motion-index) * var(--duration-stagger));
 }
 
 @keyframes rating-bar-grow {

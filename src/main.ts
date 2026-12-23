@@ -10,6 +10,9 @@ import './shared/styles/global.css'
 
 if (import.meta.env.DEV) void import('./shared/styles/dev.css')
 
+// 아이폰 Safari는 터치 이벤트를 듣는 곳이 있어야 누름 효과(:active)를 보여 준다
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 const app = createApp(App)
 
 const pinia = createPinia()
