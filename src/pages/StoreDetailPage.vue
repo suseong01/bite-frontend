@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-005)
+// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-001, FUNC-REVIEW-005)
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
 // 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
@@ -23,6 +23,9 @@ import { headerSearchText } from '@/shared/components/layout/headerSearch'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
+import { ensureMember } from './ensureMember'
+import LocationVerifyDialog from './reviewWrite/LocationVerifyDialog.vue'
+import { handOver, type Verification } from './reviewWrite/verification'
 import { saveGuestStore } from './search/guestHistory'
 import { useReviewList } from './storeDetail/reviewList'
 
@@ -107,6 +110,51 @@ async function loadStore() {
   }
 }
 
+// 로그인하면 내 리뷰 여부(my)만 새로 받는다. 화면은 비우지 않고, 실패하면 지금 화면을 그대로 둔다.
+async function refreshStore() {
+  const current = seq
+  const data = await fetchStoreDetail(props.storeId).catch(() => null)
+  if (data && current === seq) store.value = data
+}
+watch(
+  () => auth.member?.memberId,
+  (memberId) => {
+    if (memberId && store.value && !store.value.my) void refreshStore()
+  },
+)
+
+// 리뷰 쓰기 → 위치 인증 → S08
+const verifying = ref(false)
+const openingReview = ref(false)
+
+async function openReview() {
+  if (openingReview.value) return
+  openingReview.value = true
+  try {
+    const current = seq
+    const isMember = await ensureMember()
+    if (current !== seq) return
+    if (!isMember) {
+      void router.push({ query: { auth: 'login' } })
+      return
+    }
+    if (!store.value?.my) await refreshStore()
+    if (current !== seq || !store.value) return
+    if (store.value.my?.reviewed) void router.push({ name: 'reviews' })
+    // 좌표가 없는 가게는 위치 확인이 면제된다
+    else if (store.value.lat === null || store.value.lng === null) goToWrite({ location: null, photos: [] })
+    else verifying.value = true
+  } finally {
+    openingReview.value = false
+  }
+}
+
+function goToWrite(verification: Verification) {
+  if (!store.value) return
+  handOver(store.value.storeId, verification)
+  void router.push({ name: 'review-write', params: { storeId: props.storeId } })
+}
+
 function goBack() {
   if (window.history.state?.back) router.back()
   else router.push({ name: 'home' })
@@ -116,6 +164,7 @@ watch(
   () => props.storeId,
   () => {
     tab.value = 'home'
+    verifying.value = false
     loadStore()
   },
   { immediate: true },
@@ -152,13 +201,15 @@ onBeforeUnmount(() => {
     <div v-else class="page-container store-detail__body">
       <StoreSummary class="store-detail__summary" :store="store">
         <template v-if="store.status !== 'CLOSED'" #actions>
-          <!-- TODO: 저장(API-MYP-001·004)은 로그인 화면, 리뷰 쓰기는 위치 인증 API가 정해지면 연결한다 -->
+          <!-- TODO: 저장(API-MYP-001·004)은 #75에서 연결한다 -->
           <div class="actions">
             <button type="button" class="actions__save" aria-label="가게 저장" aria-pressed="false" disabled>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
               저장
             </button>
-            <button type="button" class="actions__write" disabled>리뷰 쓰기</button>
+            <button type="button" class="actions__write" :disabled="openingReview" @click="openReview">
+              {{ store.my?.reviewed ? '내 리뷰 보기' : '리뷰 쓰기' }}
+            </button>
           </div>
         </template>
       </StoreSummary>
@@ -289,6 +340,8 @@ onBeforeUnmount(() => {
         <StoreInfoList :rows="rows" divided />
         <p class="store-detail__source">주소·카테고리·전화·영업 상태는 공공데이터 음식점 정보 기준이에요.</p>
       </section>
+
+      <LocationVerifyDialog :open="verifying" :store="store" @close="verifying = false" @verified="goToWrite" />
     </div>
   </div>
 </template>
@@ -337,9 +390,10 @@ onBeforeUnmount(() => {
   color: var(--color-text-sub);
 }
 
-/* 저장·리뷰 쓰기. 동작이 생기기 전까지 disabled지만 모양은 디자인 그대로 둔다 */
+/* 저장·리뷰 쓰기. 저장은 동작이 생기기 전까지 disabled지만 모양은 디자인 그대로 둔다 */
 .actions {
   display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-4);
 }
@@ -379,6 +433,11 @@ onBeforeUnmount(() => {
   color: var(--color-text-inverse);
   font-size: var(--font-size-title-sm);
   font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.actions__write:hover {
+  filter: var(--filter-hover);
 }
 
 .tabs {

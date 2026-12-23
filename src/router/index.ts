@@ -9,6 +9,7 @@ import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import ReviewMapPage from '@/pages/ReviewMapPage.vue'
+import ReviewWritePage from '@/pages/ReviewWritePage.vue'
 import SearchPage from '@/pages/SearchPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
 
@@ -50,6 +51,13 @@ const router = createRouter({
           component: StoreDetailPage,
           props: true,
           meta: { title: '가게 상세', hideMobileHeader: true },
+        },
+        {
+          path: 'stores/:storeId/review', // S08
+          name: 'review-write',
+          component: ReviewWritePage,
+          props: true,
+          meta: { title: '리뷰 쓰기', hideMobileHeader: true },
         },
         {
           path: 'reviews', // S13

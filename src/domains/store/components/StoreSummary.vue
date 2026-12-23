@@ -43,7 +43,6 @@ const badges = computed(() => badgeLabels(props.store.badges))
 <style scoped>
 .store-summary {
   display: flex;
-  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-7);
@@ -51,9 +50,10 @@ const badges = computed(() => badgeLabels(props.store.badges))
 
 .store-summary__info {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: var(--space-3);
-  min-width: 0;
+  min-width: 0; /* 긴 이름은 이 칸 안에서 줄을 바꾸고 버튼은 늘 오른쪽에 둔다 */
 }
 
 .store-summary__badges {
