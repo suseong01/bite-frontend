@@ -42,6 +42,8 @@
 | 저장목록 가게 카드 | 저장목록 지도, 전체 저장 지도 | 웹("가게 상세" 글자) / 모바일(오른쪽 화살표). "빼기" 또는 `⋯` | 지도에서 고름, 휴업, 폐업. 구현됨(`domains/myp/components/ListStoreCard.vue`) |
 | 저장 팝업 | 저장, 저장목록 지도, S04 | 메모 입력, 새 목록·목록 편집(삭제 확인), 담기 창, 관리 창 | 처리 중, 오류. 와이어프레임에 없어 사람이 정함. 구현됨(`domains/myp/components/WishMemoForm.vue`·`WishListFormDialog.vue`·`WishListPicker.vue`, `pages/saved/WishManageDialog.vue`, 틀은 `InfoDialog`. 저장 화면과 전체 저장 지도는 `pages/saved/WishManager.vue`로 같이 쓴다) |
 | 토스트 | 저장, 전체 저장 지도 | 아래 가운데 알약 | 저장 해제·담기 알림. `pages/saved/WishManager.vue` 안에 있다 |
+| 사진 출처 문구 | S01, S03, S04, S05, S06, S08, 저장, 저장목록 지도 | 목록용("일부 가게 사진 …") / 사진 1장용 | `TOUR_API` 사진이 보일 때만. 보드에 없음. 구현됨(`shared/components/PhotoCredit.vue`) |
+| 가게 대표사진 | S04 | 웹 / 모바일 | 리뷰 사진이 없고 대표사진이 있을 때 1장. 보드에 없음. 구현됨(`domains/store/components/StoreCoverPhoto.vue`) |
 
 ## 그 밖에 정해야 할 것
 - 로딩·오류·빈 상태 공통 부품은 `src/shared/components/state/`에 있다. 화면별 스켈레톤 모양은 각 화면 이슈에서 `SkeletonBlock`을 조합해 만든다. 이동 링크 색(보드 `#0058CC`, 지금은 `--color-brand`)은 디자인 확정 후 채운다.
