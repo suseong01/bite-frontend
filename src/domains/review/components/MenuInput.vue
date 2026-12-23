@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // S08 먹은 메뉴 입력 (FUNC-REVIEW-001). Enter로 하나씩 더한다. 선택 항목, 최대 10개.
 // 디자인 기준: 와이어프레임 `리뷰 쓰기 · 웹`/`리뷰 쓰기 · 모바일 웹`
-import { ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { addMenu, MENU_LENGTH_MAX, MENU_MAX } from './reviewInput'
 
@@ -12,6 +12,37 @@ function add() {
   menus.value = addMenu(menus.value, text.value)
   text.value = ''
 }
+
+// 마우스로 다른 곳을 누르는 도중에 메뉴가 늘면 아래 버튼이 밀려 클릭이 빗나간다. 클릭이 정해진 뒤에 더한다
+let pressed = false
+let waiting = false
+
+function onBlur() {
+  if (pressed) waiting = true
+  else add()
+}
+function flush() {
+  if (!waiting) return
+  waiting = false
+  add()
+}
+function onPress() {
+  pressed = true
+}
+// 누른 곳과 뗀 곳이 다르면 click이 오지 않을 수도 있다
+function onRelease() {
+  pressed = false
+  setTimeout(flush)
+}
+
+// click은 등록 버튼의 submit보다 먼저 받아야 입력하던 메뉴도 함께 등록된다 (capture)
+const listeners = { pointerdown: onPress, pointerup: onRelease, pointercancel: onRelease, click: flush }
+onMounted(() => {
+  for (const [type, listener] of Object.entries(listeners)) window.addEventListener(type, listener, true)
+})
+onBeforeUnmount(() => {
+  for (const [type, listener] of Object.entries(listeners)) window.removeEventListener(type, listener, true)
+})
 
 // 한글 조합을 끝내는 Enter는 메뉴를 더하지 않는다
 function onEnter(event: KeyboardEvent) {
@@ -39,7 +70,7 @@ function onEnter(event: KeyboardEvent) {
       :maxlength="MENU_LENGTH_MAX"
       :disabled="menus.length >= MENU_MAX"
       @keydown.enter.prevent="onEnter"
-      @blur="add"
+      @blur="onBlur"
     />
   </div>
 </template>
