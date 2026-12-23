@@ -20,7 +20,7 @@
 | `--color-border-sub` | `#E8EBF0` | 옅은 구분선 | 33회 |
 | `--color-brand` | `#3182F6` | 강조(BITE 100 카드, 새 리뷰 점) | 홈 카드·점에 사용 |
 | `--color-brand-soft` | `#E8F3FF` | 강조의 옅은 배경 | 홈 점 테두리에 사용 |
-| `--color-brand-gradient-start` / `-end` | `#3D9BFF` / `#0050D6` | BITE 로고 그라데이션 | 사이드바·헤더 로고 |
+| `--color-brand-gradient-start` / `-end` | `#3D9BFF` / `#0050D6` | BITE 로고 그라데이션, 검색 결과·저장목록 지도의 고른 핀(`-end`) | 사이드바·헤더 로고 |
 | `--color-badge-michelin` | `#8E1B1B` | 미슐랭 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-badge-blueribbon` | `#1E4FA0` | 블루리본 뱃지·카드 | 홈 카드, 수상 뱃지 |
 | `--color-text-weak` | `#727780` | 비활성 상단 탭, 안내 링크 | 랭킹 보드 |
@@ -110,7 +110,7 @@
 
 - 위 값은 `tokens.css`에 변수로 있다: `--sidebar-rail-width`(76px), `--rail-logo-height`(84px), `--header-height-mobile`(48px), `--tabbar-height`(84px), `--tabbar-pill-height`(60px), `--radius-pill`(30px), `--color-tabbar-bg`, `--color-tabbar-border`, `--shadow-tabbar`.
 - 같이 추가한 크기: `--control-height-field`(검색바 48px), `--control-height-button`(헤더 버튼 40px), `--icon-size-rail`(22px), `--icon-size-tabbar`(24px), `--icon-size-search`(16px).
-- 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 누르는 영역 높이는 `--control-height-field`(48px)다(사람이 정함).
+- 웹 헤더의 로그인 프로필 사진은 `--size-header-avatar`(40px), 닉네임은 `--font-size-header-account`(17px), 누르는 영역(호버 배경) 높이는 52px이다(사람이 정함).
 - 웹 헤더 좌우 안쪽 여백은 보드의 48px(`--space-9`)을 쓴다.
 - 넓은 사이드바(270px)는 이번에 구현하지 않았다.
 - 보드의 `사이드바 · 웹` 폭 284px은 보드 프레임 크기다. 사이드바 본체는 270px이다.
@@ -163,14 +163,13 @@
 | --- | --- | --- | --- |
 | `--size-detail-photo-row` | 200px | - | 사진 격자 한 줄 높이 |
 | `--size-detail-hero-height` | - | 260px | 가로로 넘기는 사진 높이(웹에서는 로딩 틀에만 쓴다) |
-| `--size-review-photo` | 200px | 140px | 리뷰 사진 |
 | `--size-review-thumb` | 72px | 64px | 간단형 리뷰 카드 사진 |
 | `--size-avatar` | 64px | 52px | 리뷰어 사진 |
 | `--size-avatar-sm` | 56px | 36px | 간단형 리뷰 카드 리뷰어 사진 |
 | `--size-info-label` | 120px | 88px | 정보 행 이름 칸 |
 | `--size-icon-button` | - | 44px | 사진 위 뒤로 버튼 |
 | `--control-height-cta` | 52px | 52px | 저장·리뷰 쓰기 버튼 |
-| `--size-detail-map-preview` | 180px | 150px | 홈 탭 지도 높이 |
+| `--size-detail-map-preview` | 320px | 240px | 홈 탭 지도 높이. 보드(180 / 150px)보다 크게 사람이 정함 |
 | `--size-detail-map` | 460px | 380px | 지도 탭 지도 높이 |
 | `--size-map-pin` | 30px | 26px | 지도 핀 |
 | `--size-map-pin-lg` | 36px | 32px | 지도 탭의 큰 핀 |
@@ -270,7 +269,7 @@
 | `--size-review-pin` / `--size-review-pin-selected` | 32 / 40px | 같음 | 가게 핀 |
 | `--size-cluster-popup` / `--size-cluster-popup-list` | 200 / 120px | 같음 | 지역 말풍선 폭, 가게 목록의 최대 높이(넘으면 스크롤) |
 | `--size-pin-popup` / `--size-popup-photo` | 260 / 48px | 220 / 48px | 가게 말풍선 폭, 사진 |
-| `--size-my-review-photo` | 88px | 72px | 리뷰 카드 사진 |
+| `--size-my-review-photo` | 88px | 72px | 리뷰 카드 사진(가게 상세 리뷰 탭도 쓴다) |
 | `--size-review-skeleton` | 260px | 같음 | 로딩 중 카드 높이 |
 
 - 보드의 "삭제" 색(`#0058CC`)은 `--color-brand`, 지도 배경(`#EEF3F6`)은 `--color-surface-sub`를 쓴다.

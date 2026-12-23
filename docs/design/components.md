@@ -13,7 +13,7 @@
 | 탭(밑줄형) | S05 랭킹, S06 BITE 100, S04 리뷰 정렬 | 평점 랭킹 / BITE 100 선정, 신뢰도순 / 최신순 | 활성(굵게 + 밑줄) / 비활성. S05 지역·음식 종류 탭은 웹은 밑줄형, 모바일은 알약형(선택 시 옅은 회색 배경). 상단 탭(평점 랭킹 / BITE 100 선정)은 `shared/components/RankingTabs.vue`로 구현 |
 | 필터 칩·선택 | S03, S05, S06 | 지역, 음식 종류, 특화, "내가 리뷰함" | 선택 / 미선택. S05에 구현(`RankingPage` 안, S03에서 쓸 때 추출). S06의 연도 알약은 `AwardPage`, 선정 카드는 `domains/award/components/AwardGroupCard.vue` |
 | 가게 카드 | S01, S03, S05, S06, 저장, 저장목록 지도 | 목록 행, 랭킹 행, 홈 카드 | 기본. 랭킹 행은 구현됨(`domains/ranking/components/RankingRow.vue`: 순위·평점·뱃지·북마크(동작 없음)·사진 최대 5장, 모바일은 카드). 휴업·폐업은 메타 줄에 글자로 표시. 선정 명단 행은 `domains/award/components/AwardStoreRow.vue`(순위 없음, 연속 선정, 사진 1장, 뱃지 1개) |
-| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). S13의 내 리뷰 카드는 `domains/review/components/MyReviewCard.vue`(지도에서 보기·삭제, 숨김 표시, 수정은 동작 없음). 홈 리뷰 띠 카드는 모양이 달라 `domains/review/components/LiveReviewCard.vue` |
+| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). S13의 내 리뷰 카드는 `domains/review/components/MyReviewCard.vue`(지도에서 보기·삭제, 숨김 표시, 수정은 동작 없음). 홈 리뷰 띠 카드는 내용 배치가 달라 `domains/review/components/LiveReviewCard.vue`. 본문은 셋 다 `domains/review/components/ReviewText.vue`(3줄을 넘으면 "더보기") |
 | 수상·순위 뱃지 | S01, S04, S05, S06 | 순위("서울 Top 100 · 3위"), 미슐랭, 블루리본, BITE 100 | 기본. S04는 `StoreSummary` 안에 알약형으로, S05는 `RankingRow` 안에 원형으로 구현. S06은 `domains/award/components/AwardBadge.vue`(원형, 카드용·행용) |
 | 팝업 | S05 순위 기준, S06 선정 기준, S09 수정·탈퇴 | 어두운 배경 + 둥근 흰 창 + X 버튼(S05·S06은 뒷배경 흐림 `blurred`) | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 본문은 slot. S05·S06은 비어 있고 S09 수정·탈퇴 팝업이 채운다) |
 | 별점 표시 | S01, S04, S13, 리뷰 카드 | 숫자 + 별 | 기본. 구현됨(`shared/components/RatingStar.vue`, 별 다섯 개는 `shared/components/StarRow.vue`). `RankingRow`는 아직 자체 별을 쓴다 |
@@ -36,7 +36,7 @@
 | 헤더 계정 표시 | 웹 헤더 | 프로필 사진 + 닉네임 | 로그인 후. 구현됨(`domains/auth/components/HeaderAccount.vue`) |
 | 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
 | 내 평점 분포 | S09 | 웹 / 모바일 | 평점 없음 / 있음. 구현됨(`domains/myp/components/RatingSummary.vue`) |
-| 팔로우 목록 | S14 | 웹 팝업 / 모바일 전체 화면 | 빈 목록만 보임 |
+| 팔로우 목록 | S14 | 팔로워 / 팔로잉 / 닉네임 검색 결과 | 로딩, 빈 목록, 오류. 구현됨(`pages/my/FollowDialog.vue`, 틀은 `InfoDialog`의 `blurred`, 한 줄은 `domains/follow/components/FollowMemberRow.vue`) |
 | 저장목록 카드 | 저장 | 사진 4칸 + 이름 + 개수. "전체 저장" 포함 | 사진 0~4장. 구현됨(`domains/myp/components/WishListCard.vue`) |
 | 저장한 가게 행 | 저장 | 웹 2열 / 모바일 1열 | 메모 있음·없음, 휴업, 폐업. 구현됨(`domains/myp/components/WishStoreCard.vue`) |
 | 저장목록 가게 카드 | 저장목록 지도, 전체 저장 지도 | 웹("가게 상세" 글자) / 모바일(오른쪽 화살표). "빼기" 또는 `⋯` | 지도에서 고름, 휴업, 폐업. 구현됨(`domains/myp/components/ListStoreCard.vue`) |
