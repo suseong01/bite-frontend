@@ -7,8 +7,9 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.webmanifest">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <!-- tokens.css의 --color-surface와 같은 값. 여기서는 CSS 변수를 못 쓴다 -->
-    <meta name="theme-color" content="#ffffff">
+    <!-- 상태 표시줄 색. 모바일은 화면 맨 위 색(--color-surface-sub), 웹은 --color-surface와 같은 값. 여기서는 CSS 변수를 못 쓴다 -->
+    <meta name="theme-color" media="(max-width: 767px)" content="#f2f4f6">
+    <meta name="theme-color" media="(min-width: 768px)" content="#ffffff">
     <meta name="apple-mobile-web-app-title" content="BITE">
     <title>BITE</title>
   </head>
