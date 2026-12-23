@@ -78,7 +78,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 </script>
 
 <template>
-  <InfoDialog open :title="`${me.nickname} 팔로우`" blurred class="follow-dialog" @close="emit('close')">
+  <InfoDialog open :title="`${me.nickname} 팔로우`" hide-title class="follow-dialog" @close="emit('close')">
     <div class="follow">
       <SlidingTabs :active="tab" mobile class="follow__tabs" role="tablist" aria-label="팔로우">
         <button

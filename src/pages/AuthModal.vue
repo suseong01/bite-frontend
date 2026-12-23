@@ -52,7 +52,7 @@ function signedUp(email: string) {
 </script>
 
 <template>
-  <InfoDialog :open="mode !== null" :title="title" blurred @close="close">
+  <InfoDialog :open="mode !== null" :title="title" hide-title @close="close">
     <template v-if="mode">
       <h2 class="auth-modal__title">{{ title }}</h2>
 

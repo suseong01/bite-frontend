@@ -115,9 +115,7 @@ function savePassword() {
 </script>
 
 <template>
-  <InfoDialog :open="open" title="회원 정보 수정" blurred @close="emit('close')">
-    <h2 class="edit-title">회원 정보 수정</h2>
-
+  <InfoDialog :open="open" title="회원 정보 수정" @close="emit('close')">
     <div class="edit-photo">
       <ProfileAvatar :url="me.profileImageUrl" />
       <div class="edit-photo__actions">
@@ -213,14 +211,6 @@ function savePassword() {
 
 <style scoped src="./auth-form.css"></style>
 <style scoped>
-/* 제목을 닫기 버튼과 같은 줄 가운데에 둔다 */
-.edit-title {
-  align-self: center;
-  margin: calc(-1 * var(--size-icon-button)) 0 0;
-  font-size: var(--font-size-title);
-  line-height: var(--size-icon-button);
-}
-
 .edit-photo {
   display: flex;
   flex-direction: column;
