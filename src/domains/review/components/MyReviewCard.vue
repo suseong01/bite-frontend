@@ -8,6 +8,7 @@ import { formatDate } from '@/shared/utils/date'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { MyReviewItem } from '../types/review'
+import ReviewText from './ReviewText.vue'
 
 const props = defineProps<{ review: MyReviewItem; selected?: boolean }>()
 defineEmits<{ locate: []; remove: [] }>()
@@ -25,11 +26,10 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
 
 <template>
   <article class="my-review" :class="{ 'my-review--selected': selected, 'my-review--hidden': hidden }">
-    <span v-if="hidden" class="my-review__badge">관리자에 의해 숨겨진 리뷰</span>
     <div class="my-review__head">
       <RouterLink :to="storeLink" class="my-review__store">
         <span class="my-review__name">
-          {{ review.store.name }}
+          <span class="my-review__name-text">{{ review.store.name }}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </span>
         <span class="my-review__meta">{{ meta }}</span>
@@ -53,10 +53,15 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
         </RouterLink>
       </div>
     </div>
-    <StarRow class="my-review__rating" :value="review.rating" />
-    <p v-if="review.content" class="my-review__content">{{ review.content }}</p>
-    <div v-if="photos.length" class="my-review__photos">
-      <img v-for="photo in photos" :key="photo.photoId" :src="photo.url" alt="리뷰 사진" loading="lazy" />
+    <div class="my-review__rating-line">
+      <StarRow class="my-review__rating" :value="review.rating" />
+      <span v-if="hidden" class="my-review__badge">관리자에 의해 숨겨진 리뷰</span>
+    </div>
+    <div class="my-review__body">
+      <ReviewText v-if="review.content" class="my-review__content" :content="review.content" />
+      <div v-if="photos.length" class="my-review__photos">
+        <img v-for="photo in photos" :key="photo.photoId" :src="photo.url" alt="리뷰 사진" loading="lazy" />
+      </div>
     </div>
     <div class="my-review__actions">
       <!-- TODO: 리뷰 수정 화면(S08)이 생기면 연결한다 -->
@@ -71,15 +76,16 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  height: 100%;
   padding: var(--space-5);
-  border: 2px solid var(--color-border-sub);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .my-review--selected {
   border-color: var(--color-brand);
+  box-shadow: 0 0 0 1px var(--color-brand);
 }
 
 .my-review--hidden {
@@ -96,9 +102,14 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   color: var(--color-text-weak);
 }
 
+.my-review__rating-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .my-review__badge {
-  align-self: flex-start;
-  padding: var(--space-1) var(--space-3);
+  padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-text-sub);
   font-size: var(--font-size-small);
@@ -127,7 +138,13 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   align-items: center;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
-  overflow-wrap: anywhere;
+}
+
+.my-review__name-text,
+.my-review__meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .my-review__meta {
@@ -176,16 +193,29 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   font-size: var(--font-size-body-lg);
 }
 
-.my-review__content {
-  margin: 0;
+/* 글 3줄과 사진을 나란히 둔다. 글이나 사진이 없어도 높이가 같다 */
+.my-review__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: max(var(--size-my-review-photo), 4lh);
   font-size: var(--font-size-body);
   line-height: 1.6;
+}
+
+.my-review__content {
+  flex: 1;
   white-space: pre-line;
-  overflow-wrap: anywhere;
+}
+
+.my-review__content + .my-review__photos {
+  max-width: 40%;
 }
 
 .my-review__photos {
   display: flex;
+  flex: none;
+  max-width: 100%;
   gap: var(--space-2);
   overflow-x: auto;
   scrollbar-width: none;
@@ -203,7 +233,6 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
 .my-review__actions {
   display: flex;
   gap: var(--space-4);
-  margin-top: auto;
 }
 
 .my-review__action {

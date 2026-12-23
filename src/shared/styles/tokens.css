@@ -95,6 +95,7 @@
   --control-height-field: 48px;
   --control-height-button: 40px;
   --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
+  --font-size-header-account: 17px; /* 웹 헤더의 로그인 닉네임 */
   --icon-size-rail: 22px;
   --icon-size-tabbar: 24px;
   --icon-size-search: 16px;
@@ -126,14 +127,13 @@
   /* 가게 상세 화면 (S04) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
   --size-detail-photo-row: 200px;
   --size-detail-hero-height: 260px;
-  --size-review-photo: 200px;
   --size-review-thumb: 72px;
   --size-avatar: 64px;
   --size-avatar-sm: 56px;
   --size-info-label: 120px;
   --size-icon-button: 44px;
   --control-height-cta: 52px;
-  --size-detail-map-preview: 180px;
+  --size-detail-map-preview: 320px;
   --size-detail-map: 460px;
   --size-map-pin: 30px;
   --size-map-pin-lg: 36px;
@@ -304,12 +304,11 @@
     --size-store-photo-width: 112px;
     --size-store-photo-height: 76px;
     --radius-store-photo: 8px;
-    --size-review-photo: 140px;
     --size-review-thumb: 64px;
     --size-avatar: 52px;
     --size-avatar-sm: 36px;
     --size-info-label: 88px;
-    --size-detail-map-preview: 150px;
+    --size-detail-map-preview: 240px;
     --size-detail-map: 380px;
     --size-map-pin: 26px;
     --size-map-pin-lg: 32px;

@@ -7,7 +7,10 @@ import RatingStar from '@/shared/components/RatingStar.vue'
 import type { ReviewCard } from '@/shared/types'
 import { formatTimeAgo } from '@/shared/utils/date'
 
-const props = defineProps<{ review: ReviewCard; now: number }>()
+import ReviewText from './ReviewText.vue'
+
+/** duplicate: 띠를 이어 붙인 복사본. 누를 수는 있지만 키보드 이동에서는 뺀다 */
+const props = defineProps<{ review: ReviewCard; now: number; duplicate?: boolean }>()
 
 const photo = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder - b.sortOrder)[0])
 </script>
@@ -29,10 +32,14 @@ const photo = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder
       <img v-if="photo" :src="photo.url" alt="" class="live-card__photo" loading="lazy" />
       <div class="live-card__text">
         <RatingStar class="live-card__rating" :value="review.rating.toFixed(1)" />
-        <p class="live-card__content">{{ review.content }}</p>
+        <ReviewText class="live-card__content" :content="review.content" :focusable="!duplicate" />
       </div>
     </div>
-    <RouterLink :to="{ name: 'store-detail', params: { storeId: review.store.storeId } }" class="live-card__store">
+    <RouterLink
+      :to="{ name: 'store-detail', params: { storeId: review.store.storeId } }"
+      class="live-card__store"
+      :tabindex="duplicate ? -1 : undefined"
+    >
       {{ review.store.name }} ›
     </RouterLink>
   </article>
@@ -44,10 +51,11 @@ const photo = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder
   flex-direction: column;
   gap: var(--space-4);
   width: var(--size-live-card);
-  height: 100%;
   padding: var(--space-5);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface-mute);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .live-card__head {
@@ -120,21 +128,13 @@ const photo = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder
 }
 
 .live-card__content {
-  display: -webkit-box;
-  margin: 0;
-  overflow: hidden;
   font-size: var(--font-size-body);
   line-height: 1.5;
   color: var(--color-text-sub);
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .live-card__store {
   align-self: flex-start;
-  margin-top: auto;
   padding: var(--space-2) var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--color-surface-sub);

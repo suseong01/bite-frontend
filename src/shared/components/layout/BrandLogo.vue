@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// BITE 로고. 웹 레일은 세로(stacked), 모바일 헤더는 가로로 쓴다.
+// BITE 로고. 그림을 바꾸면 public/favicon.svg·favicon.ico도 같이 바꾼다. 웹 레일은 세로(stacked), 모바일 헤더는 가로로 쓴다.
 import { useId } from 'vue'
 
 defineProps<{ stacked?: boolean }>()
@@ -10,24 +10,30 @@ const gradientId = useId()
 
 <template>
   <RouterLink to="/" class="brand-logo" :class="{ 'brand-logo--stacked': stacked }" aria-label="BITE 홈">
-    <svg class="brand-logo__mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+    <svg class="brand-logo__mark" viewBox="180 191 880 880" fill="none" aria-hidden="true">
       <defs>
-        <linearGradient :id="gradientId" x1="4" y1="6" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+        <linearGradient :id="gradientId" x1="230" y1="650" x2="960" y2="850" gradientUnits="userSpaceOnUse">
           <stop style="stop-color: var(--color-brand-gradient-start)" />
           <stop offset="1" style="stop-color: var(--color-brand-gradient-end)" />
         </linearGradient>
       </defs>
+      <!-- 물줄기는 알파벳 B 모양이다 -->
+      <g fill="var(--color-brand-gradient-start)">
+        <path
+          d="M452 270C464 212 530 219 531 263C530 280 500 350 474 420C468 444 432 440 434 412C435 365 444 316 452 270z"
+        />
+        <path
+          d="M544 266C557 225 631 230 631 276C628 322 574 314 544 317C530 317 528 310 531 298C535 291 539 272 544 266z"
+        />
+        <path
+          d="M514 352C549 314 641 310 641 371C635 430 566 426 508 428C498 428 488 421 493 408C500 386 507 374 514 352z"
+        />
+      </g>
       <path
-        d="M12 9c0-3 1-5 2-7M16.5 9c0-2.4-1-4-2.5-5.2M16.5 9c.5-2 2-3.6 3.6-4.4"
-        stroke="var(--color-brand-gradient-start)"
-        stroke-width="2"
-        stroke-linecap="round"
-      />
-      <path
-        d="M3 24c0-8 6.5-14 15.5-14 7 0 12 3.5 14 9.5l5-5.5c.8 3.7 0 7.4-2.7 10.2.2 4.6-5.6 9.8-16 9.8C9.8 34 3 30.2 3 24z"
+        d="M194 777C194 599 349 439 564 439C724 440 852 509 915 659C959 611 992 573 1029 533C1031 529 1038 531 1040 544C1054 608 1045 709 980 777C976 927 804 1036 554 1035C351 1035 206 932 194 777z"
         :fill="`url(#${gradientId})`"
       />
-      <circle cx="11" cy="21" r="1.8" fill="var(--color-surface)" />
+      <circle cx="393" cy="703" r="45" fill="var(--color-surface)" />
     </svg>
     <span class="brand-logo__text">BITE</span>
   </RouterLink>

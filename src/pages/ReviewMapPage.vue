@@ -279,7 +279,7 @@ onMounted(() => {
   align-items: center;
   gap: var(--space-3);
   margin: 0;
-  font-size: var(--font-size-title-sm);
+  font-size: var(--font-size-heading);
 }
 
 .filters,
@@ -346,6 +346,7 @@ onMounted(() => {
 .reviews__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-4);
   margin: 0;
   padding: 0;
@@ -416,7 +417,7 @@ onMounted(() => {
 
   .reviews__inner > .reviews__summary {
     order: 1;
-    font-size: var(--font-size-body-lg);
+    font-size: var(--font-size-title);
   }
 
   .reviews__map,

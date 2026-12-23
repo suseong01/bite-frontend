@@ -333,13 +333,7 @@ onMounted(async () => {
         @pin-click="onPinClick"
       >
         <template #pin="{ marker }">
-          <span
-            class="pin"
-            :class="{
-              'pin--ranked': pinStores.get(Number(marker.id))?.rankBadge,
-              'pin--selected': marker.id === selectedId,
-            }"
-          >
+          <span class="pin" :class="{ 'pin--selected': marker.id === selectedId }">
             <span class="pin__dot" />
             <span class="pin__label">{{ pinLabel(Number(marker.id)) }}</span>
           </span>
@@ -350,24 +344,6 @@ onMounted(async () => {
       </KakaoMap>
 
       <div class="overlay">
-        <div class="overlay__categories" role="group" aria-label="음식 종류">
-          <button
-            v-for="category in categoryList"
-            :key="category.categoryId"
-            type="button"
-            class="overlay__category"
-            :class="{ 'overlay__category--on': filter.categoryId === category.categoryId }"
-            :aria-pressed="filter.categoryId === category.categoryId"
-            @click="
-              applyFilter({
-                categoryId: filter.categoryId === category.categoryId ? null : category.categoryId,
-                specialtyId: null,
-              })
-            "
-          >
-            {{ category.name }}
-          </button>
-        </div>
         <button
           v-if="bounds"
           type="button"
@@ -644,19 +620,14 @@ onMounted(async () => {
   height: var(--size-explore-pin);
   border: 3px solid var(--color-surface);
   border-radius: var(--radius-full);
-  background: var(--color-text-sub);
+  background: var(--color-brand);
   box-shadow: var(--shadow-float);
-}
-
-/* 랭킹에 든 가게는 더 진하게 */
-.pin--ranked .pin__dot {
-  background: var(--color-text);
 }
 
 .pin--selected .pin__dot {
   width: var(--size-explore-pin-selected);
   height: var(--size-explore-pin-selected);
-  background: var(--color-brand);
+  background: var(--color-brand-gradient-end);
 }
 
 .pin__label {
@@ -686,31 +657,17 @@ onMounted(async () => {
   pointer-events: auto;
 }
 
-.overlay__categories {
-  align-self: stretch;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.overlay__category,
 .overlay__research {
   height: var(--control-height-button);
   padding: 0 var(--space-5);
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-surface);
+  background: var(--color-text);
   box-shadow: var(--shadow-float);
   font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  cursor: pointer;
-}
-
-.overlay__category--on,
-.overlay__research {
-  background: var(--color-text);
   color: var(--color-text-inverse);
+  cursor: pointer;
 }
 
 .overlay__notice {
@@ -883,8 +840,7 @@ onMounted(async () => {
     height: calc(var(--size-sheet-top-low) + var(--radius-lg));
   }
 
-  .explore__handle,
-  .overlay__categories {
+  .explore__handle {
     display: none;
   }
 

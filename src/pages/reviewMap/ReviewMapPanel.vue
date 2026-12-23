@@ -13,6 +13,7 @@ import {
 } from '@/domains/myp'
 import type { MyReviewItem } from '@/domains/review'
 import KakaoMap, { type MapBounds, type MapMarker } from '@/shared/components/KakaoMap.vue'
+import RatingStar from '@/shared/components/RatingStar.vue'
 import StarRow from '@/shared/components/StarRow.vue'
 import { formatDate } from '@/shared/utils/date'
 import { shortRegionName } from '@/shared/utils/regionName'
@@ -293,12 +294,12 @@ defineExpose({ focusOn, reload, regionId, selectedStoreId })
             <div class="popup__box popup__box--cluster">
               <div class="popup__head">
                 <b class="popup__title">{{ shortRegionName(cluster.regionName) }} · {{ cluster.storeCount }}곳</b>
-                <span class="popup__average">평균 ★ {{ cluster.avgRating.toFixed(2) }}</span>
+                <span class="popup__average">평균 <RatingStar :value="cluster.avgRating.toFixed(2)" /></span>
               </div>
               <ul class="popup__stores" @wheel.stop>
                 <li v-for="store in cluster.stores" :key="store.storeId">
                   <span>{{ store.name }}</span>
-                  <span class="popup__store-score">★ {{ store.myRating.toFixed(1) }}</span>
+                  <RatingStar class="popup__store-score" :value="store.myRating.toFixed(1)" />
                 </li>
               </ul>
               <button type="button" class="popup__enter" @click="enterRegion(cluster.regionId)">
@@ -469,6 +470,9 @@ a.popup__title:hover {
 }
 
 .popup__average {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
   flex: none;
   font-size: var(--font-size-small);
   color: var(--color-text-sub);
