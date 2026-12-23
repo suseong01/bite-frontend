@@ -1,0 +1,240 @@
+/* 전역 스타일. 값은 tokens.css 변수로만 쓴다. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* 웹 본문 폭. 모든 화면의 본문·상단 헤더가 이 클래스로 폭과 좌우 여백을 맞춘다 (docs/design/tokens.md "본문 폭") */
+.page-container {
+  width: calc(100% - 2 * var(--page-gutter));
+  max-width: var(--container-content);
+  margin: 0 auto;
+}
+
+/* 앱처럼 눌리게 한다: 회색 번쩍임, 두 번 눌러 확대, 버튼 글자 선택을 없앤다 */
+:where(a, button, label) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button) {
+  user-select: none;
+}
+
+/* 터치 기기는 링크도 버튼처럼 눌리는 느낌을 준다 */
+@media (hover: none) {
+  :where(a:active) {
+    scale: var(--scale-press);
+  }
+}
+
+/* 설치한 앱에서는 링크를 길게 눌러도 브라우저 메뉴가 뜨지 않는다 */
+@media (display-mode: standalone) {
+  :where(a) {
+    -webkit-touch-callout: none;
+  }
+}
+
+/* 모바일: 스크롤바를 모두 숨긴다. 스크롤은 그대로 된다 (와이어프레임 모바일 보드와 같다) */
+@media (max-width: 767px) {
+  * {
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 화면을 끝까지 당겼을 때 보이는 바탕. 화면 맨 위 색과 같다 */
+  html {
+    background: var(--color-surface-sub);
+  }
+
+  /* 팝업이 열린 동안 뒤 화면은 스크롤되지 않는다 */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* 아이폰은 글자가 16px보다 작은 입력창을 누르면 화면을 확대한다 */
+  input,
+  textarea {
+    font-size: var(--font-size-title-sm);
+  }
+
+  /* 마우스로 끄는 줄에서 글자가 선택되지 않게 한다 (shared/utils/dragScroll.ts) */
+  [data-drag-scroll] {
+    user-select: none;
+  }
+}
+
+/* 모션. 기준은 docs/design/tokens.md "모션". 동작 줄이기 설정이면 tokens.css가 시간을 0으로 만든다.
+   :where()는 우선순위가 0이라 각 부품의 스타일이 항상 이긴다. */
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--motion-distance));
+  }
+}
+
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    transform: var(--motion-dialog-from);
+  }
+}
+
+@keyframes motion-dialog-out {
+  to {
+    opacity: 0;
+    transform: var(--motion-dialog-from);
+  }
+}
+
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* 팝업 (shared/utils/dialogMotion.ts). 닫힐 때는 열릴 때보다 짧다 */
+.motion-dialog {
+  --motion-dialog-from: scale(var(--scale-dialog));
+}
+
+.motion-dialog[open] {
+  animation: motion-dialog-in var(--duration-dialog) var(--ease-out);
+}
+
+.motion-dialog[open]::backdrop {
+  animation: motion-fade var(--duration-dialog) var(--ease-out);
+}
+
+.motion-dialog[data-closing] {
+  animation: motion-dialog-out var(--duration-hover) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+
+.motion-dialog[data-closing]::backdrop {
+  animation: motion-fade-out var(--duration-hover) var(--ease-in-out) forwards;
+}
+
+/* 설치한 앱의 시작 화면 (index.html, shared/utils/splash.ts) */
+.splash:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+}
+
+.splash__logo {
+  --motion-dialog-from: scale(var(--scale-pop));
+
+  width: calc(2 * var(--space-10));
+  height: auto;
+  animation: motion-dialog-in var(--duration-reveal) var(--ease-out);
+}
+
+.splash[data-closing] {
+  animation: motion-fade-out var(--duration-dialog) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+
+/* 저장 버튼 그림. 누른 순간에만 붙인다 */
+@keyframes motion-pop {
+  from {
+    transform: scale(var(--scale-pop));
+  }
+}
+
+.motion-pop {
+  animation: motion-pop var(--duration-move) var(--ease-pop);
+}
+
+@keyframes motion-grow {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-pop));
+  }
+}
+
+:where(a, button) {
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out),
+    filter var(--duration-hover) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
+
+:where(button:active:not(:disabled)) {
+  scale: var(--scale-press);
+}
+
+.motion-fade {
+  animation: motion-fade var(--duration-dialog) var(--ease-out);
+}
+
+/* 방금 더한 항목 (S08 사진·메뉴) */
+.motion-grow {
+  animation: motion-grow var(--duration-move) var(--ease-out);
+}
+
+/* 순서대로 떠오르기. 순서는 --motion-index로 넘긴다 */
+.motion-rise {
+  animation: motion-rise var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--motion-index, 0) * var(--duration-stagger));
+}
+
+/* 스크롤 등장 (shared/utils/reveal.ts) */
+[data-reveal] {
+  transition:
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
+}
+
+[data-reveal='wait'] {
+  opacity: 0;
+  transform: translateY(var(--motion-distance));
+}
+
+[data-reveal='wait'] .motion-rise {
+  animation-play-state: paused;
+}

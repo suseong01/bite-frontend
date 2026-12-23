@@ -1,0 +1,69 @@
+/* 저장 팝업의 공통 모양. 와이어프레임에 없어 기존 팝업(S09 수정·탈퇴) 모양을 따른다 */
+.wish-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.wish-form__label {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.wish-form__count {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-sub);
+}
+
+.wish-form__input {
+  width: 100%;
+  min-height: var(--control-height-field);
+  padding: var(--space-4) var(--space-5);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sub);
+  resize: vertical;
+}
+
+.wish-form__input:focus {
+  outline: 2px solid var(--color-brand);
+}
+
+.wish-form__row {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.wish-button {
+  height: var(--control-height-field);
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sub);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.wish-form__row .wish-button {
+  flex: 1;
+}
+
+.wish-button--primary {
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+}
+
+.wish-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.wish-error {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  font-size: var(--font-size-body-sm);
+}

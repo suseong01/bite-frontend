@@ -1,0 +1,416 @@
+/* 디자인 토큰. 기준과 근거는 docs/design/tokens.md. 화면 코드는 이 변수로만 값을 쓴다. */
+/* 아직 정해지지 않은 값은 "정해지면 채움"으로 비워 둔다. */
+:root {
+  /* 색 */
+  --color-text: #1c1f25;
+  --color-text-sub: #4e535c;
+  --color-text-mute: #8b95a1;
+  --color-text-weak: #727780;
+  --color-text-inverse: #ffffff;
+  --color-surface: #ffffff;
+  --color-surface-sub: #f2f4f6;
+  --color-surface-mute: #f8f9fa;
+  --color-surface-selected: rgb(25 31 40 / 8%);
+  --color-surface-hover: #e5e8eb;
+  --color-border: #d9dde3;
+  --color-border-sub: #e8ebf0;
+  --color-brand: #3182f6;
+  --color-brand-soft: #e8f3ff;
+  --color-brand-gradient-start: #3d9bff;
+  --color-brand-gradient-end: #0050d6;
+  --color-badge-michelin: #8e1b1b;
+  --color-badge-blueribbon: #1e4fa0;
+  --color-badge-bite100: #8a6d0b;
+  --color-rating: #f2a93b;
+  --color-danger-soft: #fdecea;
+  --color-streak-bg: #fff4d6;
+  --color-streak-text: #7a5a00;
+  --color-overlay: rgb(0 0 0 / 45%); /* 사진 위 글자 배경 */
+  --color-danger: #b42318;
+  --color-avatar-figure: #c9c2b9;
+  --color-chart-bar: #cfc8bf;
+  --color-compare-text: #0043a8;
+
+  /* 글꼴·글자 크기 */
+  --font-family: 'Pretendard Variable', pretendard, 'Noto Sans KR', system-ui, sans-serif;
+  --font-size-caption: 11px;
+  --font-size-small: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 14px;
+  --font-size-body-lg: 15px;
+  --font-size-title-sm: 16px;
+  --font-size-title: 18px;
+  --font-size-heading: 20px;
+  --font-size-heading-lg: 24px;
+  --font-size-display: 30px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --letter-spacing-tight: -0.02em;
+
+  /* 간격 */
+  --space-1: 4px;
+  --space-2: 6px;
+  --space-3: 8px;
+  --space-4: 12px;
+  --space-5: 16px;
+  --space-6: 20px;
+  --space-7: 24px;
+  --space-8: 32px;
+  --space-9: 48px;
+  --space-10: 56px;
+
+  /* 모서리 */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* 그림자 */
+  --shadow-tab-underline: inset 0 -3px 0 var(--color-text);
+  --shadow-float: 0 2px 8px rgb(0 0 0 / 15%);
+  --shadow-popover: 0 6px 20px rgb(0 0 0 / 22%);
+  --shadow-card: 0 1px 3px rgb(25 31 40 / 6%);
+  --shadow-fab: 0 4px 16px rgb(0 0 0 / 18%);
+
+  /* 크기 */
+  --container-max: 1240px;
+  --container-content: 1080px; /* 랭킹 화면 본문 폭. 헤더 정렬 폭(1144px)보다 좌우 32px씩 좁다 */
+  --page-gutter: 64px; /* 본문 좌우 여백. 모바일은 아래 미디어 쿼리에서 16px */
+  /* 웹/모바일 분기점은 768px (태블릿 구간은 두지 않음). 미디어 쿼리는 CSS 변수를 못 쓰므로
+     shared/components/layout/AppLayout.vue 한 곳에만 값을 직접 쓴다. 기준 폭은 모바일 390px, 웹 1440px */
+
+  /* 공통 내비게이션 (docs/design/tokens.md "공통 내비게이션 크기") */
+  --sidebar-rail-width: 76px;
+  --rail-logo-height: 84px;
+  --header-height-mobile: 48px;
+  --tabbar-height: 84px;
+  --tabbar-pill-height: 60px;
+  --radius-pill: 30px;
+  --color-tabbar-bg: rgb(255 255 255 / 95%);
+  /* 하단 바 유리 효과. 투명도 줄이기 설정이면 아래 미디어 쿼리에서 불투명하게 바꾼다 */
+  --gradient-tabbar-glass: linear-gradient(180deg, rgb(255 255 255 / 45%), rgb(255 255 255 / 25%));
+  --color-tabbar-border: rgb(255 255 255 / 60%);
+  --color-tabbar-marker: rgb(25 31 40 / 10%);
+  --shadow-tabbar:
+    inset 0 1px 1px rgb(255 255 255 / 95%), inset 0 -1px 1px rgb(255 255 255 / 45%), 0 0 0 1px rgb(25 31 40 / 6%),
+    0 8px 28px rgb(25 31 40 / 20%);
+  --blur-tabbar: 10px;
+  --space-tabbar-bottom: 16px; /* 하단 바 아래 여백 */
+  --color-header-glass: rgb(242 244 246 / 78%); /* 모바일 상단 헤더. --color-surface-sub가 비치는 색 */
+  --control-height-field: 48px;
+  --control-height-button: 40px;
+  --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
+  --font-size-header-account: 17px; /* 웹 헤더의 로그인 닉네임 */
+  --icon-size-rail: 22px;
+  --icon-size-tabbar: 24px;
+  --icon-size-search: 16px;
+
+  /* 랭킹 화면 (S05) 크기. 웹 기본값이고 모바일(768px 미만)은 아래 미디어 쿼리에서 바꾼다 */
+  --font-size-page-title: 27px;
+  --line-height-page-title: 43px;
+  --font-size-rank-number: 34px;
+  --font-size-rank-number-sub: 30px;
+  --font-size-store-name: 21px;
+  --font-size-store-score: 16px;
+  --font-size-store-meta: 14px;
+  --font-size-filter-tab: 16px;
+  --size-filter-label: 72px;
+  --size-filter-tab-height: 52px;
+  --size-chip-height: 34px;
+  --size-area-chip-height: 36px;
+  --size-filter-pill-height: 36px;
+  --size-rank-column: 56px;
+  --size-award-badge: 56px;
+  --size-award-label-icon: 30px;
+  --size-award-popover-badge: 48px;
+  --size-bookmark-button: 48px;
+  --size-store-photo-width: 150px;
+  --size-store-photo-height: 100px;
+  --radius-store-photo: 10px;
+
+  /* 가게 상세 화면 (S04) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-detail-photo-row: 200px;
+  --size-detail-hero-height: 260px;
+  --size-review-thumb: 72px;
+  --size-avatar: 48px;
+  --size-avatar-sm: 44px;
+  --padding-detail-badge: 5px 9px; /* 이름 위 랭킹·수상 배지 */
+  --size-info-label: 120px;
+  --size-icon-button: 44px;
+  --control-height-cta: 52px;
+  --size-detail-map-preview: 320px;
+  --size-detail-map: 460px;
+  --size-map-pin: 30px;
+  --size-map-pin-lg: 36px;
+
+  /* 순위 기준 팝업. 와이어프레임에 없어 사람이 정한 값 */
+  --size-dialog-width: 400px;
+  --size-guide-dialog: 520px;
+  --size-photos-dialog: 720px;
+
+  /* BITE 100 화면 (S06) 크기. 모바일 값은 아래 미디어 쿼리에서 바꾼다 */
+  --size-award-card-badge: 36px;
+  --size-award-photo-width: 110px;
+  --size-award-photo-height: 72px;
+
+  /* MY 화면 (S09) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-my-width: 680px;
+  --size-my-avatar: 76px;
+  --size-avatar-badge: 26px;
+  --font-size-my-title: 27px;
+  --font-size-profile-name: 22px;
+  --font-size-my-section: 19px;
+  --font-size-my-rating: 56px;
+  --size-my-rating-star: 42px;
+  --size-rating-chart: 180px;
+
+  /* 로그인·회원가입 팝업 (S10). 와이어프레임에 없어 사람이 준 레퍼런스 기준 */
+  --blur-backdrop: 8px;
+  --color-brand-disabled: #a3c7fa;
+  --color-success: #23613f;
+  --color-google-red: #ea4335;
+  --color-google-blue: #4285f4;
+  --color-google-yellow: #fbbc05;
+  --color-google-green: #34a853;
+
+  /* 검색·검색 결과 화면 (S02, S03) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-search-panel: 760px;
+  --size-shortcut-width: 168px;
+  --size-result-panel: 440px;
+  --size-panel-handle-width: 28px;
+  --size-panel-handle-height: 64px;
+  --size-result-photo-width: 150px;
+  --size-result-photo-height: 96px;
+  --size-explore-pin: 26px;
+  --size-explore-pin-selected: 34px;
+  /* 모바일 결과 시트의 위쪽 위치 3단계 (화면 높이 기준) */
+  --size-sheet-top-low: 76%;
+  --size-sheet-top-mid: 50%;
+  --size-sheet-top-full: 14%;
+
+  /* 내 리뷰 지도 화면 (S13) 색·크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --color-pin-korean: #c0392b;
+  --color-pin-chinese: #b5651d;
+  --color-pin-japanese: #2c6e8f;
+  --color-pin-cafe: #6b4e3d;
+  --color-pin-ring: rgb(229 72 45 / 35%);
+  --size-review-map: 620px;
+  --size-cluster-base: 34px;
+  --size-cluster-step: 6px;
+  --font-size-cluster-name: 10px;
+  --size-review-pin: 32px;
+  --size-review-pin-selected: 40px;
+  --size-cluster-popup: 200px;
+  --size-cluster-popup-list: 120px;
+  --size-pin-popup: 260px;
+  --size-popup-photo: 48px;
+  --size-review-skeleton: 260px;
+
+  /* 위치 인증·리뷰 쓰기 화면 (S08) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-verify-dialog: 520px;
+  --size-write-width: 640px;
+  --size-write-store-photo: 56px;
+  --size-rating-input-star: 56px;
+  --font-size-rating-input: 36px;
+  --size-rating-number-input: 84px;
+  --size-photo-slot: 120px;
+  --size-remove-button: 28px;
+  --size-write-textarea: 220px;
+
+  /* 호버 */
+  --filter-hover: brightness(0.94);
+
+  /* 모션 */
+  --duration-skeleton: 1.4s;
+  --duration-press: 0.12s;
+  --duration-hover: 0.2s;
+  --duration-dialog: 0.28s;
+  --duration-move: 0.3s;
+  --duration-reveal: 0.5s;
+  --duration-stagger: 0.06s; /* 순서대로 나타날 때 한 칸의 간격 */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* 나타날 때 */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1); /* 자리를 옮길 때 */
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1); /* 저장 버튼만. 살짝 넘쳤다 돌아온다 */
+  --motion-distance: 16px;
+  --scale-press: 0.97;
+  --scale-dialog: 0.97;
+  --scale-photo-hover: 1.04;
+  --scale-pop: 0.7;
+  --size-tab-line: 3px;
+  --gradient-shimmer: linear-gradient(90deg, transparent, rgb(255 255 255 / 70%), transparent);
+
+  /* 홈 화면 (S01) 색 */
+  --color-card-new: #f5d28a;
+  --color-art-accent: #f7c95c; /* 소개 카드 그림의 포인트 (pages/home/HeroCardArt.vue) */
+  --color-trend-bg: #e6ecf5;
+  --color-title-gradient-end: #4b3fc4;
+  --color-medal-gold: #c9a227;
+  --color-medal-silver: #9aa3ae;
+  --color-medal-bronze: #b87333;
+  --color-move-up-bg: #e6f0ea;
+  --color-move-up-text: #23613f;
+  --color-rank-badge-bg: rgb(0 12 30 / 60%);
+  --gradient-card-sheen: linear-gradient(135deg, rgb(255 255 255 / 28%) 0, transparent 45%, rgb(0 0 0 / 16%) 100%);
+  --gradient-photo-shade: linear-gradient(180deg, transparent 40%, rgb(0 0 0 / 60%) 100%);
+  --shadow-collection: 0 30px 44px -14px rgb(25 31 40 / 40%);
+  --shadow-collection-hover: 0 40px 54px -16px rgb(25 31 40 / 48%);
+
+  /* 홈 화면 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --font-size-hero: 64px;
+  --line-height-hero: 1.3;
+  --font-size-hero-sub: 19px;
+  --font-size-section: 26px;
+  --space-section: 112px;
+  --space-hero-top: 72px;
+  --space-home-bottom: 160px;
+  --radius-section: 28px;
+  --size-collection-width: 316px;
+  --size-collection-height: 400px;
+  --size-collection-padding: 24px;
+  --size-collection-art: 176px;
+  --space-collection-art: 84px; /* 카드 아래 끝에서 그림까지 */
+  --size-collection-gap: 20px;
+  --radius-collection: 28px;
+  --font-size-collection-kicker: 13px;
+  --font-size-collection-title: 30px;
+  --font-size-collection-title-lg: 34px;
+  --font-size-collection-sub: 15px;
+  --collection-stagger-1: 57px;
+  --collection-stagger-2: 22px;
+  --collection-stagger-3: 79px;
+  --collection-stagger-4: 44px;
+  --size-arrow-button: 40px;
+  --size-rank-photo: 220px;
+  --size-rank-thumb: 56px;
+  --size-medal: 22px;
+  --size-live-dot: 10px;
+  --size-trend-width: 150px;
+  --size-trend-height: 200px;
+  --font-size-trend-number: 64px;
+  --size-live-card: 320px;
+  --size-live-thumb: 72px;
+  --duration-marquee-item: 10s;
+
+  /* 저장 화면·저장목록 지도 (#75). 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --color-border-dashed: #cfc9c1; /* "새 목록" 점선 */
+  --opacity-closed: 0.5; /* 폐업 가게 카드. 보드에 값이 없어 제안값 */
+  --font-size-saved-title: 27px;
+  --font-size-saved-section: 22px;
+  --size-saved-thumb: 72px;
+  --size-list-store-thumb: 64px;
+  --size-saved-panel: 420px;
+  /* 모바일 저장목록 지도 시트의 위쪽 위치 3단계 (화면 높이 기준) */
+  --size-saved-sheet-top-low: 71%;
+  --size-saved-sheet-top-mid: 43%;
+  --size-saved-sheet-top-full: 11%;
+}
+
+/* 동작 줄이기 설정: 효과의 시간을 모두 0으로 만든다 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-press: 0s;
+    --duration-hover: 0s;
+    --duration-dialog: 0s;
+    --duration-move: 0s;
+    --duration-reveal: 0s;
+    --duration-stagger: 0s;
+  }
+}
+
+/* 투명도 줄이기 설정: 하단 바를 불투명하게 둔다 */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --gradient-tabbar-glass: var(--color-tabbar-bg);
+    --color-tabbar-border: rgb(25 31 40 / 8%);
+    --color-header-glass: var(--color-surface-sub);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --page-gutter: 16px;
+    /* 아이폰은 홈 표시줄(34px)에 살짝 겹쳐 화면 아래에서 21px 위에 둔다 */
+    --space-tabbar-bottom: max(16px, env(safe-area-inset-bottom, 0px) - 13px);
+    --tabbar-height: calc(68px + var(--space-tabbar-bottom));
+    --font-size-page-title: 26px;
+    --line-height-page-title: 1.3;
+    --font-size-rank-number: 26px;
+    --font-size-rank-number-sub: 24px;
+    --font-size-store-name: 17px;
+    --font-size-store-score: 16px;
+    --font-size-store-meta: 13px;
+    --font-size-filter-tab: 15px;
+    --size-filter-tab-height: 46px;
+    --size-rank-column: 30px;
+    --size-award-badge: 52px;
+    --size-bookmark-button: 36px;
+    --size-store-photo-width: 112px;
+    --size-store-photo-height: 76px;
+    --radius-store-photo: 8px;
+    --size-review-thumb: 64px;
+    --size-avatar: 44px;
+    --size-avatar-sm: 36px;
+    --size-info-label: 88px;
+    --size-detail-map-preview: 240px;
+    --size-detail-map: 380px;
+    --size-map-pin: 26px;
+    --size-map-pin-lg: 32px;
+    --size-result-photo-height: 110px;
+    --size-explore-pin: 24px;
+    --size-explore-pin-selected: 30px;
+    --size-award-card-badge: 32px;
+    --size-award-photo-width: 112px;
+    --size-award-photo-height: 76px;
+    --font-size-hero: 22px;
+    --line-height-hero: 30px;
+    --font-size-section: 20px;
+    --space-section: 28px;
+    --space-hero-top: 18px;
+    --space-home-bottom: 36px;
+    --radius-section: 24px;
+    --size-collection-width: 120px;
+    --size-collection-height: 148px;
+    --size-collection-padding: 12px;
+    --size-collection-art: 52px;
+    --space-collection-art: 38px;
+    --size-collection-gap: 8px;
+    --radius-collection: 26px;
+    --shadow-collection: 0 12px 20px -8px rgb(25 31 40 / 32%);
+    --shadow-collection-hover: 0 16px 24px -8px rgb(25 31 40 / 38%);
+    --font-size-collection-kicker: 10px;
+    --font-size-collection-title: 17px;
+    --font-size-collection-title-lg: 17px;
+    --font-size-collection-sub: 11px;
+    --collection-stagger-1: 28px;
+    --collection-stagger-2: 10px;
+    --collection-stagger-3: 34px;
+    --collection-stagger-4: 14px;
+    --size-trend-width: 132px;
+    --size-trend-height: 184px;
+    --font-size-trend-number: 56px;
+    --size-live-card: 260px;
+    --size-live-thumb: 60px;
+    --duration-marquee-item: 6.3s;
+    --size-my-avatar: 60px;
+    --size-avatar-badge: 22px;
+    --font-size-my-title: 22px;
+    --font-size-profile-name: 18px;
+    --font-size-my-section: 17px;
+    --font-size-my-rating: 44px;
+    --size-my-rating-star: 30px;
+    --size-rating-chart: 150px;
+    --font-size-saved-title: 18px;
+    --font-size-saved-section: 18px;
+    --size-saved-thumb: 60px;
+    --size-list-store-thumb: 52px;
+    --size-review-map: 460px;
+    --size-pin-popup: 220px;
+    --size-write-store-photo: 48px;
+    --size-rating-input-star: 48px;
+    --font-size-rating-input: 30px;
+    --size-photo-slot: 96px;
+    --size-write-textarea: 180px;
+  }
+}

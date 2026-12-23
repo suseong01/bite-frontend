@@ -1,0 +1,80 @@
+/* S10 로그인·회원가입 카드 안의 폼. 와이어프레임에 없어 레퍼런스 기준 */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-form__input {
+  width: 100%;
+  height: var(--control-height-field);
+  padding: 0 var(--space-5);
+  border: 1px solid var(--color-border-sub);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-title-sm);
+}
+
+.auth-form__input::placeholder {
+  color: var(--color-text-mute);
+}
+
+.auth-form__input:focus {
+  border-color: var(--color-brand);
+  outline: none;
+}
+
+.auth-form__hint,
+.auth-form__success,
+.auth-form__error {
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-sub);
+}
+
+.auth-form__success {
+  color: var(--color-success);
+}
+
+.auth-form__error,
+.auth-form__notice {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-danger-soft);
+  color: var(--color-text);
+}
+
+.auth-form__notice {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+}
+
+.auth-form__notice--info {
+  background: var(--color-brand-soft);
+}
+
+.auth-form__submit {
+  width: 100%;
+  height: var(--control-height-field);
+  border: 0;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-body-lg);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.auth-form__submit {
+  margin-top: var(--space-5);
+  background: var(--color-brand);
+  color: var(--color-text-inverse);
+}
+
+.auth-form__submit:hover:enabled {
+  filter: var(--filter-hover);
+}
+
+.auth-form__submit:disabled {
+  background: var(--color-brand-disabled);
+  cursor: default;
+}
