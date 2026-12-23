@@ -1,12 +1,21 @@
 <script setup lang="ts">
-// 리뷰 사진 크게 보기 팝업 (S04). 와이어프레임에 없어 사람이 정한 모양이다.
+// 사진 크게 보기 팝업 (S04 가게·리뷰 사진, S05, S06, S13). 와이어프레임에 없어 사람이 정한 모양이다.
 // 옆으로 밀기, 화살표 버튼, 좌우 방향키로 넘긴다. <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
+import PhotoCredit from './PhotoCredit.vue'
 import { useDialogMotion } from '@/shared/utils/dialogMotion'
 
-const props = defineProps<{ photos: { photoId: number; url: string }[]; start: number }>()
-const emit = defineEmits<{ close: [] }>()
+const props = defineProps<{
+  photos: { url: string }[]
+  start: number
+  /** 아직 다 받지 않은 목록이면 전체 장수 */
+  total?: number
+  /** 한국관광공사 사진이면 출처를 보여 준다 */
+  credit?: boolean
+}>()
+/** move: 보고 있는 사진이 바뀌었다 */
+const emit = defineEmits<{ close: []; move: [index: number] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const motion = useDialogMotion(dialog)
@@ -32,6 +41,8 @@ function onScroll() {
   settleTimer = setTimeout(() => (aim = index.value), SETTLE_MS)
 }
 
+watch(index, (value) => emit('move', value))
+
 // 사진 밖의 빈 곳이나 팝업 바깥을 누르면 닫는다
 function closeOnEmpty(event: MouseEvent) {
   const target = event.target as HTMLElement
@@ -49,7 +60,7 @@ onBeforeUnmount(() => clearTimeout(settleTimer))
   <dialog
     ref="dialog"
     class="photo-viewer motion-dialog"
-    aria-label="리뷰 사진 크게 보기"
+    aria-label="사진 크게 보기"
     @click="closeOnEmpty"
     @cancel="motion.onCancel"
     @close="emit('close')"
@@ -58,16 +69,17 @@ onBeforeUnmount(() => clearTimeout(settleTimer))
   >
     <div class="photo-viewer__panel">
       <div class="photo-viewer__head">
-        <span aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
+        <span aria-live="polite">{{ index + 1 }} / {{ total ?? photos.length }}</span>
         <button type="button" class="photo-viewer__button" aria-label="닫기" @click="motion.close()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
       <div ref="track" class="photo-viewer__track" tabindex="-1" @scroll="onScroll">
-        <div v-for="(photo, i) in photos" :key="photo.photoId" class="photo-viewer__slide">
-          <img :src="photo.url" :alt="`리뷰 사진 ${i + 1}`" :loading="i === start ? 'eager' : 'lazy'" />
+        <div v-for="(photo, i) in photos" :key="i" class="photo-viewer__slide">
+          <img :src="photo.url" :alt="`사진 ${i + 1}`" :loading="i === start ? 'eager' : 'lazy'" />
         </div>
       </div>
+      <PhotoCredit v-if="credit" class="photo-viewer__credit" />
       <!-- 끝에서도 포커스를 잃지 않게 disabled 대신 aria-disabled를 쓴다 -->
       <template v-if="photos.length > 1">
         <button
@@ -128,6 +140,12 @@ onBeforeUnmount(() => clearTimeout(settleTimer))
   padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
   font-size: var(--font-size-body-lg);
   font-weight: var(--font-weight-semibold);
+}
+
+.photo-viewer__panel .photo-viewer__credit {
+  flex: none;
+  padding: var(--space-3) var(--space-6);
+  color: inherit;
 }
 
 .photo-viewer__track {

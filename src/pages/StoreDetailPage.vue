@@ -1,13 +1,14 @@
 <script setup lang="ts">
-// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-001, FUNC-REVIEW-005, FUNC-MYP-001, FUNC-MYP-002)
+// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-001, FUNC-REVIEW-005, FUNC-MYP-001, FUNC-MYP-002, FUNC-FOLLOW-001)
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
-// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003, API-MYP-001, API-MYP-004
+// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003, API-MYP-001, API-MYP-004, API-FOLLOW-001, API-FOLLOW-002, API-FOLLOW-004
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
+import { fetchFollowings, FollowButton, followMember, unfollowMember } from '@/domains/follow'
 import { deleteWish, saveWish } from '@/domains/myp'
-import { fetchStoreReviews, ReviewCard, type StoreReviewSort, vEqualRows } from '@/domains/review'
+import { fetchStoreReviews, ReviewCard, type StoreReviewItem, type StoreReviewSort, vEqualRows } from '@/domains/review'
 import {
   addressOf,
   fetchStoreDetail,
@@ -30,7 +31,9 @@ import { ensureMember } from './ensureMember'
 import LocationVerifyDialog from './reviewWrite/LocationVerifyDialog.vue'
 import { handOver, type Verification } from './reviewWrite/verification'
 import { saveGuestStore } from './search/guestHistory'
+import { useReviewerFollows } from './storeDetail/reviewerFollows'
 import { useReviewList } from './storeDetail/reviewList'
+import StorePhotosDialog from './storeDetail/StorePhotosDialog.vue'
 import { useWishToggle, type WishState } from './storeDetail/wishToggle'
 
 const TABS = [
@@ -142,6 +145,36 @@ function toggleSave() {
   void wish.toggle()
 }
 
+// 리뷰 카드의 팔로우 버튼. 내 리뷰에는 없다
+const {
+  following,
+  busy: followBusy,
+  failed: followFailed,
+  load: loadFollowings,
+  clear: clearFollowings,
+  toggle: toggleFollow,
+} = useReviewerFollows({
+  fetchPage: fetchFollowings,
+  loggedIn: ensureMember,
+  requireLogin: () => void router.push({ query: { ...route.query, auth: 'login' } }),
+  follow: followMember,
+  unfollow: unfollowMember,
+})
+watch(
+  () => auth.member?.memberId,
+  (memberId) => {
+    clearFollowings()
+    if (memberId) void loadFollowings(memberId)
+  },
+  { immediate: true },
+)
+
+function isMine(review: StoreReviewItem): boolean {
+  return review.mine || review.reviewer.memberId === auth.member?.memberId
+}
+
+const allPhotosOpen = ref(false)
+
 // 로그인하면 저장·내 리뷰 여부(my)만 새로 받는다. 화면은 비우지 않고, 실패하면 지금 화면을 그대로 둔다.
 async function refreshStore() {
   const current = seq
@@ -205,6 +238,7 @@ watch(
     tab.value = 'home'
     wish.reset()
     verifying.value = false
+    allPhotosOpen.value = false
     loadStore()
   },
   { immediate: true },
@@ -281,6 +315,7 @@ onBeforeUnmount(() => {
         class="store-detail__gallery"
         :photos="store.photos"
         :total-count="photoCount"
+        @open-all="allPhotosOpen = true"
       />
       <StoreCoverPhoto
         v-else-if="store.imageUrl"
@@ -326,7 +361,17 @@ onBeforeUnmount(() => {
               :key="review.reviewId"
               :review="review"
               compact
-            />
+              :notice="followFailed?.memberId === review.reviewer.memberId ? followFailed.message : undefined"
+            >
+              <template v-if="!isMine(review)" #action>
+                <FollowButton
+                  :nickname="review.reviewer.nickname"
+                  :on="following.has(review.reviewer.memberId)"
+                  :busy="followBusy.has(review.reviewer.memberId)"
+                  @click="toggleFollow(review.reviewer.memberId)"
+                />
+              </template>
+            </ReviewCard>
           </div>
         </section>
 
@@ -377,7 +422,21 @@ onBeforeUnmount(() => {
         <EmptyState v-else-if="!reviewItems.length" message="첫 리뷰를 남겨 보세요" />
         <template v-else>
           <div v-equal-rows class="reviews__list">
-            <ReviewCard v-for="review in reviewItems" :key="review.reviewId" :review="review" />
+            <ReviewCard
+              v-for="review in reviewItems"
+              :key="review.reviewId"
+              :review="review"
+              :notice="followFailed?.memberId === review.reviewer.memberId ? followFailed.message : undefined"
+            >
+              <template v-if="!isMine(review)" #action>
+                <FollowButton
+                  :nickname="review.reviewer.nickname"
+                  :on="following.has(review.reviewer.memberId)"
+                  :busy="followBusy.has(review.reviewer.memberId)"
+                  @click="toggleFollow(review.reviewer.memberId)"
+                />
+              </template>
+            </ReviewCard>
           </div>
           <ErrorState v-if="reviewsMoreError" :message="reviewsMoreError" @retry="reviews.loadMore" />
           <button
@@ -408,6 +467,7 @@ onBeforeUnmount(() => {
         <p class="store-detail__source">주소·카테고리·전화·영업 상태는 공공데이터 음식점 정보 기준이에요.</p>
       </section>
 
+      <StorePhotosDialog v-if="allPhotosOpen" :store-id="storeId" @close="allPhotosOpen = false" />
       <LocationVerifyDialog :open="verifying" :store="store" @close="verifying = false" @verified="goToWrite" />
     </div>
   </div>

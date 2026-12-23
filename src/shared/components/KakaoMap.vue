@@ -8,6 +8,8 @@ import { ErrorState, SkeletonBlock } from '@/shared/components/state'
 import type { KakaoClusterer, KakaoCustomOverlay, KakaoMapInstance, KakaoMaps } from '@/shared/types/kakaoMap'
 import { loadKakaoMap } from '@/shared/utils/kakaoMap'
 
+import MapPin from './MapPin.vue'
+
 export interface MapMarker {
   id: number | string
   lat: number
@@ -46,6 +48,8 @@ const props = withDefaults(
     clustered?: boolean
     /** 다른 핀보다 위에 그릴 핀 */
     selectedId?: number | string | null
+    /** 핀의 아래 끝을 좌표에 맞춘다. 끄면 explorable 지도는 핀 가운데를 맞춘다 */
+    pinTip?: boolean
     /** 핀이 바뀔 때마다 모두 보이게 맞춘다 */
     fit?: boolean
     fitPadding?: () => MapPadding
@@ -57,6 +61,7 @@ const props = withDefaults(
     explorable: false,
     clustered: true,
     selectedId: null,
+    pinTip: false,
     fit: false,
     fitPadding: undefined,
   },
@@ -117,7 +122,7 @@ function drawMarkers() {
       position: new maps.LatLng(marker.lat, marker.lng),
       content: element,
       xAnchor: 0.5,
-      yAnchor: props.explorable ? 0.5 : 1,
+      yAnchor: props.explorable && !props.pinTip ? 0.5 : 1,
       clickable: props.explorable,
     })
     if (!clusterer) overlay.setMap(map)
@@ -272,7 +277,7 @@ onBeforeUnmount(() => {
             @click="explorable && emit('pinClick', marker.id)"
           >
             <slot name="pin" :marker="marker">
-              <span class="kakao-map__pin" />
+              <MapPin />
             </slot>
           </component>
           <slot name="popup" :marker="marker" />
@@ -322,16 +327,5 @@ onBeforeUnmount(() => {
   border: 0;
   background: transparent;
   cursor: pointer;
-}
-
-.kakao-map__pin {
-  display: block;
-  box-sizing: border-box;
-  width: var(--map-pin-size, var(--size-map-pin));
-  height: var(--map-pin-size, var(--size-map-pin));
-  border: 3px solid var(--color-surface);
-  border-radius: var(--radius-full);
-  background: var(--color-brand);
-  box-shadow: var(--shadow-float);
 }
 </style>

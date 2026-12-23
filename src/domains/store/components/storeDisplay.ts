@@ -91,15 +91,15 @@ const STATUS_TEXT = { OPEN: '영업 중', SUSPENDED: '휴업 중', CLOSED: '폐�
 
 function statusText({ status, closedAt }: Pick<StoreDetailResponse, 'status' | 'closedAt'>): string {
   const closed = status === 'CLOSED' && closedAt ? ` · ${formatDate(closedAt)}` : ''
-  return `${STATUS_TEXT[status]}${closed} (공공데이터 인허가 기준)`
+  return `${STATUS_TEXT[status]}${closed}`
 }
 
 /** 정보 탭의 행. 값이 없는 행은 뺀다 */
 export function infoRows(store: StoreDetailResponse): InfoRow[] {
-  const { categoryName, specialtyName, phone, badges, score } = store
+  const { categoryName, phone, badges, score } = store
   const rows: [string, string | null][] = [
     ['주소', addressOf(store)],
-    ['카테고리', specialtyName ? `${categoryName} (BITE 특화 카테고리: ${specialtyName})` : categoryName],
+    ['카테고리', categoryName],
     ['전화', phone],
     ['영업 상태', statusText(store)],
     ['랭킹', badges.ranking ? rankingText(badges.ranking) : null],

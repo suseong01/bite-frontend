@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // FUNC-FOLLOW-001, 002, 005 회원 한 줄(사진·닉네임·리뷰 수·팔로우 버튼). 디자인 기준: 와이어프레임 `팔로우 · 웹`
 import type { FollowMember } from '../types/follow'
+import FollowButton from './FollowButton.vue'
 
 defineProps<{ member: FollowMember; busy: boolean }>()
 defineEmits<{ toggle: [] }>()
@@ -19,18 +20,13 @@ defineEmits<{ toggle: [] }>()
       <b class="member-row__name">{{ member.nickname }}</b>
       <span class="member-row__count">리뷰 {{ member.reviewCount.toLocaleString() }}개</span>
     </span>
-    <button
+    <FollowButton
       v-if="!member.isMe"
-      type="button"
-      class="member-row__button"
-      :class="{ 'member-row__button--on': member.followedByMe }"
-      :aria-pressed="member.followedByMe"
-      :aria-label="`${member.nickname} 팔로우`"
-      :disabled="busy"
+      :nickname="member.nickname"
+      :on="member.followedByMe"
+      :busy="busy"
       @click="$emit('toggle')"
-    >
-      {{ member.followedByMe ? '팔로잉' : '팔로우' }}
-    </button>
+    />
   </div>
 </template>
 
@@ -84,32 +80,5 @@ defineEmits<{ toggle: [] }>()
 .member-row__count {
   font-size: var(--font-size-body-sm);
   color: var(--color-text-sub);
-}
-
-.member-row__button {
-  flex: none;
-  height: var(--size-chip-height);
-  padding: 0 var(--space-5);
-  border: 1px solid var(--color-brand);
-  border-radius: var(--radius-sm);
-  background: var(--color-brand);
-  color: var(--color-text-inverse);
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-
-.member-row__button--on {
-  border-color: var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.member-row__button:hover {
-  filter: var(--filter-hover);
-}
-
-.member-row__button:disabled {
-  cursor: default;
 }
 </style>

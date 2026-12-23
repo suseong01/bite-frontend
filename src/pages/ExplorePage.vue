@@ -10,6 +10,7 @@ import { useAuthStore } from '@/domains/auth'
 import { fetchCategories, fetchRegions } from '@/domains/common'
 import { fetchMapStores, fetchNearbyStores, fetchStores, scoreText, StoreResultCard } from '@/domains/store'
 import { ApiError } from '@/shared/api'
+import MapPin from '@/shared/components/MapPin.vue'
 import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
@@ -328,6 +329,7 @@ onMounted(async () => {
       <KakaoMap
         class="explore__canvas"
         explorable
+        pin-tip
         :center="center"
         :level="level"
         :markers="markers"
@@ -336,10 +338,7 @@ onMounted(async () => {
         @pin-click="onPinClick"
       >
         <template #pin="{ marker }">
-          <span class="pin" :class="{ 'pin--selected': marker.id === selectedId }">
-            <span class="pin__dot" />
-            <span class="pin__label">{{ pinLabel(Number(marker.id)) }}</span>
-          </span>
+          <MapPin :selected="marker.id === selectedId">{{ pinLabel(Number(marker.id)) }}</MapPin>
         </template>
         <template #error-action>
           <button type="button" class="action" @click="showList">목록 보기</button>
@@ -580,6 +579,9 @@ onMounted(async () => {
 }
 
 .explore__canvas {
+  --map-pin-size: var(--size-explore-pin);
+  --map-pin-size-selected: var(--size-explore-pin-selected);
+
   width: 100%;
   height: 100%;
 }
@@ -609,48 +611,6 @@ onMounted(async () => {
 .explore__handle svg {
   width: var(--icon-size-search);
   height: var(--icon-size-search);
-}
-
-.pin {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.pin__dot {
-  width: var(--size-explore-pin);
-  height: var(--size-explore-pin);
-  border: 3px solid var(--color-surface);
-  border-radius: var(--radius-full);
-  background: var(--color-brand);
-  box-shadow: var(--shadow-float);
-}
-
-.pin--selected .pin__dot {
-  width: var(--size-explore-pin-selected);
-  height: var(--size-explore-pin-selected);
-  background: var(--color-brand-gradient-end);
-}
-
-/* 웹: 고른 핀이 부드럽게 커진다 */
-@media (min-width: 768px) {
-  .pin__dot {
-    transition:
-      width var(--duration-hover) var(--ease-out),
-      height var(--duration-hover) var(--ease-out),
-      background-color var(--duration-hover) var(--ease-out);
-  }
-}
-
-.pin__label {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  white-space: nowrap;
 }
 
 /* 지도 위 버튼. 빈 곳은 지도를 끌 수 있게 눌림을 넘긴다 */
@@ -870,10 +830,6 @@ onMounted(async () => {
   .overlay__research {
     height: var(--size-filter-pill-height);
     font-size: var(--font-size-body-sm);
-  }
-
-  .pin__label {
-    font-size: var(--font-size-caption);
   }
 
   /* 시트 바로 위 */

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // FUNC-REVIEW-005 리뷰 카드 (API-REVIEW-003 items[] 하나). compact는 가게 상세 홈 탭의 간단형.
+// 팔로우 버튼은 다른 도메인의 부품이라 화면이 action slot으로 넣고, 실패 이유는 notice로 넘긴다.
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
 import RatingStar from '@/shared/components/RatingStar.vue'
 import type { ReviewCard } from '@/shared/types'
@@ -7,7 +8,7 @@ import { formatDate } from '@/shared/utils/date'
 
 import ReviewBody from './ReviewBody.vue'
 
-defineProps<{ review: ReviewCard; compact?: boolean }>()
+defineProps<{ review: ReviewCard; compact?: boolean; notice?: string }>()
 </script>
 
 <template>
@@ -20,13 +21,10 @@ defineProps<{ review: ReviewCard; compact?: boolean }>()
           <path d="M4 20c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5z" />
         </svg>
       </span>
-      <span class="review-card__who">
-        <b class="review-card__nickname">{{ review.reviewer.nickname }}</b>
-        <span v-if="review.reviewer.expertCategories.length" class="review-card__expert">
-          {{ review.reviewer.expertCategories.join(' · ') }}
-        </span>
-      </span>
+      <b class="review-card__nickname">{{ review.reviewer.nickname }}</b>
+      <slot name="action" />
     </div>
+    <p v-if="notice" class="review-card__notice" role="alert">{{ notice }}</p>
 
     <div class="review-card__rating-line">
       <RatingStar class="review-card__rating" :value="review.rating.toFixed(1)" />
@@ -89,14 +87,12 @@ defineProps<{ review: ReviewCard; compact?: boolean }>()
   height: var(--size-avatar-sm);
 }
 
-.review-card__who {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  min-width: 0;
-}
-
 .review-card__nickname {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--font-size-title);
 }
 
@@ -104,16 +100,10 @@ defineProps<{ review: ReviewCard; compact?: boolean }>()
   font-size: var(--font-size-title-sm);
 }
 
-.review-card__nickname,
-.review-card__expert {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.review-card__expert {
-  font-size: var(--font-size-body);
-  color: var(--color-text-sub);
+.review-card__notice {
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-danger);
 }
 
 .review-card__rating-line {
@@ -152,12 +142,10 @@ defineProps<{ review: ReviewCard; compact?: boolean }>()
     font-size: var(--font-size-body-lg);
   }
 
-  .review-card__expert,
   .review-card__date {
     font-size: var(--font-size-body-sm);
   }
 
-  .review-card--compact .review-card__expert,
   .review-card--compact .review-card__date {
     font-size: var(--font-size-small);
   }

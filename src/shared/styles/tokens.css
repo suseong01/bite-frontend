@@ -140,6 +140,8 @@
   /* 순위 기준 팝업. 와이어프레임에 없어 사람이 정한 값 */
   --size-dialog-width: 400px;
   --size-dialog-min-height: 240px;
+  --size-guide-dialog: 520px;
+  --size-photos-dialog: 720px;
 
   /* BITE 100 화면 (S06) 크기. 모바일 값은 아래 미디어 쿼리에서 바꾼다 */
   --size-award-card-badge: 36px;

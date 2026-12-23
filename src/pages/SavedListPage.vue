@@ -24,6 +24,7 @@ import {
 } from '@/domains/myp'
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
+import MapPin from '@/shared/components/MapPin.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
@@ -389,6 +390,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       <KakaoMap
         class="saved-list__canvas"
         explorable
+        pin-tip
         fit
         :clustered="false"
         :center="SEOUL_CITY_HALL"
@@ -399,12 +401,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         @pin-click="onPinClick"
       >
         <template #pin="{ marker }">
-          <span class="pin" :class="{ 'pin--selected': marker.id === selectedId }">
-            <span class="pin__dot">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-            </span>
-            <span class="pin__label">{{ marker.label }}</span>
-          </span>
+          <MapPin :selected="marker.id === selectedId">{{ marker.label }}</MapPin>
         </template>
       </KakaoMap>
     </div>
@@ -690,58 +687,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   height: 100%;
 }
 
-.pin {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.pin__dot {
-  display: grid;
-  place-items: center;
-  width: var(--size-map-pin);
-  height: var(--size-map-pin);
-  border: 3px solid var(--color-surface);
-  border-radius: var(--radius-full);
-  background: var(--color-brand);
-  box-shadow: var(--shadow-float);
-  color: var(--color-text-inverse);
-}
-
-.pin .pin__dot svg {
-  width: var(--font-size-body);
-  height: var(--font-size-body);
-  fill: currentcolor;
-}
-
-.pin--selected .pin__dot {
-  width: var(--size-map-pin-lg);
-  height: var(--size-map-pin-lg);
-  background: var(--color-brand-gradient-end);
-}
-
-/* 웹: 고른 핀이 부드럽게 커진다 */
-@media (min-width: 768px) {
-  .pin__dot {
-    transition:
-      width var(--duration-hover) var(--ease-out),
-      height var(--duration-hover) var(--ease-out),
-      background-color var(--duration-hover) var(--ease-out);
-  }
-}
-
-.pin__label {
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-card);
-  font-size: var(--font-size-body-sm);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text);
-  white-space: nowrap;
-}
-
 .confirm__title {
   margin: 0;
   font-size: var(--font-size-title);
@@ -920,11 +865,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   .saved-list__map {
     position: absolute;
     inset: 0;
-  }
-
-  .pin__label {
-    padding: 0 var(--space-2);
-    font-size: var(--font-size-caption);
   }
 }
 

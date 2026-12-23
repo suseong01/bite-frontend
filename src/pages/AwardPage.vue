@@ -5,12 +5,13 @@ import { computed, onMounted, ref } from 'vue'
 
 import { AwardGroupCard, AwardStoreRow, fetchAwardGroups, fetchAwardSelections, fetchAwardYears } from '@/domains/award'
 import { fetchCategories, fetchRegions } from '@/domains/common'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
+import GuideDialog from '@/shared/components/GuideDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 
+import { AWARD_GUIDE } from './award/awardGuide'
 import { useAwardBoard } from './award/awardList'
 import { useMemberWishes } from './useMemberWishes'
 
@@ -152,7 +153,7 @@ onMounted(loadBoard)
       </template>
     </main>
 
-    <InfoDialog :open="guideOpen" title="선정 기준 보기" blurred @close="guideOpen = false" />
+    <GuideDialog :open="guideOpen" title="BITE 100 선정 기준" :sections="AWARD_GUIDE" @close="guideOpen = false" />
   </section>
 </template>
 
