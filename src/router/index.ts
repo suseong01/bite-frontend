@@ -14,6 +14,8 @@ import SavedPage from '@/pages/SavedPage.vue'
 import SearchPage from '@/pages/SearchPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
 
+import { scrollBehavior } from './scroll'
+
 declare module 'vue-router' {
   interface RouteMeta {
     title?: string
@@ -27,6 +29,7 @@ declare module 'vue-router' {
 // 구글 로그인 콜백만 빼고 모든 화면은 공통 레이아웃 안에 들어간다.
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior,
   routes: [
     // S10 로그인·가입은 화면 위의 팝업이다. 백엔드가 보내는 /login?errorCode= 도 홈 위의 팝업으로 연다
     { path: '/login', redirect: (to) => ({ path: '/', query: { ...to.query, auth: 'login' } }) },
