@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { registerAuth } from './domains/auth'
+import { hideSplash } from './shared/utils/splash'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './shared/styles/tokens.css'
 import './shared/styles/global.css'
@@ -22,4 +23,7 @@ const restoreLogin = registerAuth(pinia)
 app.use(router)
 
 // FUNC-AUTH-004 새로고침으로 비워진 로그인 상태를 되살린 뒤 화면을 띄운다
-void restoreLogin(window.location.pathname).finally(() => app.mount('#app'))
+void restoreLogin(window.location.pathname).finally(() => {
+  app.mount('#app')
+  void hideSplash()
+})

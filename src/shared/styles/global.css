@@ -120,6 +120,29 @@ svg {
   animation: motion-fade-out var(--duration-hover) var(--ease-in-out) forwards;
 }
 
+/* 설치한 앱의 시작 화면 (index.html, shared/utils/splash.ts) */
+.splash:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: var(--color-surface);
+}
+
+.splash__logo {
+  --motion-dialog-from: scale(var(--scale-pop));
+
+  width: calc(2 * var(--space-10));
+  height: auto;
+  animation: motion-dialog-in var(--duration-reveal) var(--ease-out);
+}
+
+.splash[data-closing] {
+  animation: motion-fade-out var(--duration-dialog) var(--ease-in-out) forwards;
+  pointer-events: none;
+}
+
 /* 저장 버튼 그림. 누른 순간에만 붙인다 */
 @keyframes motion-pop {
   from {
