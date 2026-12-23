@@ -108,22 +108,24 @@ onMounted(loadAll)
         </section>
 
         <section class="saved__stores" aria-labelledby="saved-stores">
-          <h2 id="saved-stores" class="saved__section-title">
-            내가 저장한 가게
-            <span v-if="!loading && !error" class="saved__total">{{ totalCount.toLocaleString() }}</span>
-          </h2>
-          <div class="saved__sorts" role="group" aria-label="정렬">
-            <button
-              v-for="option in SORTS"
-              :key="option.value"
-              type="button"
-              class="saved__sort"
-              :class="{ 'saved__sort--on': sort === option.value }"
-              :aria-pressed="sort === option.value"
-              @click="sort = option.value"
-            >
-              {{ option.label }}
-            </button>
+          <div class="saved__stores-head">
+            <h2 id="saved-stores" class="saved__section-title">
+              내가 저장한 가게
+              <span v-if="!loading && !error" class="saved__total">{{ totalCount.toLocaleString() }}</span>
+            </h2>
+            <div class="saved__sorts" role="group" aria-label="정렬">
+              <button
+                v-for="option in SORTS"
+                :key="option.value"
+                type="button"
+                class="saved__sort"
+                :class="{ 'saved__sort--on': sort === option.value }"
+                :aria-pressed="sort === option.value"
+                @click="sort = option.value"
+              >
+                {{ option.label }}
+              </button>
+            </div>
           </div>
           <div class="saved__chips" role="group" aria-label="음식 카테고리">
             <button
@@ -264,7 +266,15 @@ onMounted(loadAll)
 .saved__stores {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
+}
+
+.saved__stores-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--space-4);
 }
 
 .saved__section-title {
@@ -279,7 +289,6 @@ onMounted(loadAll)
 
 .saved__sorts {
   display: flex;
-  justify-content: flex-end;
   gap: var(--space-4);
 }
 
