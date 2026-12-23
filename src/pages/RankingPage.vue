@@ -327,6 +327,19 @@ onMounted(async () => {
   color: var(--color-text-sub);
 }
 
+/* 웹: 동네 칩이 여러 줄이면 다음 줄도 첫 칩과 같은 위치에서 시작한다. 이름은 왼쪽 여백 자리에 놓는다 */
+@media (min-width: 768px) {
+  .filter-row--area {
+    --area-indent: calc(var(--size-filter-label) + var(--space-2));
+
+    padding-left: var(--area-indent);
+  }
+
+  .filter-row--area .filter-row__label {
+    margin-left: calc(-1 * var(--area-indent));
+  }
+}
+
 .tab {
   flex: none;
   height: var(--size-filter-tab-height);
