@@ -1,8 +1,9 @@
 <script setup lang="ts">
-// S01 맛집 랭킹 Top 10 (FUNC-RANKING-003). API-RANKING-001
+// S01 맛집 랭킹 Top 10 (FUNC-RANKING-003, FUNC-MYP-001, FUNC-MYP-002). API-RANKING-001, API-MYP-001, 002, 004
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { fetchRankings, type RankingItem } from '@/domains/ranking'
+import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
@@ -12,6 +13,7 @@ import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { scoreText } from './homeView'
 import { useLoad } from '../useLoad'
+import { useMemberWishes } from '../useMemberWishes'
 
 const props = defineProps<{
   regionId: number
@@ -23,6 +25,7 @@ const props = defineProps<{
 defineEmits<{ pick: [regionId: number]; retryTabs: [] }>()
 
 const ranking = useLoad(() => fetchRankings({ regionId: props.regionId, limit: 10 }))
+const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
 const openId = ref<number | null>(null)
 // Top 3은 처음 한 번만 순서대로 떠오르고, 지역을 바꾼 뒤에는 서서히 나타나기만 한다
 const switched = ref(false)
@@ -106,12 +109,16 @@ onMounted(ranking.load)
               · {{ metaOf(item) }}
             </span>
           </RouterLink>
-          <!-- TODO: 저장 API 연동 시 동작 연결. 지금은 그림만 있고 동작하지 않는다(사람 결정) -->
-          <button type="button" class="top__bookmark" aria-label="가게 저장" disabled>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <path d="M6 3h12v18l-6-4.5L6 21z" />
-            </svg>
-          </button>
+          <!-- 모바일에만 있다. 폐업 가게는 저장할 수 없어 저장해 둔 사람에게만 해제용으로 보인다 -->
+          <BookmarkButton
+            v-if="item.store.status !== 'CLOSED' || wishes.has(item.store.storeId)"
+            class="top__bookmark"
+            :on="wishes.has(item.store.storeId)"
+            @click="toggleWish(item.store.storeId)"
+          />
+          <span v-if="wishFailed?.storeId === item.store.storeId" class="top__error" role="alert">
+            {{ wishFailed.message }}
+          </span>
         </li>
       </ol>
 
@@ -273,7 +280,8 @@ onMounted(ranking.load)
   font-weight: var(--font-weight-semibold);
 }
 
-.top__bookmark,
+.top .top__bookmark,
+.top__error,
 .row__area,
 .row__toggle,
 .row__detail,
@@ -385,6 +393,7 @@ onMounted(ranking.load)
 
   .top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-4);
     padding: var(--space-3) 0;
@@ -449,23 +458,19 @@ onMounted(ranking.load)
     color: var(--color-text-mute);
   }
 
-  .top__bookmark {
+  .top .top__bookmark {
+    --bookmark-size: var(--size-icon-button);
+    --bookmark-icon-size: var(--icon-size-rail);
+
     display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--size-icon-button);
-    height: var(--size-icon-button);
-    padding: 0;
-    border: 0;
     background: transparent;
-    color: var(--color-text-sub);
   }
 
-  .top__bookmark svg {
-    fill: none;
-    stroke: currentcolor;
-    stroke-width: 2;
-    stroke-linejoin: round;
+  .top__error {
+    display: block;
+    flex-basis: 100%;
+    font-size: var(--font-size-body-sm);
+    color: var(--color-danger);
   }
 
   .ranking__rest {

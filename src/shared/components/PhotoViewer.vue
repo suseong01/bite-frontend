@@ -5,6 +5,7 @@ import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import PhotoCredit from './PhotoCredit.vue'
 import { useDialogMotion } from '@/shared/utils/dialogMotion'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 
 const props = defineProps<{
   photos: { url: string }[]
@@ -74,7 +75,7 @@ onBeforeUnmount(() => clearTimeout(settleTimer))
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
-      <div ref="track" class="photo-viewer__track" tabindex="-1" @scroll="onScroll">
+      <div ref="track" v-drag-scroll class="photo-viewer__track" tabindex="-1" @scroll="onScroll">
         <div v-for="(photo, i) in photos" :key="i" class="photo-viewer__slide">
           <img :src="photo.url" :alt="`사진 ${i + 1}`" :loading="i === start ? 'eager' : 'lazy'" />
         </div>

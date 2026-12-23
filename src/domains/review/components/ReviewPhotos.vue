@@ -4,6 +4,7 @@
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 
 defineProps<{ photos: { photoId: number; url: string }[]; arrows?: boolean }>()
 
@@ -33,7 +34,7 @@ onBeforeUnmount(() => observer?.disconnect())
 
 <template>
   <div class="review-photos">
-    <div ref="strip" class="review-photos__strip" @scroll="measure">
+    <div ref="strip" v-drag-scroll class="review-photos__strip" @scroll="measure">
       <button
         v-for="(photo, i) in photos"
         :key="photo.photoId"

@@ -28,7 +28,9 @@ import MapPin from '@/shared/components/MapPin.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
+import { useSheetDrag } from '@/shared/utils/sheetDrag'
 
 import ListStoreAdder from './saved/ListStoreAdder.vue'
 import WishManager from './saved/WishManager.vue'
@@ -43,6 +45,7 @@ const SHEETS = [
   { key: 'mid', label: '목록 크게 보기' },
   { key: 'full', label: '목록 접기' },
 ] as const
+const SHEET_TOPS = ['--size-saved-sheet-top-low', '--size-saved-sheet-top-mid', '--size-saved-sheet-top-full']
 // 핀 이름표가 잘리지 않게 두는 여백(px)
 const PIN_MARGIN = 48
 const SORTS: { value: WishSort; label: string }[] = [
@@ -93,6 +96,8 @@ const selectedId = ref<number | null>(null)
 /** 가게 담기 창이 열려 있다 */
 const adding = ref(false)
 const sheet = ref(1)
+const root = useTemplateRef<HTMLElement>('root')
+const { top: sheetTop, handlers: sheetHandlers, onClick: onSheetClick } = useSheetDrag(root, sheet, SHEET_TOPS)
 
 function load(options?: { keep?: boolean }) {
   if (validId.value) void stores.reload(options)
@@ -253,7 +258,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   <div v-else-if="loginRequired" class="page-container saved-list-message">
     <EmptyState message="로그인이 필요해요" action-label="로그인" :action-to="{ query: { auth: 'login' } }" />
   </div>
-  <div v-else class="saved-list" :class="`saved-list--sheet-${SHEETS[sheet]!.key}`">
+  <div
+    v-else
+    ref="root"
+    class="saved-list"
+    :class="[`saved-list--sheet-${SHEETS[sheet]!.key}`, { 'saved-list--dragging': sheetTop !== null }]"
+    :style="{ '--sheet-top': sheetTop === null ? undefined : `${sheetTop}px` }"
+  >
     <div ref="head" class="saved-list__head">
       <div class="search">
         <RouterLink to="/saved" class="search__back" aria-label="뒤로">
@@ -279,6 +290,8 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         type="button"
         class="saved-list__grip"
         :aria-label="SHEETS[sheet]!.label"
+        v-on="sheetHandlers"
+        @click.capture="onSheetClick"
         @click="sheet = (sheet + 1) % SHEETS.length"
       >
         <span aria-hidden="true" />
@@ -320,7 +333,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
             {{ option.label }}
           </button>
         </div>
-        <div class="saved-list__chips" role="group" aria-label="음식 카테고리">
+        <div v-drag-scroll class="saved-list__chips" role="group" aria-label="음식 카테고리">
           <button
             type="button"
             class="chip"
@@ -784,7 +797,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   }
 
   .search__input {
-    font-size: var(--font-size-body);
+    font-size: var(--font-size-title-sm);
   }
 
   .saved-list__panel {
@@ -808,7 +821,12 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: pointer;
+    cursor: grab;
+    touch-action: none; /* 끌어서 시트를 옮긴다 (shared/utils/sheetDrag.ts) */
+  }
+
+  .saved-list--dragging .saved-list__panel {
+    transition: none;
   }
 
   .saved-list__grip span {

@@ -6,12 +6,12 @@ import { fetchRankingTrend, type TrendItem } from '@/domains/ranking'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { useDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { moveOf, scoreText } from './homeView'
 import ScrollArrows from './ScrollArrows.vue'
-import { useDragScroll } from './useDragScroll'
 import { useLoad } from '../useLoad'
 
 const props = defineProps<{ regionId: number; regionLabel: string }>()

@@ -1,12 +1,14 @@
 <script setup lang="ts">
 // S01 방금 올라온 리뷰 (FUNC-REVIEW-008). API-REVIEW-008을 30초마다 불러 새 리뷰를 앞에 붙인다.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
 import { fetchLiveReviews, LiveReviewCard } from '@/domains/review'
 import { ApiError } from '@/shared/api'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import type { ReviewCard } from '@/shared/types'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 
+import { useAutoScroll } from './autoScroll'
 import { mergeLive } from './homeView'
 
 const POLL_MS = 30_000
@@ -22,8 +24,10 @@ let timer: ReturnType<typeof setTimeout> | undefined
 let active = true
 
 const moving = computed(() => reviews.value.length >= MARQUEE_MIN)
-// 끊김 없이 흐르도록 같은 목록을 한 번 더 이어 붙인다.
-const copies = computed(() => (moving.value ? 2 : 1))
+// 끊김 없이 흐르도록 같은 목록을 이어 붙인다. 웹은 두 벌, 모바일은 왼쪽으로도 넘길 수 있게 세 벌을 쓴다.
+const copies = computed(() => (moving.value ? 3 : 1))
+const band = useTemplateRef<HTMLElement>('band')
+useAutoScroll(band, () => (moving.value ? reviews.value.length : 0))
 
 async function receive() {
   const data = await fetchLiveReviews(lastId === null ? {} : { after: lastId })
@@ -71,13 +75,13 @@ onBeforeUnmount(() => {
       <SkeletonBlock variant="rect" height="var(--size-trend-height)" />
     </LoadingState>
     <EmptyState v-else-if="!reviews.length" message="아직 올라온 리뷰가 없어요" />
-    <div v-else class="live__window" :class="{ 'live__window--moving': moving }">
+    <div v-else ref="band" v-drag-scroll class="live__window" :class="{ 'live__window--moving': moving }">
       <div class="live__belt" :style="{ '--count': reviews.length }">
         <ul
           v-for="copy in copies"
           :key="copy"
           class="live__list"
-          :class="{ 'live__list--copy': copy > 1 }"
+          :class="{ 'live__list--copy': copy > 1, 'live__list--third': copy > 2 }"
           :aria-hidden="copy > 1 || undefined"
         >
           <li v-for="review in reviews" :key="review.reviewId" class="live__item">
@@ -115,6 +119,7 @@ onBeforeUnmount(() => {
 }
 
 .live__window {
+  position: relative; /* 카드 안의 absolute 요소가 띠 밖으로 새어 화면 폭을 늘리지 않게 가둔다 */
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -142,6 +147,10 @@ onBeforeUnmount(() => {
 
 /* 웹은 흐르는 띠의 양 끝이 옅게 사라진다 */
 @media (min-width: 768px) {
+  .live__list--third {
+    display: none;
+  }
+
   .live__window--moving {
     mask-image: linear-gradient(
       90deg,
@@ -170,7 +179,8 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* 모바일은 스크롤 위치를 옮겨 흐르게 한다(autoScroll.ts). 그래야 흐르는 중에도 손으로 넘길 수 있다 */
+@media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .live__window--moving {
     overflow-x: auto;
   }
@@ -178,7 +188,9 @@ onBeforeUnmount(() => {
   .live__window--moving .live__belt {
     animation: none;
   }
+}
 
+@media (prefers-reduced-motion: reduce) {
   .live__list--copy {
     display: none;
   }

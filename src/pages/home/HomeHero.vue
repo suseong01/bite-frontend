@@ -4,11 +4,11 @@ import { computed, onMounted, onUnmounted, useTemplateRef, watch } from 'vue'
 
 import { fetchAwardYears } from '@/domains/award'
 import { fetchCategories } from '@/domains/common'
+import { useDragScroll } from '@/shared/utils/dragScroll'
 
 import ScrollArrows from './ScrollArrows.vue'
 import { collectionCards, findSpecialtyId } from './homeView'
 import { loopPosition } from './loopScroll'
-import { useDragScroll } from './useDragScroll'
 import { useLoad } from '../useLoad'
 
 const years = useLoad(fetchAwardYears)

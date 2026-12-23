@@ -3,7 +3,7 @@
 // 디자인 기준: 와이어프레임 `검색 결과 · 웹`/`검색 결과 · 모바일 웹`
 // 쓰는 API: API-STORE-001, API-STORE-003, API-STORE-004, API-COMMON-001, API-COMMON-002
 // 목록 응답에는 좌표가 없고 지도 API는 검색어를 받지 않는다. 그래서 핀은 검색 결과가 아니라 지금 보이는 범위의 가게다.
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
@@ -15,9 +15,11 @@ import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 import type { PageResponse, StoreCard } from '@/shared/types'
 import { currentPosition, grantedPosition, LocationError, type Position } from '@/shared/utils/geolocation'
+import { useSheetDrag } from '@/shared/utils/sheetDrag'
 
 import {
   type ExploreFilter,
@@ -44,6 +46,7 @@ const SHEETS = [
   { key: 'mid', label: '목록 크게 보기' },
   { key: 'full', label: '목록 접기' },
 ] as const
+const SHEET_TOPS = ['--size-sheet-top-low', '--size-sheet-top-mid', '--size-sheet-top-full']
 
 const route = useRoute()
 const router = useRouter()
@@ -186,6 +189,8 @@ watch(
 // 웹은 목록 패널을 접고, 모바일은 시트를 3단계로 올린다.
 const panelOpen = ref(true)
 const sheet = ref(1)
+const root = useTemplateRef<HTMLElement>('root')
+const { top: sheetTop, handlers: sheetHandlers, onClick: onSheetClick } = useSheetDrag(root, sheet, SHEET_TOPS)
 function showList() {
   panelOpen.value = true
   sheet.value = 2
@@ -200,7 +205,15 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="explore" :class="[`explore--sheet-${SHEETS[sheet]!.key}`, { 'explore--panel-closed': !panelOpen }]">
+  <div
+    ref="root"
+    class="explore"
+    :class="[
+      `explore--sheet-${SHEETS[sheet]!.key}`,
+      { 'explore--panel-closed': !panelOpen, 'explore--dragging': sheetTop !== null },
+    ]"
+    :style="{ '--sheet-top': sheetTop === null ? undefined : `${sheetTop}px` }"
+  >
     <div class="explore__head">
       <div class="search-bar">
         <RouterLink
@@ -228,7 +241,7 @@ onMounted(async () => {
         </button>
       </div>
 
-      <div class="filters" role="group" aria-label="필터">
+      <div v-drag-scroll class="filters" role="group" aria-label="필터">
         <template v-if="filter.near">
           <button type="button" class="chip chip--on" aria-label="내 주변 해제" @click="applyFilter({ near: null })">
             내 주변 ✕
@@ -273,11 +286,13 @@ onMounted(async () => {
         type="button"
         class="explore__grip"
         :aria-label="SHEETS[sheet]!.label"
+        v-on="sheetHandlers"
+        @click.capture="onSheetClick"
         @click="sheet = (sheet + 1) % SHEETS.length"
       >
         <span aria-hidden="true" />
       </button>
-      <p v-if="!loading && !error" class="explore__count" role="status">
+      <p v-if="!loading && !error" class="explore__count" role="status" v-on="sheetHandlers">
         검색 결과 {{ totalCount.toLocaleString() }}곳 · {{ filter.near ? '가까운순' : sortLabel(filter.sort) }}
       </p>
 
@@ -790,7 +805,18 @@ onMounted(async () => {
     padding: 0;
     border: 0;
     background: transparent;
-    cursor: pointer;
+    cursor: grab;
+  }
+
+  /* 손잡이와 결과 수 줄을 끌어 시트를 옮긴다 (shared/utils/sheetDrag.ts) */
+  .explore__grip,
+  .explore__count {
+    touch-action: none;
+    user-select: none;
+  }
+
+  .explore--dragging .explore__list {
+    transition: none;
   }
 
   .explore__grip span {
