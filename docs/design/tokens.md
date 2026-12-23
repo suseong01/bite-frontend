@@ -97,13 +97,13 @@
 | `--motion-distance` | `16px` | 떠오르는 거리 |
 | `--scale-press`, `--scale-dialog` | `0.97` | 버튼 누름, 팝업 시작 크기 |
 | `--scale-photo-hover` | `1.04` | 홈 사진 호버 |
-| `--scale-pop` | `0.7` | 저장 버튼 그림의 시작 크기 |
+| `--scale-pop` | `0.7` | 저장 버튼 그림과 방금 더한 사진·메뉴의 시작 크기 |
 | `--size-tab-line` | `3px` | 움직이는 탭 밑줄 두께 |
 | `--gradient-shimmer` | 투명 → 흰색 70% → 투명 | 스켈레톤 위를 지나는 빛 |
 
-- 웹 폭에만 쓴다. 팝업, 저장 버튼, 스켈레톤, 알림, 트렌드 카드 뒤집기는 모바일에도 쓴다.
+- 웹 폭에만 쓴다. 팝업(팔로우 탭 밑줄 포함), 사진 크게 보기 넘김, 저장 버튼, 스켈레톤, 알림, 트렌드 카드 뒤집기는 모바일에도 쓴다.
 - 동작 줄이기 설정이면 `tokens.css`가 시간을 0으로 만들고 스켈레톤은 멈춘다. 새 효과도 위 시간 변수를 쓰면 같이 꺼진다.
-- 공통 효과는 `global.css`의 `motion-fade`(서서히), `motion-rise`(순서대로 떠오르기), `motion-dialog`(팝업)와 `shared/utils/reveal.ts`의 `v-reveal`(스크롤 등장)을 쓴다.
+- 공통 효과는 `global.css`의 `motion-fade`(서서히), `motion-rise`(순서대로 떠오르기), `motion-dialog`(팝업), `motion-pop`(저장 버튼), `motion-grow`(방금 더한 항목)와 `shared/utils/reveal.ts`의 `v-reveal`(스크롤 등장)을 쓴다.
 
 ## 반응형·크기 (4개)
 | 변수 | 값 | 근거 |
