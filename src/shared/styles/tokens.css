@@ -95,6 +95,7 @@
   --control-height-field: 48px;
   --control-height-button: 40px;
   --size-header-avatar: 40px; /* 웹 헤더의 로그인 프로필 사진 */
+  --font-size-header-account: 17px; /* 웹 헤더의 로그인 닉네임 */
   --icon-size-rail: 22px;
   --icon-size-tabbar: 24px;
   --icon-size-search: 16px;

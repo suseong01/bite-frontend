@@ -23,11 +23,12 @@ const auth = useAuthStore()
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  height: var(--control-height-field);
-  padding: 0 var(--space-4) 0 var(--space-1);
+  /* 호버 배경은 검색바보다 위아래 2px씩 크다. 그만큼 바깥 여백을 줄여 헤더 높이는 그대로 둔다 */
+  margin-block: calc(var(--space-1) / -2);
+  padding: var(--space-2) calc(var(--space-2) + var(--space-3)) var(--space-2) var(--space-2);
   border-radius: var(--radius-full);
   color: var(--color-text);
-  font-size: var(--font-size-body-lg);
+  font-size: var(--font-size-header-account);
   font-weight: var(--font-weight-semibold);
   text-decoration: none;
 }
