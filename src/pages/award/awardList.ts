@@ -2,7 +2,7 @@
 import { ref, shallowRef } from 'vue'
 
 import type { AwardGroup, AwardSelectionItem } from '@/domains/award'
-import type { RegionNode } from '@/domains/common'
+import type { CategoryNode, RegionNode } from '@/domains/common'
 import { ApiError } from '@/shared/api'
 import type { PageResponse } from '@/shared/types'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
@@ -23,6 +23,7 @@ export interface AwardCard {
 export interface AwardFetchers {
   fetchYears: () => Promise<number[]>
   fetchRegions: () => Promise<RegionNode[]>
+  fetchCategories: () => Promise<CategoryNode[]>
   fetchGroups: (params: { year: number }) => Promise<AwardGroup[]>
   fetchSelections: (params: {
     year: number
@@ -33,11 +34,20 @@ export interface AwardFetchers {
   }) => Promise<PageResponse<AwardSelectionItem>>
 }
 
-// 화면의 두 줄. 음식 분야 = 전국 × 분야, 지역 = 시도 × 전체. 그 밖의 조합은 와이어프레임에 없어 보여 주지 않는다.
-export function splitGroups(groups: AwardGroup[], country: RegionNode): { foods: AwardCard[]; areas: AwardCard[] } {
+// 특화 카테고리 ID. 한 특화가 여러 기본 카테고리에 나올 수 있어 중복을 없앤다 (API-COMMON-001).
+export function specialtyIdsOf(categories: CategoryNode[]): Set<number> {
+  return new Set(categories.flatMap((category) => category.children.map((child) => child.categoryId)))
+}
+
+// 화면의 두 줄. 음식 분야 = 전국 × 특화 카테고리, 지역 = 시도 × 전체. 그 밖의 조합은 보여 주지 않는다.
+export function splitGroups(
+  groups: AwardGroup[],
+  country: RegionNode,
+  specialtyIds: ReadonlySet<number>,
+): { foods: AwardCard[]; areas: AwardCard[] } {
   const sidoIds = new Set(country.children.map((sido) => sido.regionId))
   const foods = groups
-    .filter((g) => g.region.regionId === country.regionId && g.category.categoryId !== OVERALL_CATEGORY_ID)
+    .filter((g) => g.region.regionId === country.regionId && specialtyIds.has(g.category.categoryId))
     .map((g) => ({
       regionId: g.region.regionId,
       categoryId: g.category.categoryId,
@@ -85,6 +95,7 @@ export function useAwardBoard(fetchers: AwardFetchers) {
   const loadingMore = ref(false)
   const moreError = ref('')
   let country: RegionNode | null = null
+  let specialtyIds = new Set<number>()
   let page = 0
   // 연도나 카드를 빠르게 바꾸면 응답이 뒤바뀔 수 있어 마지막 요청만 반영한다.
   let boardSeq = 0
@@ -159,23 +170,29 @@ export function useAwardBoard(fetchers: AwardFetchers) {
     clearList()
     try {
       if (year.value === null) {
-        const [fetchedYears, regions] = await Promise.all([fetchers.fetchYears(), fetchers.fetchRegions()])
+        const [fetchedYears, regions, categories] = await Promise.all([
+          fetchers.fetchYears(),
+          fetchers.fetchRegions(),
+          fetchers.fetchCategories(),
+        ])
         if (current !== boardSeq) return
         country = regions[0] ?? null
         if (!country) {
           error.value = '지역 정보를 불러오지 못했습니다.'
           return
         }
+        specialtyIds = specialtyIdsOf(categories)
         years.value = fetchedYears
         year.value = fetchedYears[0] ?? null
       }
       if (year.value === null || !country) return
       const groups = await fetchers.fetchGroups({ year: year.value })
       if (current !== boardSeq) return
-      const rows = splitGroups(groups, country)
+      const rows = splitGroups(groups, country, specialtyIds)
       foods.value = rows.foods
       areas.value = rows.areas
-      selected.value = rows.foods[0] ?? rows.areas[0] ?? null
+      // 화면이 카드를 ===로 비교하므로 목록에 담긴 카드를 그대로 고른다
+      selected.value = foods.value[0] ?? areas.value[0] ?? null
       void loadList()
     } catch (cause) {
       if (current === boardSeq) error.value = messageOf(cause)

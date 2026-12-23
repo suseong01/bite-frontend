@@ -109,9 +109,6 @@
   --font-size-store-score: 16px;
   --font-size-store-meta: 14px;
   --font-size-filter-tab: 16px;
-  --font-size-badge-top: 8px;
-  --font-size-badge-mid: 10px;
-  --font-size-badge-bottom: 7px;
   --size-filter-label: 72px;
   --size-filter-tab-height: 52px;
   --size-chip-height: 34px;
@@ -119,6 +116,8 @@
   --size-filter-pill-height: 36px;
   --size-rank-column: 56px;
   --size-award-badge: 56px;
+  --size-award-label-icon: 30px;
+  --size-award-popover-badge: 48px;
   --size-bookmark-button: 48px;
   --size-store-photo-width: 150px;
   --size-store-photo-height: 100px;
@@ -130,6 +129,7 @@
   --size-review-thumb: 72px;
   --size-avatar: 64px;
   --size-avatar-sm: 56px;
+  --padding-detail-badge: 5px 9px; /* 이름 위 랭킹·수상 배지 */
   --size-info-label: 120px;
   --size-icon-button: 44px;
   --control-height-cta: 52px;
@@ -144,8 +144,6 @@
 
   /* BITE 100 화면 (S06) 크기. 모바일 값은 아래 미디어 쿼리에서 바꾼다 */
   --size-award-card-badge: 36px;
-  --font-size-card-badge-top: 6px;
-  --font-size-card-badge-text: 7px;
   --size-award-photo-width: 110px;
   --size-award-photo-height: 72px;
 
@@ -294,12 +292,9 @@
     --font-size-store-score: 14px;
     --font-size-store-meta: 12px;
     --font-size-filter-tab: 15px;
-    --font-size-badge-top: 4px;
-    --font-size-badge-mid: 8px;
-    --font-size-badge-bottom: 6px;
     --size-filter-tab-height: 46px;
     --size-rank-column: 30px;
-    --size-award-badge: 30px;
+    --size-award-badge: 40px;
     --size-bookmark-button: 44px;
     --size-store-photo-width: 112px;
     --size-store-photo-height: 76px;
@@ -316,8 +311,6 @@
     --size-explore-pin: 24px;
     --size-explore-pin-selected: 30px;
     --size-award-card-badge: 32px;
-    --font-size-card-badge-top: 4px;
-    --font-size-card-badge-text: 6px;
     --size-award-photo-width: 84px;
     --size-award-photo-height: 56px;
     --font-size-hero: 22px;

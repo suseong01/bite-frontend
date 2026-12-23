@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // FUNC-AWARD-002 BITE 100 지역·분야 카드 (API-AWARD-002 items[] 하나)
-import AwardBadge from './AwardBadge.vue'
+import AwardBadge from '@/shared/components/AwardBadge.vue'
 
 defineProps<{
   label: string

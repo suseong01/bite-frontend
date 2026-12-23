@@ -1,10 +1,10 @@
 <script setup lang="ts">
-// S06 BITE 100 선정 (FUNC-AWARD-002, 003). 디자인 기준: 와이어프레임 `BITE 100 선정 · 웹`/`BITE 100 선정 · 모바일 웹`
-// 쓰는 API: API-AWARD-001, API-AWARD-002, API-AWARD-003, API-COMMON-002
+// S06 BITE 100 선정 (FUNC-AWARD-002, FUNC-AWARD-003). 디자인 기준: 와이어프레임 `BITE 100 선정 · 웹`/`BITE 100 선정 · 모바일 웹`
+// 쓰는 API: API-AWARD-001, API-AWARD-002, API-AWARD-003, API-COMMON-001, API-COMMON-002
 import { computed, onMounted, ref } from 'vue'
 
 import { AwardGroupCard, AwardStoreRow, fetchAwardGroups, fetchAwardSelections, fetchAwardYears } from '@/domains/award'
-import { fetchRegions } from '@/domains/common'
+import { fetchCategories, fetchRegions } from '@/domains/common'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
@@ -35,6 +35,7 @@ const {
 } = useAwardBoard({
   fetchYears: fetchAwardYears,
   fetchRegions,
+  fetchCategories,
   fetchGroups: fetchAwardGroups,
   fetchSelections: fetchAwardSelections,
 })
@@ -121,6 +122,7 @@ onMounted(loadBoard)
                 :key="item.store.storeId"
                 :item="item"
                 :nationwide="!selected.dark"
+                :badge="{ label: selected.badgeLabel, year: year!, dark: selected.dark }"
               />
             </ul>
             <p v-if="moreError" class="award-page__more-error" role="alert">{{ moreError }}</p>
