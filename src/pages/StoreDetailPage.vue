@@ -807,10 +807,6 @@ onBeforeUnmount(() => {
     font-size: var(--font-size-body-lg);
   }
 
-  .tabs__item--on {
-    background: var(--color-surface-selected);
-  }
-
   .home {
     gap: var(--space-4);
   }

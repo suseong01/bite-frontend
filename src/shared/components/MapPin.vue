@@ -77,16 +77,14 @@ defineProps<{ selected?: boolean }>()
   transform: translateX(-50%);
 }
 
-/* 웹: 고른 핀이 부드럽게 커진다 */
-@media (min-width: 768px) {
-  .map-pin__shape {
-    transition: width var(--duration-hover) var(--ease-out);
-  }
+/* 고른 핀이 부드럽게 커진다 */
+.map-pin__shape {
+  transition: width var(--duration-hover) var(--ease-out);
+}
 
-  .map-pin__drop,
-  .map-pin__eye {
-    transition: fill var(--duration-hover) var(--ease-out);
-  }
+.map-pin__drop,
+.map-pin__eye {
+  transition: fill var(--duration-hover) var(--ease-out);
 }
 
 @media (max-width: 767px) {

@@ -63,11 +63,9 @@ const meta = computed(() =>
   border-bottom: 1px solid var(--color-border-sub);
 }
 
-/* 웹: 지도에서 고르면 배경이 서서히 바뀐다 */
-@media (min-width: 768px) {
-  .result-card {
-    transition: background-color var(--duration-hover) var(--ease-out);
-  }
+/* 지도에서 고르면 배경이 서서히 바뀐다 */
+.result-card {
+  transition: background-color var(--duration-hover) var(--ease-out);
 }
 
 .result-card--selected {

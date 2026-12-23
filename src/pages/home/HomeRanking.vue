@@ -360,6 +360,8 @@ onMounted(ranking.load)
   }
 
   .ranking__tabs {
+    --sliding-pill-color: var(--color-surface-sub);
+
     border-bottom: 0;
   }
 
@@ -369,7 +371,6 @@ onMounted(ranking.load)
   }
 
   .ranking__tab--on {
-    background: var(--color-surface-sub);
     color: var(--color-text);
   }
 

@@ -68,11 +68,9 @@ const detail = computed(() => ({ name: 'store-detail', params: { storeId: props.
   background: var(--color-surface);
 }
 
-/* 웹: 지도에서 고르면 배경이 서서히 바뀐다 */
-@media (min-width: 768px) {
-  .list-store {
-    transition: background-color var(--duration-hover) var(--ease-out);
-  }
+/* 지도에서 고르면 배경이 서서히 바뀐다 */
+.list-store {
+  transition: background-color var(--duration-hover) var(--ease-out);
 }
 
 .list-store--selected {

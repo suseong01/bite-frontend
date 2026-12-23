@@ -138,49 +138,46 @@ svg {
   }
 }
 
-/* 웹에서만 쓰는 효과 */
-@media (min-width: 768px) {
-  :where(a, button) {
-    transition:
-      background-color var(--duration-hover) var(--ease-out),
-      border-color var(--duration-hover) var(--ease-out),
-      color var(--duration-hover) var(--ease-out),
-      filter var(--duration-hover) var(--ease-out),
-      scale var(--duration-press) var(--ease-out);
-  }
+:where(a, button) {
+  transition:
+    background-color var(--duration-hover) var(--ease-out),
+    border-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out),
+    filter var(--duration-hover) var(--ease-out),
+    scale var(--duration-press) var(--ease-out);
+}
 
-  :where(button:active:not(:disabled)) {
-    scale: var(--scale-press);
-  }
+:where(button:active:not(:disabled)) {
+  scale: var(--scale-press);
+}
 
-  .motion-fade {
-    animation: motion-fade var(--duration-dialog) var(--ease-out);
-  }
+.motion-fade {
+  animation: motion-fade var(--duration-dialog) var(--ease-out);
+}
 
-  /* 방금 더한 항목 (S08 사진·메뉴) */
-  .motion-grow {
-    animation: motion-grow var(--duration-move) var(--ease-out);
-  }
+/* 방금 더한 항목 (S08 사진·메뉴) */
+.motion-grow {
+  animation: motion-grow var(--duration-move) var(--ease-out);
+}
 
-  /* 순서대로 떠오르기. 순서는 --motion-index로 넘긴다 */
-  .motion-rise {
-    animation: motion-rise var(--duration-reveal) var(--ease-out) backwards;
-    animation-delay: calc(var(--motion-index, 0) * var(--duration-stagger));
-  }
+/* 순서대로 떠오르기. 순서는 --motion-index로 넘긴다 */
+.motion-rise {
+  animation: motion-rise var(--duration-reveal) var(--ease-out) backwards;
+  animation-delay: calc(var(--motion-index, 0) * var(--duration-stagger));
+}
 
-  /* 스크롤 등장 (shared/utils/reveal.ts) */
-  [data-reveal] {
-    transition:
-      opacity var(--duration-reveal) var(--ease-out),
-      transform var(--duration-reveal) var(--ease-out);
-  }
+/* 스크롤 등장 (shared/utils/reveal.ts) */
+[data-reveal] {
+  transition:
+    opacity var(--duration-reveal) var(--ease-out),
+    transform var(--duration-reveal) var(--ease-out);
+}
 
-  [data-reveal='wait'] {
-    opacity: 0;
-    transform: translateY(var(--motion-distance));
-  }
+[data-reveal='wait'] {
+  opacity: 0;
+  transform: translateY(var(--motion-distance));
+}
 
-  [data-reveal='wait'] .motion-rise {
-    animation-play-state: paused;
-  }
+[data-reveal='wait'] .motion-rise {
+  animation-play-state: paused;
 }

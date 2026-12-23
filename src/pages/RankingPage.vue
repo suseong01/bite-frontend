@@ -518,11 +518,9 @@ onMounted(async () => {
     height: var(--size-filter-pill-height);
     padding: 0 var(--space-4);
     border-radius: var(--radius-full);
-    transition: background-color var(--duration-hover) var(--ease-out);
   }
 
   .tab--on {
-    background: var(--color-surface-selected);
     color: var(--color-text);
   }
 

@@ -78,13 +78,11 @@ const locatable = computed(() => props.review.store.lat !== null && props.review
   box-shadow: var(--shadow-card);
 }
 
-/* 웹: 지도에서 고르면 테두리가 서서히 바뀐다 */
-@media (min-width: 768px) {
-  .my-review {
-    transition:
-      border-color var(--duration-hover) var(--ease-out),
-      box-shadow var(--duration-hover) var(--ease-out);
-  }
+/* 지도에서 고르면 테두리가 서서히 바뀐다 */
+.my-review {
+  transition:
+    border-color var(--duration-hover) var(--ease-out),
+    box-shadow var(--duration-hover) var(--ease-out);
 }
 
 .my-review--selected {
