@@ -6,7 +6,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { fetchCategories, fetchRegions, type CategoryNode, type RegionNode } from '@/domains/common'
 import { fetchRankings, RankingRow, type RankingResponse } from '@/domains/ranking'
 import { ApiError } from '@/shared/api'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
+import GuideDialog from '@/shared/components/GuideDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
 import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
@@ -24,6 +24,7 @@ import {
   visibleItems,
   type RankingFilter,
 } from './ranking/rankingFilter'
+import { RANKING_GUIDE } from './ranking/rankingGuide'
 import { useMemberWishes } from './useMemberWishes'
 
 const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
@@ -250,7 +251,12 @@ onMounted(async () => {
       지도로 보기
     </RouterLink>
 
-    <InfoDialog :open="guideOpen" title="랭킹은 어떻게 정해지나요?" blurred @close="guideOpen = false" />
+    <GuideDialog
+      :open="guideOpen"
+      title="랭킹은 어떻게 정해지나요?"
+      :sections="RANKING_GUIDE"
+      @close="guideOpen = false"
+    />
   </section>
 </template>
 
