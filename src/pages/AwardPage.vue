@@ -7,7 +7,9 @@ import { AwardGroupCard, AwardStoreRow, fetchAwardGroups, fetchAwardSelections, 
 import { fetchCategories, fetchRegions } from '@/domains/common'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 
 import { useAwardBoard } from './award/awardList'
 import { useMemberWishes } from './useMemberWishes'
@@ -134,6 +136,7 @@ onMounted(loadBoard)
             <button v-if="hasNext" type="button" class="award-page__more" :disabled="loadingMore" @click="loadMore">
               {{ loadingMore ? '불러오는 중' : '선정 가게 더 보기' }}
             </button>
+            <PhotoCredit v-if="hasTourPhoto(items.map((item) => item.store))" class="award-page__credit" some />
           </template>
         </section>
       </template>
@@ -392,6 +395,10 @@ onMounted(loadBoard)
 
   .award-page__rows {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .award-page__credit {
+    padding: 0 var(--space-5);
   }
 }
 </style>

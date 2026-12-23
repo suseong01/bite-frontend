@@ -4,7 +4,9 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import { fetchRankings, type RankingItem } from '@/domains/ranking'
 import RatingStar from '@/shared/components/RatingStar.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { scoreText } from './homeView'
@@ -136,6 +138,8 @@ onMounted(ranking.load)
         </li>
       </ol>
       <RouterLink :to="{ name: 'ranking' }" class="ranking__more">랭킹 더 보기</RouterLink>
+      <!-- 사진은 1~3위에만 있다 -->
+      <PhotoCredit v-if="hasTourPhoto(top.map((item) => item.store))" some />
     </template>
   </section>
 </template>

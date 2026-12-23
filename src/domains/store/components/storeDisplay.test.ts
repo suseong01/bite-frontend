@@ -19,6 +19,8 @@ const store: StoreDetailResponse = {
   lat: null,
   lng: null,
   photos: [],
+  imageUrl: null,
+  imageSource: null,
   score: { weightedScore: 4.312, reviewCount: 57, reviewerCount: 57, calculatedAt: '2026-12-10T04:12:00+09:00' },
   badges: { ranking: { regionName: '마포구', categoryName: '일식', rank: 2 }, bite100: [], awards: [] },
   my: null,

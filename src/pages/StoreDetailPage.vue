@@ -15,6 +15,7 @@ import {
   infoRows,
   StoreInfoList,
   StoreLocation,
+  StoreCoverPhoto,
   StorePhotoGallery,
   StoreSummary,
   type StoreDetailResponse,
@@ -265,6 +266,12 @@ onBeforeUnmount(() => {
         class="store-detail__gallery"
         :photos="store.photos"
         :total-count="photoCount"
+      />
+      <StoreCoverPhoto
+        v-else-if="store.imageUrl"
+        class="store-detail__gallery"
+        :url="store.imageUrl"
+        :source="store.imageSource"
       />
 
       <nav class="tabs" aria-label="상세 탭">

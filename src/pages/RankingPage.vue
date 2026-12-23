@@ -8,7 +8,9 @@ import { fetchRankings, RankingRow, type RankingResponse } from '@/domains/ranki
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { shortRegionName, sortByCitySize } from '@/shared/utils/regionName'
 
 import {
@@ -235,6 +237,7 @@ onMounted(async () => {
         <button v-if="hasMore(items, expanded)" type="button" class="ranking-page__more" @click="expanded = true">
           7위부터 더 보기
         </button>
+        <PhotoCredit v-if="hasTourPhoto(shown.map((item) => item.store))" class="ranking-page__credit" some />
       </template>
     </main>
 
@@ -564,6 +567,10 @@ onMounted(async () => {
     height: var(--control-height-button);
     padding: 0 var(--space-6);
     font-size: var(--font-size-body);
+  }
+
+  .ranking-page__credit {
+    padding: 0 var(--space-4);
   }
 }
 </style>

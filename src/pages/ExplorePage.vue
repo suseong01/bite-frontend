@@ -12,7 +12,9 @@ import { fetchMapStores, fetchNearbyStores, fetchStores, scoreText, StoreResultC
 import { ApiError } from '@/shared/api'
 import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 import type { PageResponse, StoreCard } from '@/shared/types'
 import { currentPosition, grantedPosition, LocationError, type Position } from '@/shared/utils/geolocation'
 
@@ -317,6 +319,7 @@ onMounted(async () => {
           <button v-else-if="hasNext" type="button" class="action" :disabled="loadingMore" @click="list.loadMore">
             {{ loadingMore ? '불러오는 중' : '더 보기' }}
           </button>
+          <PhotoCredit v-if="hasTourPhoto(items)" class="explore__credit" some />
         </template>
       </div>
     </section>
@@ -712,6 +715,10 @@ onMounted(async () => {
 
 .summary__score {
   color: var(--color-text);
+}
+
+.explore__credit {
+  padding: var(--space-4) var(--space-5);
 }
 
 /* 모바일: 지도가 바탕이고 검색바·필터는 위에, 목록은 아래 시트에 놓인다 */
