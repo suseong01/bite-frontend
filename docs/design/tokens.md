@@ -110,7 +110,9 @@
 - 모바일 폭에서는 스크롤바를 모두 숨긴다(`global.css`). 와이어프레임 모바일 보드와 같다.
 - 가로로 넘치는 줄에는 `shared/utils/dragScroll.ts`의 `v-drag-scroll`을 붙인다. 터치는 기본 스크롤, 마우스는 끌어서 넘긴다. 화살표나 끝없이 도는 줄은 같은 파일의 `useDragScroll`을 쓴다.
 - 아래 시트는 `shared/utils/sheetDrag.ts`의 `useSheetDrag`로 끈다.
+- 아래 시트 팝업(`InfoDialog`의 `sheet`, 위치 인증)은 손잡이와 제목 줄을 끌어내려 닫는다(`shared/utils/sheetDismiss.ts`). 팝업이 열린 동안 뒤 화면은 스크롤되지 않는다.
 - 입력창 글자는 모바일에서 16px(`--font-size-title-sm`) 이상으로 둔다. 더 작으면 아이폰이 화면을 확대한다.
+- 검색창과 팝업의 입력창은 누르면 2px 파란 테두리(`--color-brand`)를 두른다.
 
 ## 반응형·크기 (4개)
 | 변수 | 값 | 근거 |
