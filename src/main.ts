@@ -13,7 +13,8 @@ const app = createApp(App)
 const pinia = createPinia()
 
 app.use(pinia)
-registerAuth(pinia)
+const restoreLogin = registerAuth(pinia)
 app.use(router)
 
-app.mount('#app')
+// FUNC-AUTH-004 새로고침으로 비워진 로그인 상태를 되살린 뒤 화면을 띄운다
+void restoreLogin(window.location.pathname).finally(() => app.mount('#app'))
