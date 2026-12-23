@@ -331,7 +331,7 @@ onMounted(loadBoard)
   }
 
   .inner--head {
-    gap: var(--space-3);
+    gap: var(--space-4);
     padding-top: var(--space-6);
   }
 
