@@ -18,6 +18,7 @@ import {
 } from '@/domains/review'
 import { fetchStoreDetail, metaLine, type StoreDetailResponse } from '@/domains/store'
 import { ApiError } from '@/shared/api'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import type { Position } from '@/shared/utils/geolocation'
 
@@ -48,7 +49,7 @@ const submitError = ref<{ code: string; message: string } | null>(null)
 const verifying = ref(false)
 
 const storePath = computed(() => `/stores/${props.storeId}`)
-const thumbnail = computed(() => store.value?.photos[0]?.url ?? null)
+const thumbnail = computed(() => store.value?.imageUrl ?? null)
 // 좌표가 없는 가게는 서버가 위치 확인을 면제한다
 const exempt = computed(() => store.value !== null && (store.value.lat === null || store.value.lng === null))
 const verified = computed(() => location.value !== null || photos.value.some((photo) => photo.geoVerified))
@@ -182,17 +183,20 @@ onBeforeUnmount(() => {
     <ErrorState v-else-if="state === 'error'" :message="loadError" @retry="load" />
 
     <form v-else-if="store" class="write__form" @submit.prevent="submit">
-      <div class="write__store">
-        <img v-if="thumbnail" class="write__thumb" :src="thumbnail" alt="" />
-        <span v-else class="write__thumb" aria-hidden="true" />
-        <span class="write__store-text">
-          <b>{{ store.name }}</b>
-          <span>{{ metaLine(store) }}</span>
-        </span>
-        <span v-if="!exempt && verified" class="write__verified" role="status">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
-          위치 인증됨
-        </span>
+      <div class="write__store-area">
+        <div class="write__store">
+          <img v-if="thumbnail" class="write__thumb" :src="thumbnail" alt="" />
+          <span v-else class="write__thumb" aria-hidden="true" />
+          <span class="write__store-text">
+            <b>{{ store.name }}</b>
+            <span>{{ metaLine(store) }}</span>
+          </span>
+          <span v-if="!exempt && verified" class="write__verified" role="status">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+            위치 인증됨
+          </span>
+        </div>
+        <PhotoCredit v-if="store.imageSource === 'TOUR_API'" />
       </div>
 
       <section class="write__section" aria-label="별점">
@@ -308,6 +312,12 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: var(--font-size-page-title);
   line-height: var(--line-height-page-title);
+}
+
+.write__store-area {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .write__store {

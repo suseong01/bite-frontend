@@ -12,7 +12,9 @@ import {
 } from '@/domains/myp'
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { fetchAllPages } from '../fetchAllPages'
@@ -122,6 +124,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <button v-else-if="hasNext" type="button" class="wish-button" :disabled="loadingMore" @click="wishes.loadMore">
           {{ loadingMore ? '불러오는 중' : '더 보기' }}
         </button>
+        <PhotoCredit v-if="hasTourPhoto(items)" some />
       </template>
     </div>
   </InfoDialog>

@@ -10,6 +10,7 @@ export {
   fetchStores,
   fetchStoreSuggestions,
 } from './api/storeApi'
+export { default as StoreCoverPhoto } from './components/StoreCoverPhoto.vue'
 export { default as StoreInfoList } from './components/StoreInfoList.vue'
 export { default as StoreLocation } from './components/StoreLocation.vue'
 export { default as StorePhotoGallery } from './components/StorePhotoGallery.vue'

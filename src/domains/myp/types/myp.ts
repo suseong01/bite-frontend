@@ -89,6 +89,7 @@ export interface WishListStore {
   lng: number | null
   weightedScore: number | null
   thumbnailUrl: string | null
+  thumbnailSource: StoreCard['thumbnailSource']
   status: StoreCard['status']
   wishId: number
   reason: string | null
@@ -122,6 +123,7 @@ export type WishMapStore = Pick<
   | 'lng'
   | 'weightedScore'
   | 'thumbnailUrl'
+  | 'thumbnailSource'
   | 'status'
   | 'wishId'
   | 'reason'
