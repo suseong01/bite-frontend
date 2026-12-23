@@ -2,15 +2,20 @@
 // S09 MY (FUNC-AUTH-005, 008, 009, 011, FUNC-MYP-011). 디자인 기준: 와이어프레임 `MY · 웹`/`MY · 모바일 웹`
 // 쓰는 API: API-AUTH-003, 005, 006, 009, 010, 011, 014, 015, 016, API-MYP-012
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { fetchMe, logout, type Me, ProfileCard, ProfileEditDialog, useAuthStore, WithdrawDialog } from '@/domains/auth'
 import { fetchRatingStats, RatingSummary } from '@/domains/myp'
 import { ApiError } from '@/shared/api'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
+import FollowDialog from './my/FollowDialog.vue'
 import { useLoad } from './useLoad'
 
+/** 주소가 `/my/follow`면 팔로우 팝업(S14)을 연다 */
+const props = defineProps<{ follow?: boolean }>()
+
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const me = useLoad(fetchMe)
@@ -38,6 +43,14 @@ function applyChange(patch: Partial<Me>) {
   if (me.data.value) me.data.value = { ...me.data.value, ...patch }
   if (patch.nickname !== undefined) auth.updateMember({ nickname: patch.nickname })
   if (patch.profileImageUrl !== undefined) auth.updateMember({ profileImageUrl: patch.profileImageUrl })
+}
+
+function closeFollow() {
+  // 팝업 안의 링크로 다른 화면에 가는 중이면 되돌리지 않는다
+  if (!props.follow) return
+  const back = (window.history.state as { back?: string } | null)?.back
+  if (back?.split('?')[0] === '/my') router.back()
+  else void router.replace('/my')
 }
 
 function leave() {
@@ -100,7 +113,7 @@ onMounted(() => {
         class="my-page__card"
         message="로그인이 필요해요"
         action-label="로그인"
-        action-to="/my?auth=login"
+        :action-to="{ path: route.path, query: { auth: 'login' } }"
       />
       <template v-else>
         <div class="my-page__profile">
@@ -132,6 +145,7 @@ onMounted(() => {
     </div>
 
     <template v-if="me.data.value">
+      <FollowDialog v-if="follow" :me="me.data.value" @close="closeFollow" @counts="applyChange" />
       <ProfileEditDialog :open="editOpen" :me="me.data.value" @close="editOpen = false" @changed="applyChange" />
       <WithdrawDialog
         :open="withdrawOpen"

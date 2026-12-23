@@ -6,7 +6,6 @@ import HomePage from '@/pages/HomePage.vue'
 import MainLayout from '@/pages/MainLayout.vue'
 import MyPage from '@/pages/MyPage.vue'
 import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
-import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import ReviewMapPage from '@/pages/ReviewMapPage.vue'
 import ReviewWritePage from '@/pages/ReviewWritePage.vue'
@@ -25,7 +24,7 @@ declare module 'vue-router' {
   }
 }
 
-// 구글 로그인 콜백만 빼고 모든 화면은 공통 레이아웃 안에 들어간다. 실제 화면이 생기면 PlaceholderPage를 교체한다.
+// 구글 로그인 콜백만 빼고 모든 화면은 공통 레이아웃 안에 들어간다.
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -83,7 +82,13 @@ const router = createRouter({
           meta: { title: '저장목록', hideMobileHeader: true, hideWebHeader: true },
         },
         { path: 'my', name: 'my', component: MyPage, meta: { title: 'MY', hideMobileHeader: true } }, // S09
-        { path: 'my/follow', name: 'follow', component: PlaceholderPage, meta: { title: '팔로우' } }, // S14
+        {
+          path: 'my/follow', // S14. MY 위에 팝업으로 뜬다
+          name: 'follow',
+          component: MyPage,
+          props: { follow: true },
+          meta: { title: '팔로우', hideMobileHeader: true },
+        },
       ],
     },
   ],
