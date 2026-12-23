@@ -1,14 +1,30 @@
-import { api } from '@/shared/api'
+import { api, UPLOAD_TIMEOUT_MS } from '@/shared/api'
 import type { PageResponse } from '@/shared/types'
 
 import type {
+  CreateReviewRequest,
+  CreateReviewResponse,
   LiveReviewsResponse,
   MyReviewItem,
   MyReviewsRequest,
   ReviewFeedItem,
+  ReviewPhotosResponse,
   StoreReviewItem,
   StoreReviewsRequest,
 } from '../types/review'
+
+// API-REVIEW-001 리뷰 사진 업로드. 압축하면 촬영 위치(EXIF)가 지워지므로 원본을 그대로 보낸다
+export function uploadReviewPhotos(storeId: number, files: File[]) {
+  const form = new FormData()
+  form.append('storeId', String(storeId))
+  for (const file of files) form.append('files', file)
+  return api.post<ReviewPhotosResponse>('/api/review-photos', form, { timeout: UPLOAD_TIMEOUT_MS })
+}
+
+// API-REVIEW-002 리뷰 작성
+export function createReview(storeId: number, body: CreateReviewRequest) {
+  return api.post<CreateReviewResponse>(`/api/stores/${storeId}/reviews`, body)
+}
 
 // API-REVIEW-003 가게별 리뷰 목록 조회
 export function fetchStoreReviews(storeId: string, params: StoreReviewsRequest = {}, signal?: AbortSignal) {

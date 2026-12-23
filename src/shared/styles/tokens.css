@@ -26,7 +26,7 @@
   --color-streak-bg: #fff4d6;
   --color-streak-text: #7a5a00;
   --color-overlay: rgb(0 0 0 / 45%); /* 사진 위 글자 배경 */
-  /* --color-danger: 정해지면 채움 */
+  --color-danger: #b42318;
   --color-avatar-figure: #c9c2b9;
   --color-chart-bar: #cfc8bf;
   --color-compare-text: #0043a8;
@@ -203,6 +203,17 @@
   --size-my-review-photo: 88px;
   --size-review-skeleton: 260px;
 
+  /* 위치 인증·리뷰 쓰기 화면 (S08) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-verify-dialog: 520px;
+  --size-write-width: 640px;
+  --size-write-store-photo: 56px;
+  --size-rating-input-star: 56px;
+  --font-size-rating-input: 36px;
+  --size-rating-number-input: 84px;
+  --size-photo-slot: 120px;
+  --size-remove-button: 28px;
+  --size-write-textarea: 220px;
+
   /* 호버 */
   --filter-hover: brightness(0.94);
 
@@ -334,5 +345,10 @@
     --size-review-map: 460px;
     --size-pin-popup: 220px;
     --size-my-review-photo: 72px;
+    --size-write-store-photo: 48px;
+    --size-rating-input-star: 48px;
+    --font-size-rating-input: 30px;
+    --size-photo-slot: 96px;
+    --size-write-textarea: 180px;
   }
 }

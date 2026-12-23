@@ -14,6 +14,7 @@ import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 import type { PageResponse, StoreCard } from '@/shared/types'
+import { currentPosition, grantedPosition, LocationError, type Position } from '@/shared/utils/geolocation'
 
 import {
   type ExploreFilter,
@@ -26,7 +27,6 @@ import {
 } from './explore/exploreFilter'
 import FilterDialog from './explore/FilterDialog.vue'
 import { AWARD_LABEL, FILTER_TITLE, type FilterKind, selectedLabel, sortLabel } from './explore/filterOptions'
-import { currentPosition, grantedPosition, LocationError, type Position } from './explore/geolocation'
 import { saveGuestKeyword } from './search/guestHistory'
 import { useLoad } from './useLoad'
 import { usePagedList } from './usePagedList'
