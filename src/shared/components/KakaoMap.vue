@@ -23,6 +23,14 @@ export interface MapBounds {
   neLng: number
 }
 
+/** 지도 위를 가린 영역(px). 핀을 맞출 때 그만큼 비워 둔다 */
+export interface MapPadding {
+  top: number
+  right: number
+  bottom: number
+  left: number
+}
+
 const props = withDefaults(
   defineProps<{
     center: { lat: number; lng: number }
@@ -35,8 +43,22 @@ const props = withDefaults(
     explorable?: boolean
     /** 다른 핀보다 위에 그릴 핀 */
     selectedId?: number | string | null
+    /** explorable 지도에서 겹친 핀을 숫자로 묶는다 */
+    cluster?: boolean
+    /** 핀이 바뀔 때마다 모두 보이게 맞춘다 */
+    fit?: boolean
+    fitPadding?: () => MapPadding
   }>(),
-  { markers: () => [], level: 3, interactive: true, explorable: false, selectedId: null },
+  {
+    markers: () => [],
+    level: 3,
+    interactive: true,
+    explorable: false,
+    selectedId: null,
+    cluster: true,
+    fit: false,
+    fitPadding: undefined,
+  },
 )
 
 const emit = defineEmits<{
@@ -98,6 +120,23 @@ function drawMarkers() {
   }
   clusterer?.addMarkers([...overlays.values()])
   raiseSelected()
+  if (props.fit) fitMarkers()
+}
+
+function fitMarkers() {
+  const [first] = props.markers
+  if (!maps || !map || !first) return
+  const { top, right, bottom, left } = props.fitPadding?.() ?? { top: 0, right: 0, bottom: 0, left: 0 }
+  // 핀이 하나면 범위에 맞출 때 끝까지 확대되므로 확대 단계는 그대로 두고 가려지지 않은 곳의 가운데로 옮긴다.
+  if (props.markers.length === 1) {
+    map.setLevel(props.level)
+    map.setCenter(new maps.LatLng(first.lat, first.lng))
+    map.panBy((right - left) / 2, (bottom - top) / 2)
+    return
+  }
+  const bounds = new maps.LatLngBounds()
+  for (const marker of props.markers) bounds.extend(new maps.LatLng(marker.lat, marker.lng))
+  map.setBounds(bounds, top, right, bottom, left)
 }
 
 function raiseSelected() {
@@ -122,13 +161,15 @@ async function init() {
     map.setZoomable(props.interactive)
     status.value = 'ready'
     if (props.explorable) {
-      clusterer = new sdk.MarkerClusterer({
-        map,
-        averageCenter: true,
-        minLevel: CLUSTER_MIN_LEVEL,
-        calculator: [],
-        styles: [CLUSTER_STYLE],
-      })
+      if (props.cluster) {
+        clusterer = new sdk.MarkerClusterer({
+          map,
+          averageCenter: true,
+          minLevel: CLUSTER_MIN_LEVEL,
+          calculator: [],
+          styles: [CLUSTER_STYLE],
+        })
+      }
       sdk.event.addListener(map, 'idle', emitIdle)
       emitIdle()
     }

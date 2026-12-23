@@ -238,6 +238,19 @@
   --size-live-card: 320px;
   --size-live-thumb: 72px;
   --duration-marquee-item: 10s;
+
+  /* 저장 화면·저장목록 지도 (#75). 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --color-border-dashed: #cfc9c1; /* "새 목록" 점선 */
+  --opacity-closed: 0.5; /* 폐업 가게 카드. 보드에 값이 없어 제안값 */
+  --font-size-saved-title: 27px;
+  --font-size-saved-section: 22px;
+  --size-saved-thumb: 72px;
+  --size-list-store-thumb: 64px;
+  --size-saved-panel: 420px;
+  /* 모바일 저장목록 지도 시트의 위쪽 위치 3단계 (화면 높이 기준) */
+  --size-saved-sheet-top-low: 71%;
+  --size-saved-sheet-top-mid: 43%;
+  --size-saved-sheet-top-full: 11%;
 }
 
 @media (max-width: 767px) {
@@ -312,5 +325,9 @@
     --font-size-my-rating: 44px;
     --size-my-rating-star: 30px;
     --size-rating-chart: 150px;
+    --font-size-saved-title: 18px;
+    --font-size-saved-section: 18px;
+    --size-saved-thumb: 60px;
+    --size-list-store-thumb: 52px;
   }
 }

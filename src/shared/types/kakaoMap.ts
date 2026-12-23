@@ -9,6 +9,10 @@ export interface KakaoBounds {
   getNorthEast: () => KakaoLatLng
 }
 
+export interface KakaoLatLngBounds {
+  extend: (position: KakaoLatLng) => void
+}
+
 export interface KakaoMapInstance {
   getCenter: () => KakaoLatLng
   getBounds: () => KakaoBounds
@@ -17,6 +21,9 @@ export interface KakaoMapInstance {
   setDraggable: (draggable: boolean) => void
   setZoomable: (zoomable: boolean) => void
   relayout: () => void
+  /** 범위가 다 보이게 맞춘다. 뒤의 값은 위·오른쪽·아래·왼쪽에 비워 둘 픽셀 */
+  setBounds: (bounds: KakaoLatLngBounds, top?: number, right?: number, bottom?: number, left?: number) => void
+  panBy: (dx: number, dy: number) => void
 }
 
 export interface KakaoCustomOverlay {
@@ -33,6 +40,7 @@ export interface KakaoClusterer {
 export interface KakaoMaps {
   load: (callback: () => void) => void
   LatLng: new (lat: number, lng: number) => KakaoLatLng
+  LatLngBounds: new () => KakaoLatLngBounds
   Map: new (container: HTMLElement, options: { center: KakaoLatLng; level?: number }) => KakaoMapInstance
   CustomOverlay: new (options: {
     position: KakaoLatLng

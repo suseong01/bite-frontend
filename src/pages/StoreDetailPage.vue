@@ -1,11 +1,12 @@
 <script setup lang="ts">
-// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-005)
+// S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-005, FUNC-MYP-001, FUNC-MYP-002)
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
-// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003
+// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003, API-MYP-001, API-MYP-003, API-MYP-004
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
+import { deleteWish, saveWish, updateWishMemo, WishMemoForm } from '@/domains/myp'
 import { fetchStoreReviews, ReviewCard, type StoreReviewSort } from '@/domains/review'
 import {
   addressOf,
@@ -19,12 +20,15 @@ import {
   type StoreDetailResponse,
 } from '@/domains/store'
 import { ApiError } from '@/shared/api'
+import InfoDialog from '@/shared/components/InfoDialog.vue'
 import { headerSearchText } from '@/shared/components/layout/headerSearch'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
 import { saveGuestStore } from './search/guestHistory'
 import { useReviewList } from './storeDetail/reviewList'
+import { useWishToggle, type WishState } from './storeDetail/wishToggle'
+import { useAction } from './useAction'
 
 const TABS = [
   { key: 'home', label: '홈' },
@@ -41,6 +45,7 @@ const HOME_REVIEWS = 2
 const HOME_INFO_ROWS = 4
 
 const props = defineProps<{ storeId: string }>()
+const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 
@@ -107,6 +112,61 @@ async function loadStore() {
   }
 }
 
+// 저장 버튼 (FUNC-MYP-001·002). 폐업 가게는 저장해 둔 사람에게만 해제용으로 보인다
+function updateWish(storeId: number, state: WishState) {
+  const current = store.value
+  if (current?.storeId !== storeId) return
+  store.value = { ...current, my: { reviewed: false, reviewId: null, ...current.my, ...state } }
+}
+
+const wish = useWishToggle({
+  current: () => store.value,
+  loggedIn: () => Boolean(auth.member),
+  requireLogin: () => void router.push({ query: { ...route.query, auth: 'login' } }),
+  update: updateWish,
+  save: saveWish,
+  remove: deleteWish,
+  refetch: async (storeId) => (await fetchStoreDetail(String(storeId))).my,
+})
+const { busy: wishBusy, error: wishError, memoFor } = wish
+const wished = computed(() => Boolean(store.value?.my?.wished))
+
+// 저장 직후의 메모 (API-MYP-003). 건너뛰어도 저장은 유지된다
+const memo = useAction()
+
+async function saveMemo(reason: string | null) {
+  const wishId = memoFor.value
+  if (wishId === null) return
+  if (reason !== null) {
+    const code = await memo.run(() => updateWishMemo(wishId, reason))
+    if (code === 'WISH_NOT_FOUND' && store.value) updateWish(store.value.storeId, { wished: false, wishId: null })
+    else if (code !== null) return
+  }
+  memoFor.value = null
+}
+
+watch(memoFor, memo.reset)
+
+// 이 화면 위의 팝업에서 로그인하면 저장 상태를 다시 받고, 로그아웃하면 지운다
+watch(
+  () => Boolean(auth.member),
+  async (loggedIn) => {
+    const current = store.value
+    if (!current) return
+    if (!loggedIn) {
+      store.value = { ...current, my: null }
+      wish.reset()
+      return
+    }
+    try {
+      const { my } = await fetchStoreDetail(String(current.storeId))
+      if (store.value?.storeId === current.storeId) store.value = { ...store.value, my }
+    } catch {
+      // 못 받아도 화면은 쓸 수 있다. 저장을 누르면 WISH_ALREADY_EXISTS로 다시 맞춘다
+    }
+  },
+)
+
 function goBack() {
   if (window.history.state?.back) router.back()
   else router.push({ name: 'home' })
@@ -116,6 +176,7 @@ watch(
   () => props.storeId,
   () => {
     tab.value = 'home'
+    wish.reset()
     loadStore()
   },
   { immediate: true },
@@ -151,14 +212,23 @@ onBeforeUnmount(() => {
 
     <div v-else class="page-container store-detail__body">
       <StoreSummary class="store-detail__summary" :store="store">
-        <template v-if="store.status !== 'CLOSED'" #actions>
-          <!-- TODO: 저장(API-MYP-001·004)은 로그인 화면, 리뷰 쓰기는 위치 인증 API가 정해지면 연결한다 -->
+        <template v-if="store.status !== 'CLOSED' || wished" #actions>
+          <!-- TODO: 리뷰 쓰기는 위치 인증 API가 정해지면 연결한다 -->
           <div class="actions">
-            <button type="button" class="actions__save" aria-label="가게 저장" aria-pressed="false" disabled>
+            <p v-if="wishError" class="actions__error" role="alert">{{ wishError }}</p>
+            <button
+              type="button"
+              class="actions__save"
+              :class="{ 'actions__save--on': wished }"
+              aria-label="가게 저장"
+              :aria-pressed="wished"
+              :disabled="wishBusy"
+              @click="wish.toggle"
+            >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
               저장
             </button>
-            <button type="button" class="actions__write" disabled>리뷰 쓰기</button>
+            <button v-if="store.status !== 'CLOSED'" type="button" class="actions__write" disabled>리뷰 쓰기</button>
           </div>
         </template>
       </StoreSummary>
@@ -290,6 +360,21 @@ onBeforeUnmount(() => {
         <p class="store-detail__source">주소·카테고리·전화·영업 상태는 공공데이터 음식점 정보 기준이에요.</p>
       </section>
     </div>
+
+    <InfoDialog :open="memoFor !== null" title="저장 메모" @close="memoFor = null">
+      <template v-if="memoFor !== null">
+        <h2 class="store-detail__memo-title">저장했어요</h2>
+        <WishMemoForm
+          :key="memoFor"
+          :memo="null"
+          :busy="memo.busy.value"
+          :error="memo.error.value"
+          secondary-label="건너뛰기"
+          @submit="saveMemo"
+          @secondary="memoFor = null"
+        />
+      </template>
+    </InfoDialog>
   </div>
 </template>
 
@@ -337,9 +422,16 @@ onBeforeUnmount(() => {
   color: var(--color-text-sub);
 }
 
-/* 저장·리뷰 쓰기. 동작이 생기기 전까지 disabled지만 모양은 디자인 그대로 둔다 */
+/* 저장·리뷰 쓰기. 리뷰 쓰기는 동작이 생기기 전까지 disabled지만 모양은 디자인 그대로 둔다 */
+.store-detail__memo-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
 .actions {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-4);
 }
@@ -359,6 +451,22 @@ onBeforeUnmount(() => {
   color: var(--color-text);
   font-size: var(--font-size-small);
   font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.actions__save--on {
+  color: var(--color-brand);
+}
+
+.actions__save.actions__save--on svg {
+  fill: currentcolor;
+}
+
+.actions__error {
+  width: 100%;
+  margin: 0;
+  font-size: var(--font-size-body-sm);
+  color: var(--color-text-sub);
 }
 
 .actions__save svg {
@@ -571,6 +679,10 @@ onBeforeUnmount(() => {
     padding: var(--space-3) var(--space-5);
     border-top: 1px solid var(--color-border-sub);
     background: var(--color-surface);
+  }
+
+  .actions {
+    justify-content: flex-start;
   }
 
   .actions__write {
