@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 import { registerAuth } from './domains/auth'
+import { watchInstall } from './shared/utils/install'
 import { hideSplash } from './shared/utils/splash'
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css'
 import './shared/styles/tokens.css'
@@ -13,6 +14,8 @@ if (import.meta.env.DEV) void import('./shared/styles/dev.css')
 
 // 아이폰 Safari는 터치 이벤트를 듣는 곳이 있어야 누름 효과(:active)를 보여 준다
 document.addEventListener('touchstart', () => {}, { passive: true })
+
+watchInstall()
 
 const app = createApp(App)
 
