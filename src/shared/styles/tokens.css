@@ -243,6 +243,7 @@
 
   /* 홈 화면 (S01) 색 */
   --color-card-new: #f5d28a;
+  --color-art-accent: #f7c95c; /* 소개 카드 그림의 포인트 (pages/home/HeroCardArt.vue) */
   --color-trend-bg: #e6ecf5;
   --color-title-gradient-end: #4b3fc4;
   --color-medal-gold: #c9a227;
@@ -268,6 +269,8 @@
   --size-collection-width: 316px;
   --size-collection-height: 400px;
   --size-collection-padding: 24px;
+  --size-collection-art: 176px;
+  --space-collection-art: 84px; /* 카드 아래 끝에서 그림까지 */
   --size-collection-gap: 20px;
   --radius-collection: 28px;
   --font-size-collection-kicker: 13px;
@@ -370,6 +373,8 @@
     --size-collection-width: 120px;
     --size-collection-height: 148px;
     --size-collection-padding: 12px;
+    --size-collection-art: 52px;
+    --space-collection-art: 38px;
     --size-collection-gap: 8px;
     --radius-collection: 26px;
     --shadow-collection: 0 12px 20px -8px rgb(25 31 40 / 32%);

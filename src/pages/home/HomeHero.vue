@@ -6,6 +6,7 @@ import { fetchAwardYears } from '@/domains/award'
 import { fetchCategories } from '@/domains/common'
 import { useDragScroll } from '@/shared/utils/dragScroll'
 
+import HeroCardArt from './HeroCardArt.vue'
 import ScrollArrows from './ScrollArrows.vue'
 import { collectionCards, findSpecialtyId } from './homeView'
 import { loopPosition } from './loopScroll'
@@ -98,12 +99,13 @@ onMounted(() => {
         :aria-hidden="card.copy === MAIN_COPY ? undefined : 'true'"
         :tabindex="card.copy === MAIN_COPY ? undefined : -1"
         :class="[`hero__card--${card.index}`, { 'hero__card--light': card.light, 'hero__card--large': card.large }]"
-        :style="{ background: card.background }"
+        :style="{ '--card-color': card.background }"
       >
         <span class="hero__card-head">
           <span class="hero__kicker">{{ card.kicker }}</span>
           <b class="hero__card-title">{{ card.title }}</b>
         </span>
+        <HeroCardArt class="hero__art" :name="card.key" />
         <span class="hero__card-sub">{{ card.sub }}</span>
       </RouterLink>
     </div>
@@ -188,6 +190,7 @@ onMounted(() => {
   padding: var(--size-collection-padding);
   overflow: hidden;
   border-radius: var(--radius-collection);
+  background: var(--card-color);
   box-shadow: var(--shadow-collection);
   color: var(--color-text-inverse);
   text-decoration: none;
@@ -236,6 +239,21 @@ onMounted(() => {
 
 .hero__card--light {
   color: var(--color-text);
+}
+
+.hero__art {
+  position: absolute;
+  bottom: var(--space-collection-art);
+  left: 50%;
+  width: var(--size-collection-art);
+  height: var(--size-collection-art);
+  transform: translateX(-50%);
+}
+
+/* 글자가 그림보다 위에 온다 */
+.hero__card-head,
+.hero__card-sub {
+  position: relative;
 }
 
 .hero__card-head {

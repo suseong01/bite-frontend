@@ -244,6 +244,7 @@
 | `--radius-section` | 28px | 24px | 구역 모서리 |
 | `--size-collection-width` / `-height` | 316 × 400px | 120 × 148px | 소개 카드 |
 | `--size-collection-padding` / `-gap`, `--radius-collection` | 24 / 20 / 28px | 12 / 8 / 26px | 소개 카드 |
+| `--size-collection-art`, `--space-collection-art` | 176 / 84px | 52 / 38px | 소개 카드 그림의 크기와 아래 간격. 그림은 흰색과 옅은 흰색으로 그리고 포인트 한 곳만 `--color-art-accent`를 쓴다. 보드에 없고 사람이 정한 값 |
 | `--font-size-collection-kicker` / `-title` / `-title-lg` / `-sub` | 13 / 30 / 34 / 15px | 10 / 17 / 17 / 11px | 소개 카드 글자 |
 | `--collection-stagger-1` ~ `-4` | 57 / 22 / 79 / 44px | 28 / 10 / 34 / 14px | 카드의 위아래 어긋남 |
 | `--size-arrow-button` | 40px | (숨김) | 좌우 넘김 버튼 |
