@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 리뷰 카드의 먹은 메뉴·글·사진. 가게 상세(ReviewCard)와 내 리뷰(MyReviewCard)가 같이 쓴다.
-// compact는 가게 상세 홈 탭의 간단형으로, 메뉴를 빼고 글 옆에 작은 사진을 둔다.
+// compact는 가게 상세 홈 탭의 간단형으로, 메뉴 아래에 글을 두고 그 옆에 작은 사진을 둔다.
 import { computed } from 'vue'
 
 import type { ReviewCard } from '@/shared/types'
@@ -15,7 +15,7 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
 
 <template>
   <div class="review-body" :class="{ 'review-body--compact': compact }">
-    <ul v-if="!compact && review.menus.length" class="review-body__menus" aria-label="먹은 메뉴">
+    <ul v-if="review.menus.length" class="review-body__menus" aria-label="먹은 메뉴">
       <li v-for="menu in review.menus" :key="menu" class="review-body__menu">{{ menu }}</li>
     </ul>
     <ReviewText v-if="review.content" class="review-body__content" :content="review.content" />
@@ -33,8 +33,9 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
 
 /* 간단형은 글 3줄과 사진을 나란히 둔다. 사진이 없어도 높이가 같다 */
 .review-body--compact {
-  flex-direction: row;
+  flex-flow: row wrap;
   align-items: flex-start;
+  row-gap: var(--space-3);
   min-height: var(--size-review-thumb);
 }
 
@@ -46,6 +47,10 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.review-body--compact .review-body__menus {
+  flex-basis: 100%;
 }
 
 .review-body__menu {
