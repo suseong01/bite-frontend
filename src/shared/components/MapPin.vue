@@ -66,12 +66,15 @@ defineProps<{ selected?: boolean }>()
   position: absolute;
   top: calc(100% + var(--space-1));
   left: 50%;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  /* 지도의 글자와 섞이지 않게 여백·테두리·그림자로 떼어 놓는다 */
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
   background: var(--color-surface);
-  box-shadow: var(--shadow-card);
+  box-shadow: var(--shadow-float);
   font-size: var(--font-size-body-sm);
   font-weight: var(--font-weight-bold);
+  line-height: 1.2;
   color: var(--color-text);
   white-space: nowrap;
   transform: translateX(-50%);
@@ -89,7 +92,7 @@ defineProps<{ selected?: boolean }>()
 
 @media (max-width: 767px) {
   .map-pin__label {
-    font-size: var(--font-size-caption);
+    font-size: var(--font-size-small);
   }
 }
 </style>

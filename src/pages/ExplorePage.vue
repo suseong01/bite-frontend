@@ -11,6 +11,7 @@ import { fetchCategories, fetchRegions } from '@/domains/common'
 import { fetchMapStores, fetchNearbyStores, fetchStores, scoreText, StoreResultCard } from '@/domains/store'
 import { ApiError } from '@/shared/api'
 import MapPin from '@/shared/components/MapPin.vue'
+import MapStackList from '@/shared/components/MapStackList.vue'
 import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
@@ -136,6 +137,7 @@ function onMapIdle(next: MapBounds) {
 }
 function searchPins() {
   selectedId.value = null
+  stackIds.value = []
   pins.load()
 }
 
@@ -153,6 +155,16 @@ const selectedStore = computed(() => pinStores.value.get(selectedId.value ?? -1)
 const selectedCategory = computed(
   () => categoryList.value.find((category) => category.categoryId === selectedStore.value?.categoryId)?.name,
 )
+// 같은 자리에 겹친 가게들. 핀이 포개져 고를 수 없어서 목록으로 보여 준다
+const stackIds = ref<(number | string)[]>([])
+const stackStores = computed(() =>
+  stackIds.value.flatMap((id) => {
+    const store = pinStores.value.get(Number(id))
+    if (!store) return []
+    const category = categoryList.value.find((item) => item.categoryId === store.categoryId)?.name
+    return [{ storeId: store.storeId, name: store.name, score: scoreText(store.weightedScore), category }]
+  }),
+)
 const mapNotice = computed(() => {
   if (pins.error.value) return pins.error.value
   if (pins.loading.value || !pins.data.value) return ''
@@ -167,7 +179,12 @@ function pinLabel(id: number): string {
   return store.weightedScore === null ? store.name : `${store.name} ★${scoreText(store.weightedScore)}`
 }
 
+function onStackClick(ids: (number | string)[]) {
+  selectedId.value = null
+  stackIds.value = ids
+}
 function onPinClick(id: number | string) {
+  stackIds.value = []
   selectedId.value = selectedId.value === id ? null : Number(id)
 }
 
@@ -345,12 +362,14 @@ onMounted(async () => {
         class="explore__canvas"
         explorable
         pin-tip
+        stacked
         :center="center"
         :level="level"
         :markers="markers"
         :selected-id="selectedId"
         @idle="onMapIdle"
         @pin-click="onPinClick"
+        @stack-click="onStackClick"
       >
         <template #pin="{ marker }">
           <MapPin :selected="marker.id === selectedId">{{ pinLabel(Number(marker.id)) }}</MapPin>
@@ -373,6 +392,7 @@ onMounted(async () => {
         <p v-if="mapNotice" class="overlay__notice" role="status">{{ mapNotice }}</p>
       </div>
 
+      <MapStackList v-if="stackStores.length" class="map-stack-card" :stores="stackStores" @close="stackIds = []" />
       <RouterLink
         v-if="selectedStore"
         :to="{ name: 'store-detail', params: { storeId: selectedStore.storeId } }"
@@ -412,6 +432,7 @@ onMounted(async () => {
 
 <style scoped>
 .explore {
+  position: relative; /* 목록 안의 숨은 글자(RatingStar)가 틀 밖으로 나가 페이지가 길어지지 않게 한다 */
   display: grid;
   grid-template: auto minmax(0, 1fr) / var(--size-result-panel) minmax(0, 1fr);
   height: 100vh;
@@ -668,22 +689,26 @@ onMounted(async () => {
   font-size: var(--font-size-body-sm);
 }
 
-.summary {
+.summary,
+.map-stack-card {
   position: absolute;
   bottom: var(--space-7);
   left: 50%;
+  width: calc(100% - 2 * var(--space-5));
+  max-width: var(--size-dialog-width);
+  transform: translateX(-50%);
+}
+
+.summary {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  width: calc(100% - 2 * var(--space-5));
-  max-width: var(--size-dialog-width);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-popover);
   color: var(--color-text);
   text-decoration: none;
-  transform: translateX(-50%);
 }
 
 .summary__name {
@@ -710,7 +735,6 @@ onMounted(async () => {
 /* 모바일: 지도가 바탕이고 검색바·필터는 위에, 목록은 아래 시트에 놓인다 */
 @media (max-width: 767px) {
   .explore {
-    position: relative;
     display: block;
     height: 100dvh;
     /* 하단 바 뒤까지 화면을 채운다 (AppLayout이 하단 바만큼 아래 여백을 둔다) */
@@ -860,12 +884,14 @@ onMounted(async () => {
   }
 
   /* 시트 바로 위 */
-  .summary {
+  .summary,
+  .map-stack-card {
     position: fixed;
     bottom: calc(100% - var(--sheet-top) + var(--space-4));
   }
 
-  .explore--sheet-full .summary {
+  .explore--sheet-full .summary,
+  .explore--sheet-full .map-stack-card {
     display: none;
   }
 }

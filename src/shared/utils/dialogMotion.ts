@@ -33,5 +33,17 @@ export function useDialogMotion(dialog: Readonly<Ref<HTMLDialogElement | null>>)
     void close()
   }
 
-  return { open, close, onCancel }
+  // 바깥(backdrop)은 target이 dialog 자신이다. 안쪽은 패널이 다 덮는다.
+  // 안에서 누르기 시작해 밖에서 떼도(글자 선택) click은 dialog로 오므로, 누르기 시작한 곳도 본다
+  let pressedOutside = false
+  const backdrop = {
+    pointerdown(event: Event) {
+      pressedOutside = event.target === dialog.value
+    },
+    click(event: Event) {
+      if (pressedOutside && event.target === dialog.value) void close()
+    },
+  }
+
+  return { open, close, onCancel, backdrop }
 }

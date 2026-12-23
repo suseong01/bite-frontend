@@ -40,11 +40,6 @@ watch(
 onMounted(() => {
   if (props.open) motion.open()
 })
-
-// 바깥(backdrop)을 누르면 target이 dialog 자신이다. 안쪽은 info-dialog__panel이 다 덮는다.
-function closeOnBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value) void motion.close()
-}
 </script>
 
 <template>
@@ -53,8 +48,8 @@ function closeOnBackdrop(event: MouseEvent) {
     class="info-dialog motion-dialog"
     :class="{ 'info-dialog--sheet': sheet }"
     :aria-label="title"
-    @click="closeOnBackdrop"
     @cancel="motion.onCancel"
+    v-on="motion.backdrop"
     @close="emit('close')"
   >
     <div v-memo="[currentPanelKey()]" class="info-dialog__panel">

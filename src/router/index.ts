@@ -5,6 +5,7 @@ import ExplorePage from '@/pages/ExplorePage.vue'
 import HomePage from '@/pages/HomePage.vue'
 import MainLayout from '@/pages/MainLayout.vue'
 import MyPage from '@/pages/MyPage.vue'
+import NotFoundPage from '@/pages/NotFoundPage.vue'
 import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import ReviewMapPage from '@/pages/ReviewMapPage.vue'
@@ -92,6 +93,8 @@ const router = createRouter({
           props: { follow: true },
           meta: { title: '팔로우', hideMobileHeader: true },
         },
+        // 위에 없는 주소
+        { path: ':pathMatch(.*)*', name: 'not-found', component: NotFoundPage, meta: { title: '찾을 수 없는 페이지' } },
       ],
     },
   ],

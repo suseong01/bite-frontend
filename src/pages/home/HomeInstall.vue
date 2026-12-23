@@ -1,27 +1,33 @@
 <script setup lang="ts">
-// S01 앱 설치 안내(모바일). 보드에 없어 사람이 맡긴 모양이다. 이미 설치했거나 닫은 지 30일이 안 됐으면 나오지 않는다.
+// S01 앱 설치 안내(모바일). 보드에 없어 사람이 맡긴 모양이다. 설치하지 않았으면 홈에 올 때마다 나온다.
 import { ref } from 'vue'
 
 import InfoDialog from '@/shared/components/InfoDialog.vue'
-import { dismissInstall, installMode, promptInstall } from '@/shared/utils/install'
+import { installMode, promptInstall } from '@/shared/utils/install'
 
 const guideOpen = ref(false)
+// 저장하지 않는다. 닫아도 홈에 다시 들어오면 보인다(사람이 정함)
+const closed = ref(false)
 
-function install() {
-  if (installMode.value === 'guide') guideOpen.value = true
-  else void promptInstall()
+async function install() {
+  if (installMode.value === 'guide') {
+    guideOpen.value = true
+    return
+  }
+  await promptInstall()
+  closed.value = true
 }
 </script>
 
 <template>
-  <section v-if="installMode" class="install" aria-label="앱 설치">
+  <section v-if="installMode && !closed" class="install" aria-label="앱 설치">
     <img class="install__icon" src="/favicon.svg" alt="" />
     <p class="install__text">
       <b>BITE를 앱으로 써 보세요</b>
       <span>홈 화면에서 바로 열려요</span>
     </p>
     <button type="button" class="install__button" @click="install">설치</button>
-    <button type="button" class="install__close" aria-label="앱 설치 안내 닫기" @click="dismissInstall">
+    <button type="button" class="install__close" aria-label="앱 설치 안내 닫기" @click="closed = true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
     </button>
 

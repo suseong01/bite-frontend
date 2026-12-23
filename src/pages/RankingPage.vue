@@ -103,7 +103,8 @@ function pickCategory(id: number) {
 watch(() => rankingRequests(filter, root.value), loadRanking, { deep: true })
 onMounted(async () => {
   await loadTree()
-  await loadRanking()
+  // 지역을 받으면 위의 watch가 랭킹을 부른다. 받지 못했을 때만 직접 부른다
+  if (!root.value) await loadRanking()
 })
 </script>
 

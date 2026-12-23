@@ -22,9 +22,11 @@ import {
   type WishMapStore,
   type WishSort,
 } from '@/domains/myp'
+import { scoreText } from '@/domains/store'
 import { ApiError } from '@/shared/api'
 import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import MapPin from '@/shared/components/MapPin.vue'
+import MapStackList from '@/shared/components/MapStackList.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
@@ -83,7 +85,8 @@ const { items, hasNext, loading, loadingMore, error, moreError } = stores
 
 const errorCode = computed(() => (error.value instanceof ApiError ? error.value.code : ''))
 const notFound = computed(() => missing.value || !validId.value || errorCode.value === 'WISH_LIST_NOT_FOUND')
-const loginRequired = computed(() => isAuthCode(errorCode.value))
+// 앱이 로그인 복구를 마친 뒤 화면을 띄우므로, 회원 정보가 없으면 API 응답을 기다리지 않고 바로 안내한다
+const loginRequired = computed(() => !auth.member || isAuthCode(errorCode.value))
 const header = computed(() =>
   props.all ? { name: '전체 저장', memo: null, storeCount: lists.data.value?.totalWishCount } : info.value,
 )
@@ -145,6 +148,27 @@ const markers = computed(() =>
     lat === null || lng === null ? [] : [{ id: storeId, lat, lng, label: name }],
   ),
 )
+
+// 같은 자리에 겹친 가게들. 핀이 포개져 고를 수 없어서 목록으로 보여 준다
+const stackIds = ref<(number | string)[]>([])
+const stackStores = computed(() =>
+  items.value
+    .filter((store) => stackIds.value.includes(store.storeId))
+    .map((store) => ({
+      storeId: store.storeId,
+      name: store.name,
+      score: scoreText(store.weightedScore),
+      category: store.categoryName,
+    })),
+)
+watch(selectedId, (id) => {
+  if (id !== null) stackIds.value = []
+})
+function onStackClick(ids: (number | string)[]) {
+  selectedId.value = null
+  stackIds.value = ids
+  if (sheet.value === 2) sheet.value = 1
+}
 
 const head = useTemplateRef<HTMLElement>('head')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -405,6 +429,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         explorable
         pin-tip
         fit
+        stacked
         :clustered="false"
         :center="SEOUL_CITY_HALL"
         :level="4"
@@ -412,11 +437,13 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         :selected-id="selectedId"
         :fit-padding="fitPadding"
         @pin-click="onPinClick"
+        @stack-click="onStackClick"
       >
         <template #pin="{ marker }">
           <MapPin :selected="marker.id === selectedId">{{ marker.label }}</MapPin>
         </template>
       </KakaoMap>
+      <MapStackList v-if="stackStores.length" class="saved-list__stack" :stores="stackStores" @close="stackIds = []" />
     </div>
 
     <WishManager
@@ -466,6 +493,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 }
 
 .saved-list {
+  position: relative; /* 목록 안의 숨은 글자(RatingStar)가 틀 밖으로 나가 페이지가 길어지지 않게 한다 */
   display: grid;
   grid-template: auto minmax(0, 1fr) / var(--size-saved-panel) minmax(0, 1fr);
   height: 100vh;
@@ -695,10 +723,18 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   height: 100%;
 }
 
+.saved-list__stack {
+  position: absolute;
+  bottom: var(--space-7);
+  left: 50%;
+  width: calc(100% - 2 * var(--space-5));
+  max-width: var(--size-dialog-width);
+  transform: translateX(-50%);
+}
+
 /* 모바일: 지도가 바탕이고 검색바는 위에, 목록은 아래 시트에 놓인다 */
 @media (max-width: 767px) {
   .saved-list {
-    position: relative;
     display: block;
     height: 100dvh;
     /* 하단 바 뒤까지 화면을 채운다 (AppLayout이 하단 바만큼 아래 여백을 둔다) */
@@ -845,6 +881,11 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   .saved-list__map {
     position: absolute;
     inset: 0;
+  }
+
+  /* 시트 바로 위 */
+  .saved-list__stack {
+    bottom: calc(100% - var(--sheet-top) + var(--space-4));
   }
 }
 
