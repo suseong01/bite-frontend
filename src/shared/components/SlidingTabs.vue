@@ -1,16 +1,17 @@
 <script setup lang="ts">
-// 밑줄이 고른 탭으로 미끄러지는 탭 줄 (S01 지역, S05 지역·음식 종류). 탭 버튼은 slot으로 넣는다.
-// 고른 탭은 aria-pressed="true"로 찾는다. 모바일은 알약형이라 밑줄이 없다.
+// 밑줄이 고른 탭으로 미끄러지는 탭 줄 (S01 지역, S04 상세 탭, S05 지역·음식 종류, S14 팔로우). 탭 버튼은 slot으로 넣는다.
+// 고른 탭은 aria-pressed 또는 aria-selected가 "true"인 것으로 찾는다. 밑줄 색은 --sliding-line-color로 바꾼다.
+// 모바일은 알약형이 많아 밑줄을 숨긴다. 모바일도 밑줄형이면 `mobile`을 켠다.
 import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-const props = defineProps<{ active: number }>()
+const props = defineProps<{ active: number | string; mobile?: boolean }>()
 
 const root = useTemplateRef<HTMLElement>('root')
 const line = ref<{ left: number; width: number } | null>(null)
 let observer: ResizeObserver | undefined
 
 function measure() {
-  const tab = root.value?.querySelector<HTMLElement>('[aria-pressed="true"]')
+  const tab = root.value?.querySelector<HTMLElement>('[aria-pressed="true"], [aria-selected="true"]')
   line.value = tab ? { left: tab.offsetLeft, width: tab.offsetWidth } : null
 }
 
@@ -33,6 +34,7 @@ onBeforeUnmount(() => observer?.disconnect())
     <span
       v-if="line"
       class="sliding-tabs__line"
+      :class="{ 'sliding-tabs__line--web': !mobile }"
       :style="{ transform: `translateX(${line.left}px) scaleX(${line.width})` }"
       aria-hidden="true"
     />
@@ -51,14 +53,14 @@ onBeforeUnmount(() => observer?.disconnect())
   left: 0;
   width: 1px;
   height: var(--size-tab-line);
-  background: var(--color-brand);
+  background: var(--sliding-line-color, var(--color-brand));
   transform-origin: left;
   transition: transform var(--duration-move) var(--ease-in-out);
   pointer-events: none;
 }
 
 @media (max-width: 767px) {
-  .sliding-tabs__line {
+  .sliding-tabs__line--web {
     display: none;
   }
 }

@@ -12,12 +12,14 @@ const pressed = ref(false)
   <button
     type="button"
     class="bookmark"
-    :class="{ 'bookmark--on': on, 'bookmark--pop': on && pressed }"
+    :class="{ 'bookmark--on': on }"
     aria-label="가게 저장"
     :aria-pressed="on"
     @click="pressed = true"
   >
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+    <svg :class="{ 'motion-pop': on && pressed }" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 3h12v18l-6-4.5L6 21z" />
+    </svg>
   </button>
 </template>
 
@@ -55,15 +57,5 @@ const pressed = ref(false)
 
 .bookmark--on svg {
   fill: currentcolor;
-}
-
-.bookmark--pop svg {
-  animation: bookmark-pop var(--duration-move) var(--ease-pop);
-}
-
-@keyframes bookmark-pop {
-  from {
-    transform: scale(var(--scale-pop));
-  }
 }
 </style>

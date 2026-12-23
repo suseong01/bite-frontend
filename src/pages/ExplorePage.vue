@@ -630,6 +630,16 @@ onMounted(async () => {
   background: var(--color-brand-gradient-end);
 }
 
+/* 웹: 고른 핀이 부드럽게 커진다 */
+@media (min-width: 768px) {
+  .pin__dot {
+    transition:
+      width var(--duration-hover) var(--ease-out),
+      height var(--duration-hover) var(--ease-out),
+      background-color var(--duration-hover) var(--ease-out);
+  }
+}
+
 .pin__label {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm);

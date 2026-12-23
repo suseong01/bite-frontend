@@ -98,6 +98,24 @@ svg {
   animation: motion-fade-out var(--duration-hover) var(--ease-in-out) forwards;
 }
 
+/* 저장 버튼 그림. 누른 순간에만 붙인다 */
+@keyframes motion-pop {
+  from {
+    transform: scale(var(--scale-pop));
+  }
+}
+
+.motion-pop {
+  animation: motion-pop var(--duration-move) var(--ease-pop);
+}
+
+@keyframes motion-grow {
+  from {
+    opacity: 0;
+    transform: scale(var(--scale-pop));
+  }
+}
+
 /* 웹에서만 쓰는 효과 */
 @media (min-width: 768px) {
   :where(a, button) {
@@ -115,6 +133,11 @@ svg {
 
   .motion-fade {
     animation: motion-fade var(--duration-dialog) var(--ease-out);
+  }
+
+  /* 방금 더한 항목 (S08 사진·메뉴) */
+  .motion-grow {
+    animation: motion-grow var(--duration-move) var(--ease-out);
   }
 
   /* 순서대로 떠오르기. 순서는 --motion-index로 넘긴다 */
