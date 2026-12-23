@@ -3,6 +3,8 @@
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
 import { computed, ref } from 'vue'
 
+import PhotoViewer from '@/shared/components/PhotoViewer.vue'
+
 import type { StoreDetailResponse } from '../types/store'
 
 const GRID_PHOTOS = 4
@@ -12,7 +14,9 @@ const props = defineProps<{
   /** 가게의 전체 리뷰 사진 장수 (API-STORE-006). 못 불러왔으면 null */
   totalCount: number | null
 }>()
+defineEmits<{ openAll: [] }>()
 
+const opened = ref<number | null>(null)
 const gridCount = computed(() => Math.min(props.photos.length, GRID_PHOTOS))
 const hasMore = computed(() => (props.totalCount ?? props.photos.length) > gridCount.value)
 const moreLabel = computed(() =>
@@ -33,17 +37,23 @@ function onScroll(event: Event) {
       :class="[`gallery__list--${gridCount}`, { 'gallery__list--more': hasMore }]"
       @scroll.passive="onScroll"
     >
-      <img
+      <button
         v-for="(photo, index) in photos"
         :key="photo.photoId"
-        :src="photo.url"
-        :alt="`리뷰 사진 ${index + 1}`"
-        class="gallery__photo"
-      />
-      <!-- TODO: 사진 모아보기 화면이 생기면 연결한다 (FUNC-STORE-017). 디자인이 없어 지금은 동작하지 않는다 -->
-      <button v-if="hasMore" type="button" class="gallery__more" disabled>{{ moreLabel }}</button>
+        type="button"
+        class="gallery__item"
+        :aria-label="`리뷰 사진 ${index + 1} 크게 보기`"
+        @click="opened = index"
+      >
+        <img :src="photo.url" alt="" />
+      </button>
+      <button v-if="hasMore" type="button" class="gallery__more" @click="$emit('openAll')">{{ moreLabel }}</button>
     </div>
-    <span class="gallery__counter">리뷰 사진 {{ current }} / {{ totalCount ?? photos.length }}</span>
+    <!-- 모바일은 장수 표시를 누르면 전체를 본다 -->
+    <button type="button" class="gallery__counter" aria-label="리뷰 사진 전체 보기" @click="$emit('openAll')">
+      리뷰 사진 {{ current }} / {{ totalCount ?? photos.length }}
+    </button>
+    <PhotoViewer v-if="opened !== null" :photos="photos" :start="opened" @close="opened = null" />
   </section>
 </template>
 
@@ -57,37 +67,47 @@ function onScroll(event: Event) {
   border-radius: var(--radius-lg);
 }
 
-.gallery__photo {
+.gallery__item {
   width: 100%;
   height: 100%;
+  min-width: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
   background: var(--color-surface-sub);
+  cursor: pointer;
+}
+
+.gallery__item img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
 /* 격자에는 4장까지만 보인다 */
-.gallery__photo:nth-of-type(n + 5) {
+.gallery__item:nth-of-type(n + 5) {
   display: none;
 }
 
-.gallery__list--1 .gallery__photo {
+.gallery__list--1 .gallery__item {
   grid-area: span 2 / span 4;
 }
 
-.gallery__list--2 .gallery__photo {
+.gallery__list--2 .gallery__item {
   grid-area: span 2 / span 2;
 }
 
-.gallery__list--3 .gallery__photo:first-of-type,
-.gallery__list--4 .gallery__photo:first-of-type {
+.gallery__list--3 .gallery__item:first-of-type,
+.gallery__list--4 .gallery__item:first-of-type {
   grid-area: span 2 / span 2;
 }
 
-.gallery__list--3 .gallery__photo:not(:first-of-type) {
+.gallery__list--3 .gallery__item:not(:first-of-type) {
   grid-column: span 2;
 }
 
 /* 4장이 전부면 마지막 사진이 남는 칸까지 채운다 */
-.gallery__list--4:not(.gallery__list--more) .gallery__photo:nth-of-type(4) {
+.gallery__list--4:not(.gallery__list--more) .gallery__item:nth-of-type(4) {
   grid-column: span 2;
 }
 
@@ -97,6 +117,11 @@ function onScroll(event: Event) {
   color: var(--color-text);
   font-size: var(--font-size-body-lg);
   font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.gallery__more:hover {
+  filter: var(--filter-hover);
 }
 
 .gallery__counter {
@@ -118,8 +143,8 @@ function onScroll(event: Event) {
     scrollbar-width: none;
   }
 
-  .gallery__photo,
-  .gallery__photo:nth-of-type(n + 5) {
+  .gallery__item,
+  .gallery__item:nth-of-type(n + 5) {
     display: block;
     flex: none;
     scroll-snap-align: start;
@@ -135,6 +160,7 @@ function onScroll(event: Event) {
     bottom: var(--space-4);
     display: block;
     padding: var(--space-1) var(--space-3);
+    border: 0;
     border-radius: var(--radius-full);
     background: var(--color-overlay);
     color: var(--color-text-inverse);

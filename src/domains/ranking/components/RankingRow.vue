@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // FUNC-RANKING-003 랭킹 순위 행 (API-RANKING-001 items[] 하나). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import BookmarkButton from '@/shared/components/BookmarkButton.vue'
+import PhotoViewer from '@/shared/components/PhotoViewer.vue'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { RankingItem } from '../types/ranking'
@@ -14,6 +15,7 @@ const MAX_PHOTOS = 5
 const props = defineProps<{ item: RankingItem; nationwide: boolean; wished: boolean; wishError?: string }>()
 defineEmits<{ wish: [] }>()
 
+const opened = ref<number | null>(null)
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
 const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
@@ -63,8 +65,24 @@ const meta = computed(() =>
     </div>
 
     <div v-if="photos.length" class="ranking-row__photos">
-      <img v-for="(url, index) in photos" :key="index" :src="url" alt="" class="ranking-row__photo" loading="lazy" />
+      <button
+        v-for="(url, index) in photos"
+        :key="index"
+        type="button"
+        class="ranking-row__photo"
+        :aria-label="`${store.name} 사진 ${index + 1} 크게 보기`"
+        @click="opened = index"
+      >
+        <img :src="url" alt="" loading="lazy" />
+      </button>
     </div>
+    <PhotoViewer
+      v-if="opened !== null"
+      :photos="photos.map((url) => ({ url }))"
+      :start="opened"
+      :credit="store.thumbnailSource === 'TOUR_API'"
+      @close="opened = null"
+    />
   </li>
 </template>
 
@@ -157,8 +175,17 @@ const meta = computed(() =>
   flex: none;
   width: var(--size-store-photo-width);
   height: var(--size-store-photo-height);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
   border-radius: var(--radius-store-photo);
   background: var(--color-surface-sub);
+  cursor: pointer;
+}
+
+.ranking-row__photo img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 

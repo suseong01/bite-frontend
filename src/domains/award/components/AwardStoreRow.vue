@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // FUNC-AWARD-002, FUNC-AWARD-003 선정 가게 행 (API-AWARD-003 items[] 하나). 가나다순이라 순위 번호가 없다.
 // 디자인 기준: 와이어프레임 `BITE 100 선정 · 웹`/`BITE 100 선정 · 모바일 웹`
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 
 import AwardBadge from '@/shared/components/AwardBadge.vue'
 import BookmarkButton from '@/shared/components/BookmarkButton.vue'
+import PhotoViewer from '@/shared/components/PhotoViewer.vue'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { AwardSelectionItem } from '../types/award'
@@ -21,6 +22,7 @@ const props = defineProps<{
 }>()
 defineEmits<{ wish: [] }>()
 
+const opened = ref(false)
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
 const statusLabel = computed(() =>
@@ -58,7 +60,22 @@ const meta = computed(() =>
         (리뷰 {{ store.reviewCount }}) · {{ meta }}
       </span>
       <span v-if="wishError" class="award-row__error" role="alert">{{ wishError }}</span>
-      <img v-if="store.thumbnailUrl" :src="store.thumbnailUrl" alt="" class="award-row__photo" loading="lazy" />
+      <button
+        v-if="store.thumbnailUrl"
+        type="button"
+        class="award-row__photo"
+        :aria-label="`${store.name} 사진 크게 보기`"
+        @click="opened = true"
+      >
+        <img :src="store.thumbnailUrl" alt="" loading="lazy" />
+      </button>
+      <PhotoViewer
+        v-if="opened && store.thumbnailUrl"
+        :photos="[{ url: store.thumbnailUrl }]"
+        :start="0"
+        :credit="store.thumbnailSource === 'TOUR_API'"
+        @close="opened = false"
+      />
     </div>
 
     <div class="award-row__side">
@@ -140,8 +157,17 @@ const meta = computed(() =>
   width: var(--size-award-photo-width);
   height: var(--size-award-photo-height);
   margin-top: var(--space-2);
+  padding: 0;
+  overflow: hidden;
+  border: 0;
   border-radius: var(--radius-sm);
   background: var(--color-surface-sub);
+  cursor: pointer;
+}
+
+.award-row__photo img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 

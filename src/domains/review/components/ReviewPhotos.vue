@@ -3,7 +3,7 @@
 // 사진 크기는 쓰는 카드가 --review-photo-size로 정한다.
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import PhotoViewer from './PhotoViewer.vue'
+import PhotoViewer from '@/shared/components/PhotoViewer.vue'
 
 defineProps<{ photos: { photoId: number; url: string }[]; arrows?: boolean }>()
 

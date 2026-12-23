@@ -33,6 +33,7 @@ import { handOver, type Verification } from './reviewWrite/verification'
 import { saveGuestStore } from './search/guestHistory'
 import { useReviewerFollows } from './storeDetail/reviewerFollows'
 import { useReviewList } from './storeDetail/reviewList'
+import StorePhotosDialog from './storeDetail/StorePhotosDialog.vue'
 import { useWishToggle, type WishState } from './storeDetail/wishToggle'
 
 const TABS = [
@@ -172,6 +173,8 @@ function isMine(review: StoreReviewItem): boolean {
   return review.mine || review.reviewer.memberId === auth.member?.memberId
 }
 
+const allPhotosOpen = ref(false)
+
 // 로그인하면 저장·내 리뷰 여부(my)만 새로 받는다. 화면은 비우지 않고, 실패하면 지금 화면을 그대로 둔다.
 async function refreshStore() {
   const current = seq
@@ -235,6 +238,7 @@ watch(
     tab.value = 'home'
     wish.reset()
     verifying.value = false
+    allPhotosOpen.value = false
     loadStore()
   },
   { immediate: true },
@@ -311,6 +315,7 @@ onBeforeUnmount(() => {
         class="store-detail__gallery"
         :photos="store.photos"
         :total-count="photoCount"
+        @open-all="allPhotosOpen = true"
       />
       <StoreCoverPhoto
         v-else-if="store.imageUrl"
@@ -462,6 +467,7 @@ onBeforeUnmount(() => {
         <p class="store-detail__source">주소·카테고리·전화·영업 상태는 공공데이터 음식점 정보 기준이에요.</p>
       </section>
 
+      <StorePhotosDialog v-if="allPhotosOpen" :store-id="storeId" @close="allPhotosOpen = false" />
       <LocationVerifyDialog :open="verifying" :store="store" @close="verifying = false" @verified="goToWrite" />
     </div>
   </div>
