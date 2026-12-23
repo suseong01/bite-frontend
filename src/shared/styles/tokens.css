@@ -169,6 +169,21 @@
   --color-google-yellow: #fbbc05;
   --color-google-green: #34a853;
 
+  /* 검색·검색 결과 화면 (S02, S03) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
+  --size-search-panel: 760px;
+  --size-shortcut-width: 168px;
+  --size-result-panel: 440px;
+  --size-panel-handle-width: 28px;
+  --size-panel-handle-height: 64px;
+  --size-result-photo-width: 150px;
+  --size-result-photo-height: 96px;
+  --size-explore-pin: 26px;
+  --size-explore-pin-selected: 34px;
+  /* 모바일 결과 시트의 위쪽 위치 3단계 (화면 높이 기준) */
+  --size-sheet-top-low: 76%;
+  --size-sheet-top-mid: 50%;
+  --size-sheet-top-full: 14%;
+
   /* 호버 */
   --filter-hover: brightness(0.94);
 
@@ -255,6 +270,9 @@
     --size-detail-map: 380px;
     --size-map-pin: 26px;
     --size-map-pin-lg: 32px;
+    --size-result-photo-height: 110px;
+    --size-explore-pin: 24px;
+    --size-explore-pin-selected: 30px;
     --size-award-card-badge: 32px;
     --font-size-card-badge-top: 4px;
     --font-size-card-badge-text: 6px;

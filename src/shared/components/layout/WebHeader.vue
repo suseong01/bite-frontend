@@ -1,9 +1,10 @@
 <script setup lang="ts">
-// 웹 상단 헤더: 검색바(S02로 이동)와 회원가입·로그인 버튼. 와이어프레임 `메인 · 웹` 헤더
+// 웹 상단 헤더: 검색바(S02로 이동, S02에서는 입력창)와 회원가입·로그인 버튼. 와이어프레임 `메인 · 웹` 헤더
 // 로그인하면 `actions` 슬롯(계정 표시)이 버튼 자리를 대신한다. shared는 도메인을 모르므로 pages가 넣어 준다.
 import { useRoute } from 'vue-router'
 
 import { headerSearchText } from './headerSearch'
+import SearchField from './SearchField.vue'
 
 const route = useRoute()
 </script>
@@ -11,7 +12,8 @@ const route = useRoute()
 <template>
   <header class="web-header">
     <div class="web-header__inner page-container">
-      <RouterLink to="/search" class="web-header__search">
+      <SearchField v-if="route.name === 'search'" />
+      <RouterLink v-else to="/search" class="web-header__search">
         <svg
           class="web-header__search-icon"
           viewBox="0 0 24 24"
@@ -25,7 +27,7 @@ const route = useRoute()
           <path d="M20 20l-3.5-3.5" />
         </svg>
         <span :class="{ 'web-header__search-text--filled': headerSearchText }">
-          {{ headerSearchText || '가게 이름, 지역, 메뉴로 검색' }}
+          {{ headerSearchText || '가게 이름으로 검색' }}
         </span>
       </RouterLink>
       <div class="web-header__actions">

@@ -1,10 +1,10 @@
 <script setup lang="ts">
 // FUNC-STORE-011 카카오 지도 기본 부품. 크기는 쓰는 쪽에서 정한다.
-// 핀 모양은 `pin` 슬롯으로 바꿀 수 있다. 클러스터·지도 이동 이벤트는 필요한 화면이 생길 때 추가한다.
+// 핀 모양은 `pin` 슬롯으로 바꿀 수 있다. 지도를 옮기며 가게를 찾는 화면은 `explorable`을 켠다.
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { ErrorState, SkeletonBlock } from '@/shared/components/state'
-import type { KakaoCustomOverlay, KakaoMapInstance, KakaoMaps } from '@/shared/types/kakaoMap'
+import type { KakaoClusterer, KakaoCustomOverlay, KakaoMapInstance, KakaoMaps } from '@/shared/types/kakaoMap'
 import { loadKakaoMap } from '@/shared/utils/kakaoMap'
 
 export interface MapMarker {
@@ -15,6 +15,14 @@ export interface MapMarker {
   label: string
 }
 
+/** 지금 보이는 범위. API-STORE-003의 요청 값과 같은 이름이다 */
+export interface MapBounds {
+  swLat: number
+  swLng: number
+  neLat: number
+  neLng: number
+}
+
 const props = withDefaults(
   defineProps<{
     center: { lat: number; lng: number }
@@ -23,9 +31,35 @@ const props = withDefaults(
     level?: number
     /** false면 끌기·확대를 막고 터치·휠이 페이지 스크롤로 넘어간다 */
     interactive?: boolean
+    /** 핀을 누를 수 있고, 겹친 핀은 숫자로 묶고, 크기가 바뀌어도 사용자가 옮긴 위치를 유지한다 */
+    explorable?: boolean
+    /** 다른 핀보다 위에 그릴 핀 */
+    selectedId?: number | string | null
   }>(),
-  { markers: () => [], level: 3, interactive: true },
+  { markers: () => [], level: 3, interactive: true, explorable: false, selectedId: null },
 )
+
+const emit = defineEmits<{
+  /** explorable 지도가 준비되거나 이동·확대가 끝났을 때 */
+  idle: [bounds: MapBounds]
+  pinClick: [id: number | string]
+}>()
+
+// 묶음의 모양. SDK가 요소의 style에 그대로 넣으므로 CSS 변수를 쓸 수 있다.
+const CLUSTER_STYLE = {
+  width: 'var(--control-height-button)',
+  height: 'var(--control-height-button)',
+  lineHeight: 'var(--control-height-button)',
+  borderRadius: 'var(--radius-full)',
+  background: 'var(--color-text)',
+  color: 'var(--color-text-inverse)',
+  boxShadow: 'var(--shadow-float)',
+  fontSize: 'var(--font-size-body)',
+  fontWeight: 'var(--font-weight-bold)',
+  textAlign: 'center',
+}
+// 가장 크게 확대하면 같은 건물의 가게도 낱개로 보인다.
+const CLUSTER_MIN_LEVEL = 2
 
 const canvas = ref<HTMLElement | null>(null)
 const pins = ref<HTMLElement[]>([])
@@ -33,15 +67,17 @@ const status = ref<'loading' | 'ready' | 'error'>('loading')
 
 let maps: KakaoMaps | null = null
 let map: KakaoMapInstance | null = null
-let overlays: KakaoCustomOverlay[] = []
+let clusterer: KakaoClusterer | null = null
+let overlays = new Map<string, KakaoCustomOverlay>()
 let observer: ResizeObserver | null = null
 let alive = true
 
 const centerPosition = (sdk: KakaoMaps) => new sdk.LatLng(props.center.lat, props.center.lng)
 
 function clearMarkers() {
+  clusterer?.clear()
   overlays.forEach((overlay) => overlay.setMap(null))
-  overlays = []
+  overlays = new Map()
 }
 
 function drawMarkers() {
@@ -54,11 +90,25 @@ function drawMarkers() {
       position: new maps.LatLng(marker.lat, marker.lng),
       content: element,
       xAnchor: 0.5,
-      yAnchor: 1,
+      yAnchor: props.explorable ? 0.5 : 1,
+      clickable: props.explorable,
     })
-    overlay.setMap(map)
-    overlays.push(overlay)
+    if (!clusterer) overlay.setMap(map)
+    overlays.set(String(marker.id), overlay)
   }
+  clusterer?.addMarkers([...overlays.values()])
+  raiseSelected()
+}
+
+function raiseSelected() {
+  overlays.forEach((overlay, id) => overlay.setZIndex(id === String(props.selectedId) ? 1 : 0))
+}
+
+function emitIdle() {
+  if (!alive || !map) return
+  const bounds = map.getBounds()
+  const [sw, ne] = [bounds.getSouthWest(), bounds.getNorthEast()]
+  emit('idle', { swLat: sw.getLat(), swLng: sw.getLng(), neLat: ne.getLat(), neLng: ne.getLng() })
 }
 
 async function init() {
@@ -71,11 +121,23 @@ async function init() {
     map.setDraggable(props.interactive)
     map.setZoomable(props.interactive)
     status.value = 'ready'
+    if (props.explorable) {
+      clusterer = new sdk.MarkerClusterer({
+        map,
+        averageCenter: true,
+        minLevel: CLUSTER_MIN_LEVEL,
+        calculator: [],
+        styles: [CLUSTER_STYLE],
+      })
+      sdk.event.addListener(map, 'idle', emitIdle)
+      emitIdle()
+    }
     drawMarkers()
     // 화면 폭이 바뀌어 지도 크기가 달라지면 다시 그리고 중심을 유지한다.
     observer = new ResizeObserver(() => {
+      const center = props.explorable && map ? map.getCenter() : centerPosition(sdk)
       map?.relayout()
-      map?.setCenter(centerPosition(sdk))
+      map?.setCenter(center)
     })
     observer.observe(canvas.value)
   } catch {
@@ -89,6 +151,13 @@ watch(
     if (maps) map?.setCenter(centerPosition(maps))
   },
 )
+
+watch(
+  () => props.level,
+  (level) => map?.setLevel(level),
+)
+
+watch(() => props.selectedId, raiseSelected)
 
 watch(
   () => props.markers,
@@ -115,16 +184,26 @@ onBeforeUnmount(() => {
     <SkeletonBlock v-if="status === 'loading'" class="kakao-map__cover" variant="rect" height="100%" />
     <div v-else-if="status === 'error'" class="kakao-map__cover kakao-map__error">
       <ErrorState message="지도를 불러오지 못했어요" @retry="init" />
+      <slot name="error-action" />
     </div>
 
     <!-- 안쪽 요소는 지도 위로 옮겨진다. 바깥 div는 Vue가 목록을 관리하도록 제자리에 남는다. -->
     <div hidden>
       <div v-for="marker in markers" :key="marker.id">
-        <div ref="pins" :data-marker-id="marker.id" role="img" :aria-label="marker.label">
+        <component
+          :is="explorable ? 'button' : 'div'"
+          ref="pins"
+          :data-marker-id="marker.id"
+          :type="explorable ? 'button' : undefined"
+          :role="explorable ? undefined : 'img'"
+          :aria-label="marker.label"
+          :class="{ 'kakao-map__pin-button': explorable }"
+          @click="explorable && emit('pinClick', marker.id)"
+        >
           <slot name="pin" :marker="marker">
             <span class="kakao-map__pin" />
           </slot>
-        </div>
+        </component>
       </div>
     </div>
   </div>
@@ -156,7 +235,16 @@ onBeforeUnmount(() => {
 .kakao-map__error {
   display: grid;
   place-content: center;
+  gap: var(--space-3);
   padding: var(--space-4);
+}
+
+.kakao-map__pin-button {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .kakao-map__pin {

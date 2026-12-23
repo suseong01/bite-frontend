@@ -1,4 +1,4 @@
-import type { StoreBadges } from '@/shared/types'
+import type { StoreBadges, StoreCard } from '@/shared/types'
 
 // API-STORE-005 가게 상세 응답
 export interface StoreDetailResponse {
@@ -56,3 +56,62 @@ export interface StoreListRequest {
   page?: number
   size?: number
 }
+
+// API-STORE-002
+export interface StoreSuggestion {
+  storeId: number
+  name: string
+  categoryName: string
+  regionName: string
+  areaName: string | null
+}
+
+// API-STORE-003
+export interface MapStoresRequest {
+  swLat: number
+  swLng: number
+  neLat: number
+  neLng: number
+  categoryId?: number
+  limit?: number
+}
+
+export interface MapStore {
+  storeId: number
+  name: string
+  lat: number
+  lng: number
+  categoryId: number
+  weightedScore: number | null
+  rankBadge: boolean
+}
+
+export interface MapStoresResponse {
+  items: MapStore[]
+  /** 개수 제한에 걸려 일부만 왔다 */
+  truncated: boolean
+}
+
+// API-STORE-004
+export type NearbyRadius = 500 | 1000 | 3000
+
+export interface NearbyStoresRequest {
+  lat: number
+  lng: number
+  radius: NearbyRadius
+  categoryId?: number
+  page?: number
+  size?: number
+}
+
+export type NearbyStore = StoreCard & { distanceM: number }
+
+// API-STORE-010
+export interface SearchHistory {
+  historyId: number
+  keyword: string
+  searchedAt: string
+}
+
+// API-STORE-013
+export type RecentView = StoreCard & { viewedAt: string }

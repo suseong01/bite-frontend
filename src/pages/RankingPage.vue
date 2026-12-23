@@ -44,6 +44,11 @@ const title = computed(() => (root.value ? buildTitle(filter, root.value, catego
 const items = computed(() => ranking.value?.items ?? [])
 // 필터가 아니라 받아 온 응답 기준이라 화면의 목록과 어긋나지 않는다.
 const nationwide = computed(() => ranking.value?.region.regionId === root.value?.regionId)
+// 지도(S03)에는 지역·음식 종류만 넘긴다. 동네 묶음은 여러 구라서 시도로 넘긴다.
+const mapQuery = computed(() => ({
+  ...(filter.sidoId !== root.value?.regionId && { regionId: filter.sidoId }),
+  ...(filter.categoryId !== ALL_CATEGORY_ID && { categoryId: filter.categoryId }),
+}))
 const shown = computed(() => visibleItems(items.value, expanded.value))
 
 function messageOf(error: unknown): string {
@@ -223,7 +228,7 @@ onMounted(async () => {
       </template>
     </main>
 
-    <RouterLink :to="{ name: 'explore' }" class="ranking-page__map">
+    <RouterLink :to="{ name: 'explore', query: mapQuery }" class="ranking-page__map">
       <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path d="M9 4l-6 2v14l6-2 6 2 6-2V4l-6 2z" />
         <path d="M9 4v14M15 6v14" />

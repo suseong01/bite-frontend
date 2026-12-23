@@ -82,6 +82,11 @@ export function scoreText(weightedScore: number | null): string {
   return weightedScore === null ? '-' : weightedScore.toFixed(2)
 }
 
+/** 내 주변 목록의 거리. "180m", 1km 이상은 "1.2km" (FUNC-STORE-007) */
+export function distanceText(meters: number): string {
+  return meters < 1000 ? `${Math.round(meters)}m` : `${(meters / 1000).toFixed(1)}km`
+}
+
 const STATUS_TEXT = { OPEN: '영업 중', SUSPENDED: '휴업 중', CLOSED: '폐업' } as const
 
 function statusText({ status, closedAt }: Pick<StoreDetailResponse, 'status' | 'closedAt'>): string {

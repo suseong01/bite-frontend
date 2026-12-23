@@ -1,12 +1,14 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import AwardPage from '@/pages/AwardPage.vue'
+import ExplorePage from '@/pages/ExplorePage.vue'
 import HomePage from '@/pages/HomePage.vue'
 import MainLayout from '@/pages/MainLayout.vue'
 import MyPage from '@/pages/MyPage.vue'
 import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
+import SearchPage from '@/pages/SearchPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
 
 declare module 'vue-router' {
@@ -14,6 +16,8 @@ declare module 'vue-router' {
     title?: string
     /** 모바일 상단 헤더 없이 화면이 맨 위부터 그려진다 */
     hideMobileHeader?: boolean
+    /** 웹 상단 헤더 없이 화면이 맨 위부터 그려진다 */
+    hideWebHeader?: boolean
   }
 }
 
@@ -30,10 +34,15 @@ const router = createRouter({
       component: MainLayout,
       children: [
         { path: '', name: 'home', component: HomePage, meta: { title: '홈' } }, // S01
-        { path: 'search', name: 'search', component: PlaceholderPage, meta: { title: '검색' } }, // S02
+        { path: 'search', name: 'search', component: SearchPage, meta: { title: '검색', hideMobileHeader: true } }, // S02
         { path: 'ranking', name: 'ranking', component: RankingPage, meta: { title: '랭킹' } }, // S05
         { path: 'award', name: 'award', component: AwardPage, meta: { title: 'BITE 100 선정' } }, // S06
-        { path: 'explore', name: 'explore', component: PlaceholderPage, meta: { title: '탐색' } }, // S03
+        {
+          path: 'explore', // S03
+          name: 'explore',
+          component: ExplorePage,
+          meta: { title: '탐색', hideMobileHeader: true, hideWebHeader: true },
+        },
         {
           path: 'stores/:storeId', // S04
           name: 'store-detail',
