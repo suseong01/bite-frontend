@@ -27,10 +27,10 @@ import InfoDialog from '@/shared/components/InfoDialog.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
-import { useStoreList } from './explore/useStoreList'
 import WishManager from './saved/WishManager.vue'
 import { isAuthCode, useAction } from './useAction'
 import { useLoad } from './useLoad'
+import { usePagedList } from './usePagedList'
 
 const SEOUL_CITY_HALL = { lat: 37.5663, lng: 126.9779 }
 const SEARCH_DELAY_MS = 300
@@ -63,14 +63,15 @@ const info = ref<Omit<WishListDetail, 'stores'> | null>(null)
 const missing = ref(false)
 const validId = computed(() => props.all || /^\d+$/.test(props.listId ?? ''))
 
-const stores = useStoreList<WishMapStore>(async (page, size) => {
+async function fetchPage(page: number, size: number) {
   const id = props.listId
   const query = { page, size, categoryId: categoryId.value ?? undefined, keyword: searched.value || undefined }
   if (props.all) return fetchWishes({ ...query, sort: sort.value })
   const { stores: found, ...header } = await fetchWishListDetail(Number(id), query)
   if (id === props.listId) info.value = header
   return found
-})
+}
+const stores = usePagedList<WishMapStore>(fetchPage, (store) => store.storeId)
 const { items, hasNext, loading, loadingMore, error, moreError } = stores
 
 const errorCode = computed(() => (error.value instanceof ApiError ? error.value.code : ''))
@@ -363,7 +364,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         class="saved-list__canvas"
         explorable
         fit
-        :cluster="false"
+        :clustered="false"
         :center="SEOUL_CITY_HALL"
         :level="4"
         :markers="markers"

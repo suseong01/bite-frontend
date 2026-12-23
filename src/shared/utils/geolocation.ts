@@ -1,4 +1,4 @@
-// FUNC-STORE-007 브라우저 위치. 요청에만 쓰고 저장하거나 주소에 넣지 않는다.
+// 브라우저 위치 (FUNC-STORE-007 내 주변, FUNC-REVIEW-011 위치 인증). 요청에만 쓰고 저장하거나 주소에 넣지 않는다.
 export interface Position {
   lat: number
   lng: number

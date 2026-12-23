@@ -13,22 +13,22 @@
 | 탭(밑줄형) | S05 랭킹, S06 BITE 100, S04 리뷰 정렬 | 평점 랭킹 / BITE 100 선정, 신뢰도순 / 최신순 | 활성(굵게 + 밑줄) / 비활성. S05 지역·음식 종류 탭은 웹은 밑줄형, 모바일은 알약형(선택 시 옅은 회색 배경). 상단 탭(평점 랭킹 / BITE 100 선정)은 `shared/components/RankingTabs.vue`로 구현 |
 | 필터 칩·선택 | S03, S05, S06 | 지역, 음식 종류, 특화, "내가 리뷰함" | 선택 / 미선택. S05에 구현(`RankingPage` 안, S03에서 쓸 때 추출). S06의 연도 알약은 `AwardPage`, 선정 카드는 `domains/award/components/AwardGroupCard.vue` |
 | 가게 카드 | S01, S03, S05, S06, 저장, 저장목록 지도 | 목록 행, 랭킹 행, 홈 카드 | 기본. 랭킹 행은 구현됨(`domains/ranking/components/RankingRow.vue`: 순위·평점·뱃지·북마크(동작 없음)·사진 최대 5장, 모바일은 카드). 휴업·폐업은 메타 줄에 글자로 표시. 선정 명단 행은 `domains/award/components/AwardStoreRow.vue`(순위 없음, 연속 선정, 사진 1장, 뱃지 1개) |
-| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). 홈 리뷰 띠 카드는 모양이 달라 `domains/review/components/LiveReviewCard.vue` |
+| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). S13의 내 리뷰 카드는 `domains/review/components/MyReviewCard.vue`(지도에서 보기·삭제, 숨김 표시, 수정은 동작 없음). 홈 리뷰 띠 카드는 모양이 달라 `domains/review/components/LiveReviewCard.vue` |
 | 수상·순위 뱃지 | S01, S04, S05, S06 | 순위("서울 Top 100 · 3위"), 미슐랭, 블루리본, BITE 100 | 기본. S04는 `StoreSummary` 안에 알약형으로, S05는 `RankingRow` 안에 원형으로 구현. S06은 `domains/award/components/AwardBadge.vue`(원형, 카드용·행용) |
 | 팝업 | S05 순위 기준, S06 선정 기준, S09 수정·탈퇴 | 어두운 배경 + 둥근 흰 창 + X 버튼(S05·S06은 뒷배경 흐림 `blurred`) | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 본문은 slot. S05·S06은 비어 있고 S09 수정·탈퇴 팝업이 채운다) |
-| 별점 표시 | S01, S04, S13, 리뷰 카드 | 숫자 + 별 | 기본. 구현됨(`shared/components/RatingStar.vue`). `RankingRow`는 아직 자체 별을 쓴다 |
-| 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전 / 입력됨 |
+| 별점 표시 | S01, S04, S13, 리뷰 카드 | 숫자 + 별 | 기본. 구현됨(`shared/components/RatingStar.vue`, 별 다섯 개는 `shared/components/StarRow.vue`). `RankingRow`는 아직 자체 별을 쓴다 |
+| 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전(빈 별, "-") / 입력됨. 구현됨(`domains/review/components/RatingInput.vue`: 누르기·끌기·화살표 키, 0.1 단위) |
 | 홈 컬렉션 카드 | S01 | BITE 100(큰 카드), 미슐랭, 블루리본, 신상 오픈 | 기본. 구현됨(`pages/home/HomeHero.vue`, 라멘 카드 포함) |
 | 테마·카테고리 타일 | S01 | 특화 카테고리, 테마 타일(오마카세·혼밥 등), 카테고리 아이콘 | 특화 카테고리만 홈 컬렉션 카드로 구현. 테마 카드는 빼기로 했고, 카테고리 아이콘은 보드에서 숨겨져 있어 만들지 않았다 |
-| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. `explorable`이면 핀 누르기·핀 묶기·보이는 범위 알림(S03). `fit`은 핀이 모두 보이게 맞추고 `cluster=false`는 묶지 않는다(저장목록 지도). SDK 로더는 `shared/utils/kakaoMap.ts`) |
-| 지도 툴팁 | S13 | 지역 핀 설명 | 열림 / 닫힘 |
-| 입력창 | S02, S08, S14 | 검색, 먹은 메뉴, 리뷰 내용, 팔로우 닉네임 검색 | 기본. 오류·비활성 미확인. 검색만 구현됨(`shared/components/layout/SearchField.vue`) |
+| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. `explorable`이면 핀 누르기·핀 묶기·보이는 범위 알림(S03). `clustered`를 끄면 핀을 묶지 않고, `popup` 슬롯으로 말풍선을 붙인다(S13). `fit`은 핀이 모두 보이게 맞춘다(저장목록 지도). SDK 로더는 `shared/utils/kakaoMap.ts`) |
+| 지도 툴팁 | S13 | 지역 묶음 설명, 가게 핀 설명 | 열림 / 닫힘. 구현됨(`pages/reviewMap/ReviewMapPanel.vue` 안) |
+| 입력창 | S02, S08, S14 | 검색, 먹은 메뉴, 리뷰 내용, 팔로우 닉네임 검색 | 기본. 오류·비활성 미확인. 검색(`shared/components/layout/SearchField.vue`), 먹은 메뉴(`domains/review/components/MenuInput.vue`)가 구현됨. 리뷰 내용은 `ReviewWritePage` 안에 있다 |
 | 버튼 | 모든 화면 | 주요(어두운 배경), 보조(테두리), 저장·리뷰 쓰기, "현재 위치로 인증", "리뷰 등록" | 기본. 비활성·로딩 미확인 |
-| 사진 그리드·사진 추가 | S04, S08 | 사진 전체 보기, 사진 추가 | 사진 없음 / 있음. S04 격자는 구현됨(`domains/store/components/StorePhotoGallery.vue`: 웹 격자 / 모바일 가로 넘김) |
-| 위치 인증 상태 박스 | 위치 인증, S08 | 인증 전 / 실패(거리 표시) / 인증됨 | 3가지 모두 보임 |
+| 사진 그리드·사진 추가 | S04, S08 | 사진 전체 보기, 사진 추가 | 사진 없음 / 있음. S04 격자는 구현됨(`domains/store/components/StorePhotoGallery.vue`: 웹 격자 / 모바일 가로 넘김). S08 사진 추가는 `domains/review/components/PhotoInput.vue`(고르면 바로 업로드, 빼기, "위치 확인" 표시) |
+| 위치 인증 상태 박스 | 위치 인증, S08 | 인증 전 / 실패(거리 표시) / 인증됨 | 3가지 모두 구현됨(`pages/reviewWrite/LocationVerifyDialog.vue`: 웹 가운데 창 / 모바일 아래 시트, 뒷배경 흐림) |
 | 빈 상태 안내(`EmptyState`) | S02, S05, S14, 저장 | 가운데 정렬(아이콘 + 문구 + 이동 링크, S14) / 한 줄 문구(`inline`, S02) | 빈 목록. S05 문구는 "조건에 맞는 랭킹이 아직 없어요"(보드에 없어 사람이 정함) |
 | 로딩 스켈레톤(`LoadingState`, `SkeletonBlock`) | 모든 화면 | 회색 틀을 화면 모양에 맞게 조합. 와이어프레임에 없어 사람이 정한 것 | 로딩 |
-| 오류 안내(`ErrorState`) | 모든 화면 | 옅은 빨간 박스(제목 선택 + API message + "다시 시도" 버튼). 기준은 위치 인증 실패 박스. 오류 강조색은 미정 | 오류 |
+| 오류 안내(`ErrorState`) | 모든 화면 | 옅은 빨간 박스(제목 선택 + API message + "다시 시도" 버튼). 기준은 위치 인증 실패 박스. 오류 글자색은 `--color-danger` | 오류 |
 | 최근 검색어·최근 본 가게 목록 | S02 | 최근 검색어(하나씩·전체 삭제), 최근 본 가게(가로 넘김) | 값 있음. 비어 있으면 구역을 숨긴다. 구현됨(`pages/SearchPage.vue`) |
 | 검색 결과 카드 | S03 | 웹 / 모바일 | 지도에서 고름, 휴업 중, 내 주변 거리. 구현됨(`domains/store/components/StoreResultCard.vue`) |
 | 필터 선택 창 | S03 | 정렬·지역·음식 종류·평점·리뷰 수 | 보드에 없어 사람이 정함. 구현됨(`pages/explore/FilterDialog.vue`, 틀은 `InfoDialog`) |
@@ -44,5 +44,5 @@
 | 토스트 | 저장, 전체 저장 지도 | 아래 가운데 알약 | 저장 해제·담기 알림. `pages/saved/WishManager.vue` 안에 있다 |
 
 ## 그 밖에 정해야 할 것
-- 로딩·오류·빈 상태 공통 부품은 `src/shared/components/state/`에 있다. 화면별 스켈레톤 모양은 각 화면 이슈에서 `SkeletonBlock`을 조합해 만든다. 오류 강조색(`--color-danger`)과 이동 링크 색(보드 `#0058CC`, 지금은 `--color-brand`)은 디자인 확정 후 채운다.
+- 로딩·오류·빈 상태 공통 부품은 `src/shared/components/state/`에 있다. 화면별 스켈레톤 모양은 각 화면 이슈에서 `SkeletonBlock`을 조합해 만든다. 이동 링크 색(보드 `#0058CC`, 지금은 `--color-brand`)은 디자인 확정 후 채운다.
 - 위 목록은 "후보"다. 처음부터 다 만들지 않고, 화면 이슈에서 두 번째로 쓰이는 시점에 추출한다.

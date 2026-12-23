@@ -3,14 +3,19 @@ import type { PageResponse } from '@/shared/types'
 
 import type {
   RatingStats,
+  ReviewMapCluster,
+  ReviewMapFilter,
+  ReviewMapPins,
+  ReviewMapPinsRequest,
+  ReviewMapSummary,
+  WishesRequest,
+  WishItem,
   WishList,
   WishListCreateRequest,
   WishListDetail,
   WishListDetailRequest,
   WishListsResponse,
   WishListUpdateRequest,
-  WishItem,
-  WishesRequest,
   WishMemoResponse,
   WishSaveResponse,
 } from '../types/myp'
@@ -73,4 +78,19 @@ export function addStoreToWishList(listId: number, storeId: number): Promise<nul
 // API-MYP-019 저장 목록에서 가게 빼기
 export function removeStoreFromWishList(listId: number, storeId: number): Promise<null> {
   return api.delete<null>(`/api/me/wish-lists/${listId}/stores/${storeId}`)
+}
+
+// API-MYP-009 내 리뷰 지도의 지역별 묶음
+export function fetchReviewMapClusters(params: ReviewMapFilter = {}) {
+  return api.get<{ items: ReviewMapCluster[] }>('/api/me/review-map/clusters', { params })
+}
+
+// API-MYP-010 내 리뷰 지도의 가게별 핀 (지역 또는 화면 범위)
+export function fetchReviewMapPins(params: ReviewMapPinsRequest) {
+  return api.get<ReviewMapPins>('/api/me/review-map/pins', { params })
+}
+
+// API-MYP-011 내 리뷰 지도의 평균 별점과 리뷰 수
+export function fetchReviewMapSummary(params: ReviewMapFilter & { regionId?: number } = {}) {
+  return api.get<ReviewMapSummary>('/api/me/review-map/summary', { params })
 }

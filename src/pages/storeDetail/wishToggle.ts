@@ -13,7 +13,7 @@ export interface WishState {
 export interface WishToggleDeps {
   /** 지금 보는 가게. 아직 불러오기 전이면 null */
   current: () => { storeId: number; my: WishState | null } | null
-  loggedIn: () => boolean
+  loggedIn: () => boolean | Promise<boolean>
   requireLogin: () => void
   /** 그사이 다른 가게로 옮겼으면 아무것도 하지 않아야 한다 */
   update: (storeId: number, state: WishState) => void
@@ -33,12 +33,12 @@ export function useWishToggle(deps: WishToggleDeps) {
   async function toggle() {
     const store = deps.current()
     if (!store || busy.value) return
-    if (!deps.loggedIn()) return deps.requireLogin()
 
     const { storeId, my } = store
     busy.value = true
     error.value = ''
     try {
+      if (!(await deps.loggedIn())) return deps.requireLogin()
       if (my?.wished && my.wishId !== null) {
         await deps.remove(my.wishId)
         deps.update(storeId, UNSAVED)

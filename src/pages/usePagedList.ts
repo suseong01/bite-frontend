@@ -1,22 +1,14 @@
-// 가게 목록(S03 결과, 저장 화면·저장목록): 조건을 바꾸면 처음부터, "더 보기"는 다음 페이지를 이어 붙인다.
+// S03 결과 목록, S13 내 리뷰 목록, 저장 화면·저장목록: 조건을 바꾸면 처음부터, "더 보기"는 다음 페이지를 이어 붙인다.
 import { ref, shallowRef } from 'vue'
 
-import type { PageResponse, StoreCard } from '@/shared/types'
+import type { PageResponse } from '@/shared/types'
 
-export const STORE_PAGE_SIZE = 20
+const PAGE_SIZE = 20
 
-/** distanceM은 내 주변 목록에만 있다 */
-export type StoreListItem = StoreCard & { distanceM?: number }
-
-type FetchPage<T> = (page: number, size: number) => Promise<PageResponse<T>>
-
-// 그사이 순서가 바뀌면 다음 페이지에 앞에서 본 가게가 다시 올 수 있다.
-export function appendStores<T extends { storeId: number }>(current: T[], next: T[]): T[] {
-  const seen = new Set(current.map((store) => store.storeId))
-  return [...current, ...next.filter((store) => !seen.has(store.storeId))]
-}
-
-export function useStoreList<T extends { storeId: number } = StoreListItem>(fetchPage: FetchPage<NoInfer<T>>) {
+export function usePagedList<T>(
+  fetchPage: (page: number, size: number) => Promise<PageResponse<T>>,
+  idOf: (item: T) => number,
+) {
   const items = shallowRef<T[]>([])
   const totalCount = ref(0)
   const hasNext = ref(false)
@@ -42,7 +34,7 @@ export function useStoreList<T extends { storeId: number } = StoreListItem>(fetc
       hasNext.value = false
     }
     try {
-      const data = await fetchPage(0, STORE_PAGE_SIZE)
+      const data = await fetchPage(0, PAGE_SIZE)
       if (current !== seq) return
       page = 0
       items.value = data.items
@@ -61,10 +53,12 @@ export function useStoreList<T extends { storeId: number } = StoreListItem>(fetc
     loadingMore.value = true
     moreError.value = null
     try {
-      const data = await fetchPage(page + 1, STORE_PAGE_SIZE)
+      const data = await fetchPage(page + 1, PAGE_SIZE)
       if (current !== seq) return
       page += 1
-      items.value = appendStores(items.value, data.items)
+      // 그사이 순서가 바뀌면 다음 페이지에 앞에서 본 항목이 다시 올 수 있다.
+      const seen = new Set(items.value.map(idOf))
+      items.value = [...items.value, ...data.items.filter((item) => !seen.has(idOf(item)))]
       hasNext.value = data.hasNext
     } catch (cause) {
       if (current === seq) moreError.value = cause

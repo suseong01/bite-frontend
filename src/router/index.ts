@@ -8,6 +8,8 @@ import MyPage from '@/pages/MyPage.vue'
 import OauthCallbackPage from '@/pages/OauthCallbackPage.vue'
 import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
+import ReviewMapPage from '@/pages/ReviewMapPage.vue'
+import ReviewWritePage from '@/pages/ReviewWritePage.vue'
 import SavedListPage from '@/pages/SavedListPage.vue'
 import SavedPage from '@/pages/SavedPage.vue'
 import SearchPage from '@/pages/SearchPage.vue'
@@ -52,7 +54,19 @@ const router = createRouter({
           props: true,
           meta: { title: '가게 상세', hideMobileHeader: true },
         },
-        { path: 'reviews', name: 'reviews', component: PlaceholderPage, meta: { title: '리뷰' } }, // S13
+        {
+          path: 'stores/:storeId/review', // S08
+          name: 'review-write',
+          component: ReviewWritePage,
+          props: true,
+          meta: { title: '리뷰 쓰기', hideMobileHeader: true },
+        },
+        {
+          path: 'reviews', // S13
+          name: 'reviews',
+          component: ReviewMapPage,
+          meta: { title: '리뷰', hideMobileHeader: true },
+        },
         { path: 'saved', name: 'saved', component: SavedPage, meta: { title: '저장', hideMobileHeader: true } },
         {
           path: 'saved/all',

@@ -17,6 +17,7 @@ export interface KakaoMapInstance {
   getCenter: () => KakaoLatLng
   getBounds: () => KakaoBounds
   setCenter: (position: KakaoLatLng) => void
+  getLevel: () => number
   setLevel: (level: number) => void
   setDraggable: (draggable: boolean) => void
   setZoomable: (zoomable: boolean) => void

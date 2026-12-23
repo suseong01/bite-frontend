@@ -11,10 +11,10 @@ import { fetchWishes, fetchWishLists, type WishItem, WishListCard, type WishSort
 import { ApiError } from '@/shared/api'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
-import { useStoreList } from './explore/useStoreList'
 import WishManager from './saved/WishManager.vue'
 import { isAuthCode } from './useAction'
 import { useLoad } from './useLoad'
+import { usePagedList } from './usePagedList'
 
 const SORTS: { value: WishSort; label: string }[] = [
   { value: 'createdAt,desc', label: '최근 저장순' },
@@ -27,8 +27,9 @@ const categories = useLoad(fetchCategories)
 
 const categoryId = ref<number | null>(null)
 const sort = ref<WishSort>('createdAt,desc')
-const wishes = useStoreList<WishItem>((page, size) =>
-  fetchWishes({ page, size, sort: sort.value, categoryId: categoryId.value ?? undefined }),
+const wishes = usePagedList<WishItem>(
+  (page, size) => fetchWishes({ page, size, sort: sort.value, categoryId: categoryId.value ?? undefined }),
+  (wish) => wish.wishId,
 )
 const { items, totalCount, hasNext, loading, loadingMore, error, moreError } = wishes
 
