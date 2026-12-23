@@ -351,6 +351,13 @@ onMounted(loadBoard)
     background: transparent;
   }
 
+  /* 회색 바탕에서는 웹의 옅은 파란색이 묻혀 진한 색을 쓴다 */
+  .year--on,
+  .year--on:hover {
+    background: var(--color-brand);
+    color: var(--color-text-inverse);
+  }
+
   .inner--body {
     width: 100%;
     max-width: none;
