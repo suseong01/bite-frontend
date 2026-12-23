@@ -65,6 +65,7 @@ onMounted(regions.load)
 }
 
 .home-page__sections {
+  position: relative; /* 소개 카드 그림자보다 위에 그린다 */
   display: flex;
   flex-direction: column;
   gap: var(--space-section);

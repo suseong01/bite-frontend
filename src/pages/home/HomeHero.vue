@@ -154,11 +154,15 @@ onMounted(() => {
 }
 
 .hero__track {
+  /* 가로 스크롤 줄은 넘친 그림자를 잘라 선처럼 보인다. 아래 여백을 더 주고 같은 만큼 당겨 자리는 그대로 둔다 */
+  --shadow-room: var(--space-8);
+
   display: flex;
   align-items: flex-start;
   gap: var(--size-collection-gap);
+  margin-bottom: calc(-1 * var(--shadow-room));
   overflow-x: auto;
-  padding: var(--space-10) var(--hero-edge) var(--space-9);
+  padding: var(--space-10) var(--hero-edge) calc(var(--space-9) + var(--shadow-room));
   cursor: grab;
   user-select: none;
   scrollbar-width: none;
@@ -275,7 +279,7 @@ onMounted(() => {
   }
 
   .hero__track {
-    padding: var(--space-6) var(--hero-edge) var(--space-5);
+    padding: var(--space-6) var(--hero-edge) calc(var(--space-5) + var(--shadow-room));
   }
 }
 </style>
