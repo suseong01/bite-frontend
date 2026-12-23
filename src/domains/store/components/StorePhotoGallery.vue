@@ -1,16 +1,22 @@
 <script setup lang="ts">
 // FUNC-STORE-008·017 가게 상세의 리뷰 사진. 웹은 격자(최대 4장 + 전체 보기 칸), 모바일은 가로 넘김(최대 10장).
+// 크게 볼 때는 전체 사진(API-STORE-006)을 이어 받아 끝까지 넘긴다.
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
-import { computed, ref } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 
 import PhotoViewer from '@/shared/components/PhotoViewer.vue'
 import { vDragScroll } from '@/shared/utils/dragScroll'
 
+import { fetchStorePhotos } from '../api/storeApi'
 import type { StoreDetailResponse } from '../types/store'
 
 const GRID_PHOTOS = 4
+const PAGE_SIZE = 50
+// 끝에 가까워지면 다음 사진을 미리 받는다
+const PRELOAD = 3
 
 const props = defineProps<{
+  storeId: string
   photos: StoreDetailResponse['photos']
   /** 가게의 전체 리뷰 사진 장수 (API-STORE-006). 못 불러왔으면 null */
   totalCount: number | null
@@ -18,6 +24,37 @@ const props = defineProps<{
 defineEmits<{ openAll: [] }>()
 
 const opened = ref<number | null>(null)
+// 가게 상세 응답의 사진(최대 10장) 뒤에 이어 붙일 나머지 사진
+const rest = shallowRef<{ photoId: number; url: string }[]>([])
+const viewerPhotos = computed(() => [...props.photos, ...rest.value])
+let nextPage = 0
+let hasNext = true
+let loading = false
+
+async function loadRest() {
+  if (loading || !hasNext || props.totalCount === viewerPhotos.value.length) return
+  loading = true
+  try {
+    const page = await fetchStorePhotos(props.storeId, { page: nextPage, size: PAGE_SIZE })
+    nextPage += 1
+    hasNext = page.hasNext
+    const seen = new Set(viewerPhotos.value.map((photo) => photo.photoId))
+    rest.value = [...rest.value, ...page.items.filter((photo) => !seen.has(photo.photoId))]
+  } catch {
+    // 받은 사진까지는 볼 수 있고, 끝쪽으로 넘기면 다시 시도한다
+  } finally {
+    loading = false
+  }
+}
+
+function open(index: number) {
+  opened.value = index
+  void loadRest()
+}
+function onMove(index: number) {
+  if (index >= viewerPhotos.value.length - PRELOAD) void loadRest()
+}
+
 const gridCount = computed(() => Math.min(props.photos.length, GRID_PHOTOS))
 const hasMore = computed(() => (props.totalCount ?? props.photos.length) > gridCount.value)
 const moreLabel = computed(() =>
@@ -45,7 +82,7 @@ function onScroll(event: Event) {
         type="button"
         class="gallery__item"
         :aria-label="`리뷰 사진 ${index + 1} 크게 보기`"
-        @click="opened = index"
+        @click="open(index)"
       >
         <img :src="photo.url" alt="" />
       </button>
@@ -55,7 +92,14 @@ function onScroll(event: Event) {
     <button type="button" class="gallery__counter" aria-label="리뷰 사진 전체 보기" @click="$emit('openAll')">
       리뷰 사진 {{ current }} / {{ totalCount ?? photos.length }}
     </button>
-    <PhotoViewer v-if="opened !== null" :photos="photos" :start="opened" @close="opened = null" />
+    <PhotoViewer
+      v-if="opened !== null"
+      :photos="viewerPhotos"
+      :start="opened"
+      :total="totalCount ?? undefined"
+      @move="onMove"
+      @close="opened = null"
+    />
   </section>
 </template>
 

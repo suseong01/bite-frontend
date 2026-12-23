@@ -317,6 +317,7 @@ onBeforeUnmount(() => {
         v-if="store.photos.length"
         :key="store.storeId"
         class="store-detail__gallery"
+        :store-id="storeId"
         :photos="store.photos"
         :total-count="photoCount"
         @open-all="allPhotosOpen = true"
