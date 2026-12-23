@@ -31,6 +31,8 @@ watch(
 )
 
 const groups = computed(() => filterGroups(shown.value, props.filter, props.regionRoot, props.categories))
+// 몇 개 안 되는 선택지는 한 줄에 하나씩, 많은 지역·음식 종류는 격자로 보여 준다
+const asList = computed(() => shown.value !== 'region' && shown.value !== 'category')
 const pending = computed(
   () =>
     (shown.value === 'region' && !props.regionRoot) || (shown.value === 'category' && props.categories.length === 0),
@@ -43,55 +45,100 @@ function pick(option: FilterOption) {
 </script>
 
 <template>
-  <InfoDialog :open="kind !== null" :title="FILTER_TITLE[shown]" @close="emit('close')">
-    <h2 class="filter-dialog__title">{{ FILTER_TITLE[shown] }}</h2>
+  <InfoDialog :open="kind !== null" :title="FILTER_TITLE[shown]" sheet @close="emit('close')">
     <ErrorState v-if="pending && error" :message="error" @retry="emit('retry')" />
     <LoadingState v-else-if="pending" />
-    <div v-for="group in groups" v-else :key="group.key" class="filter-dialog__group">
+    <div
+      v-for="group in groups"
+      v-else
+      :key="group.key"
+      :class="asList ? 'filter-dialog__list' : 'filter-dialog__grid'"
+    >
       <button
         v-for="option in group.options"
         :key="option.key"
         type="button"
-        class="filter-dialog__option"
-        :class="{ 'filter-dialog__option--on': option.on }"
+        :class="[asList ? 'filter-dialog__row' : 'filter-dialog__chip', { 'is-on': option.on }]"
         :aria-pressed="option.on"
         @click="pick(option)"
       >
         {{ option.label }}
+        <svg v-if="asList && option.on" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
       </button>
     </div>
   </InfoDialog>
 </template>
 
 <style scoped>
-.filter-dialog__title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
-.filter-dialog__group {
+.filter-dialog__list {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  flex-direction: column;
 }
 
-.filter-dialog__group + .filter-dialog__group {
-  padding-top: var(--space-5);
-  border-top: 1px solid var(--color-border-sub);
-}
-
-.filter-dialog__option {
-  height: var(--size-filter-pill-height);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-full);
-  background: var(--color-surface);
-  font-size: var(--font-size-body-sm);
+.filter-dialog__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--control-height-cta);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--font-size-title-sm);
   color: var(--color-text);
   cursor: pointer;
 }
 
-.filter-dialog__option--on {
+.filter-dialog__row + .filter-dialog__row {
+  border-top: 1px solid var(--color-border-sub);
+}
+
+.filter-dialog__row:hover,
+.filter-dialog__row.is-on {
+  color: var(--color-brand);
+}
+
+.filter-dialog__row.is-on {
+  font-weight: var(--font-weight-bold);
+}
+
+.filter-dialog__row svg {
+  width: var(--icon-size-rail);
+  height: var(--icon-size-rail);
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.filter-dialog__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.filter-dialog__grid + .filter-dialog__grid {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--color-border-sub);
+}
+
+.filter-dialog__chip {
+  min-height: var(--control-height-button);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  font-size: var(--font-size-body);
+  color: var(--color-text);
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.filter-dialog__chip:hover {
+  background: var(--color-surface-sub);
+}
+
+.filter-dialog__chip.is-on {
   border-color: var(--color-text);
   background: var(--color-text);
   font-weight: var(--font-weight-bold);

@@ -34,7 +34,6 @@ function confirm() {
 
 <template>
   <InfoDialog :open="open" title="탈퇴하기" @close="emit('close')">
-    <h2 class="dialog-title">탈퇴하기</h2>
     <p class="dialog-form__message">탈퇴하면 되돌릴 수 없어요. 작성한 리뷰와 팔로우 정보는 더 이상 보이지 않아요.</p>
     <form v-if="hasPassword" class="dialog-form" @submit.prevent="confirm">
       <input
@@ -45,7 +44,7 @@ function confirm() {
         aria-label="비밀번호"
         placeholder="비밀번호"
       />
-      <button type="submit" class="dialog-form__button dialog-form__button--primary" :disabled="submit.state.busy">
+      <button type="submit" class="dialog-form__button dialog-form__button--danger" :disabled="submit.state.busy">
         탈퇴하기
       </button>
       <p v-if="submit.state.message" class="dialog-form__message dialog-form__message--error" role="alert">

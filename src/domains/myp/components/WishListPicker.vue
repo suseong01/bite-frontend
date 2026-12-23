@@ -11,7 +11,6 @@ const emit = defineEmits<{ pick: [list: WishListSummary]; create: []; retry: [] 
 </script>
 
 <template>
-  <h2 class="wish-title">목록에 담기</h2>
   <LoadingState v-if="loading && !lists" />
   <ErrorState v-else-if="loadError" :message="loadError" @retry="emit('retry')" />
   <template v-else-if="lists && !lists.length">

@@ -23,7 +23,7 @@ import {
   type WishSort,
 } from '@/domains/myp'
 import { ApiError } from '@/shared/api'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
+import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import MapPin from '@/shared/components/MapPin.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
@@ -446,22 +446,16 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
       @delete="destroy"
       @close="editOpen = false"
     />
-    <InfoDialog :open="removing !== null" title="가게 빼기" @close="removing = null">
-      <h2 class="confirm__title">이 목록에서 뺄까요?</h2>
-      <p class="confirm__name">{{ removing?.name }}</p>
-      <p v-if="removal.error.value" class="confirm__error" role="alert">{{ removal.error.value }}</p>
-      <div class="confirm__row">
-        <button type="button" class="confirm__button" @click="removing = null">취소</button>
-        <button
-          type="button"
-          class="confirm__button confirm__button--primary"
-          :disabled="removal.busy.value"
-          @click="remove"
-        >
-          빼기
-        </button>
-      </div>
-    </InfoDialog>
+    <ConfirmDialog
+      :open="removing !== null"
+      title="이 목록에서 뺄까요?"
+      :description="removing?.name"
+      confirm-label="빼기"
+      :busy="removal.busy.value"
+      :error="removal.error.value"
+      @close="removing = null"
+      @confirm="remove"
+    />
   </div>
 </template>
 
@@ -698,44 +692,6 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 .saved-list__canvas {
   width: 100%;
   height: 100%;
-}
-
-.confirm__title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
-.confirm__name {
-  margin: 0;
-}
-
-.confirm__error {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-sm);
-  background: var(--color-danger-soft);
-  font-size: var(--font-size-body-sm);
-}
-
-.confirm__row {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
-
-.confirm__button {
-  height: var(--control-height-field);
-  padding: 0 var(--space-6);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sub);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-
-.confirm__button--primary {
-  background: var(--color-text);
-  color: var(--color-text-inverse);
 }
 
 /* 모바일: 지도가 바탕이고 검색바는 위에, 목록은 아래 시트에 놓인다 */

@@ -15,7 +15,7 @@ import {
   fetchStoreSuggestions,
 } from '@/domains/store'
 import { ApiError } from '@/shared/api'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
+import ConfirmDialog from '@/shared/components/ConfirmDialog.vue'
 import { searchInput, searchResultLocation } from '@/shared/components/layout/headerSearch'
 import SearchField from '@/shared/components/layout/SearchField.vue'
 import { EmptyState, ErrorState, LoadingState } from '@/shared/components/state'
@@ -292,20 +292,14 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <InfoDialog :open="confirmOpen" title="최근 검색어 전체 삭제" @close="confirmOpen = false">
-      <p class="confirm__message">최근 검색어를 모두 삭제할까요?</p>
-      <div class="confirm__actions">
-        <button type="button" class="confirm__button" @click="confirmOpen = false">취소</button>
-        <button
-          type="button"
-          class="confirm__button confirm__button--primary"
-          :disabled="deletingAll"
-          @click="removeAllKeywords"
-        >
-          삭제
-        </button>
-      </div>
-    </InfoDialog>
+    <ConfirmDialog
+      :open="confirmOpen"
+      title="최근 검색어를 모두 삭제할까요?"
+      confirm-label="삭제"
+      :busy="deletingAll"
+      @close="confirmOpen = false"
+      @confirm="removeAllKeywords"
+    />
   </div>
 </template>
 
@@ -542,32 +536,6 @@ onBeforeUnmount(() => {
 }
 
 /* 전체 삭제 확인 */
-.confirm__message {
-  margin: 0;
-  font-size: var(--font-size-title-sm);
-  text-align: center;
-}
-
-.confirm__actions {
-  display: flex;
-  gap: var(--space-3);
-}
-
-.confirm__button {
-  flex: 1;
-  height: var(--control-height-field);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-sub);
-  font-weight: var(--font-weight-bold);
-  cursor: pointer;
-}
-
-.confirm__button--primary {
-  background: var(--color-text);
-  color: var(--color-text-inverse);
-}
-
 @media (max-width: 767px) {
   .search-page {
     min-height: 100dvh;
