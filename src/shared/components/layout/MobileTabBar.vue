@@ -8,6 +8,13 @@ import { isNavActive, navItems } from './navItems'
 
 const route = useRoute()
 const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item, route.path)))
+
+// 지금 보고 있는 메뉴를 다시 누르면 맨 위로 올라간다
+function onTap(to: string) {
+  if (route.path !== to) return
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  window.scrollTo({ top: 0, behavior: still ? 'instant' : 'smooth' })
+}
 </script>
 
 <template>
@@ -26,6 +33,7 @@ const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item
         class="tab-bar__item"
         :class="{ 'tab-bar__item--active': isNavActive(item, route.path) }"
         :aria-current="isNavActive(item, route.path) ? 'page' : undefined"
+        @click="onTap(item.to)"
       >
         <span class="tab-bar__icon"><NavIcon :paths="item.iconPaths" /></span>
         <span>{{ item.label }}</span>
