@@ -5,12 +5,14 @@
 import { onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { useDialogMotion } from '@/shared/utils/dialogMotion'
+import { useSheetDismiss } from '@/shared/utils/sheetDismiss'
 
 const props = defineProps<{ open: boolean; title: string; sheet?: boolean; hideTitle?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const motion = useDialogMotion(dialog)
+const dismiss = useSheetDismiss(dialog, motion.close)
 
 // 화면이 닫으면서 본문까지 비우는 경우가 많아, 닫기 효과가 끝날 때까지 마지막 제목과 본문을 그대로 둔다 (v-memo)
 const closing = ref(false)
@@ -56,14 +58,16 @@ function closeOnBackdrop(event: MouseEvent) {
     @close="emit('close')"
   >
     <div v-memo="[currentPanelKey()]" class="info-dialog__panel">
-      <span v-if="sheet" class="info-dialog__handle" aria-hidden="true" />
-      <div class="info-dialog__head">
-        <h2 v-if="!hideTitle" class="info-dialog__title">
-          <slot name="title">{{ title }}</slot>
-        </h2>
-        <button type="button" class="info-dialog__close" aria-label="닫기" @click="motion.close()">
-          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
+      <div class="info-dialog__top" v-on="sheet ? dismiss : {}">
+        <span v-if="sheet" class="info-dialog__handle" aria-hidden="true" />
+        <div class="info-dialog__head">
+          <h2 v-if="!hideTitle" class="info-dialog__title">
+            <slot name="title">{{ title }}</slot>
+          </h2>
+          <button type="button" class="info-dialog__close" aria-label="닫기" @click="motion.close()">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
       </div>
       <div v-if="$slots.default" class="info-dialog__body">
         <slot />
@@ -99,13 +103,16 @@ function closeOnBackdrop(event: MouseEvent) {
   max-height: calc(100dvh - 2 * var(--space-7));
 }
 
+.info-dialog__top {
+  flex: none;
+}
+
 .info-dialog__handle {
   display: none;
 }
 
 .info-dialog__head {
   display: flex;
-  flex: none;
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-5) var(--space-5) var(--space-3) var(--space-7);
@@ -174,13 +181,17 @@ function closeOnBackdrop(event: MouseEvent) {
     border-radius: var(--radius-section) var(--radius-section) 0 0;
   }
 
+  /* 이 줄을 끌어내려 닫는다 (shared/utils/sheetDismiss.ts) */
+  .info-dialog--sheet .info-dialog__top {
+    touch-action: none;
+    user-select: none;
+  }
+
   .info-dialog--sheet .info-dialog__handle {
     display: block;
-    flex: none;
-    align-self: center;
     width: var(--control-height-button);
     height: var(--space-1);
-    margin-top: var(--space-4);
+    margin: var(--space-4) auto 0;
     border-radius: var(--radius-full);
     background: var(--color-border);
   }

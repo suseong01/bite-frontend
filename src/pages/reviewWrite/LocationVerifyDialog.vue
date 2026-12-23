@@ -9,6 +9,7 @@ import { distanceText, metaLine, type StoreDetailResponse } from '@/domains/stor
 import { ApiError } from '@/shared/api'
 import { useDialogMotion } from '@/shared/utils/dialogMotion'
 import { currentPosition, LocationError } from '@/shared/utils/geolocation'
+import { useSheetDismiss } from '@/shared/utils/sheetDismiss'
 
 import { distanceMeters, isNearStore, type Verification } from './verification'
 
@@ -29,6 +30,7 @@ const PHOTO_MESSAGE =
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const motion = useDialogMotion(dialog)
+const dismiss = useSheetDismiss(dialog, motion.close)
 const input = useTemplateRef<HTMLInputElement>('input')
 
 const checking = ref<'here' | 'photo' | null>(null)
@@ -123,8 +125,8 @@ function closeOnBackdrop(event: MouseEvent) {
     @close="onClose"
   >
     <div class="verify__panel">
-      <span class="verify__handle" aria-hidden="true" />
-      <div class="verify__head">
+      <span class="verify__handle" aria-hidden="true" v-on="dismiss" />
+      <div class="verify__head" v-on="dismiss">
         <div class="verify__heading">
           <h2 id="verify-title" class="verify__title">리뷰를 쓰기 전에 위치를 확인할게요</h2>
           <span class="verify__store">{{ store.name }} · {{ metaLine(store) }}</span>
@@ -393,7 +395,14 @@ function closeOnBackdrop(event: MouseEvent) {
   }
 
   .verify__panel {
-    padding: var(--space-4) var(--space-6) var(--space-8);
+    padding: var(--space-4) var(--space-6) calc(var(--space-7) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 끌어내려 닫는다 (shared/utils/sheetDismiss.ts) */
+  .verify__handle,
+  .verify__head {
+    touch-action: none;
+    user-select: none;
   }
 
   .verify__handle {
