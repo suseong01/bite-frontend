@@ -650,7 +650,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   height: var(--size-map-pin);
   border: 3px solid var(--color-surface);
   border-radius: var(--radius-full);
-  background: var(--color-text);
+  background: var(--color-brand);
   box-shadow: var(--shadow-float);
   color: var(--color-text-inverse);
 }
@@ -664,7 +664,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
 .pin--selected .pin__dot {
   width: var(--size-map-pin-lg);
   height: var(--size-map-pin-lg);
-  background: var(--color-brand);
+  background: var(--color-brand-gradient-end);
 }
 
 .pin__label {

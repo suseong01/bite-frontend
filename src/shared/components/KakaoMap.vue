@@ -76,7 +76,7 @@ const CLUSTER_STYLE = {
   height: 'var(--control-height-button)',
   lineHeight: 'var(--control-height-button)',
   borderRadius: 'var(--radius-full)',
-  background: 'var(--color-text)',
+  background: 'var(--color-brand)',
   color: 'var(--color-text-inverse)',
   boxShadow: 'var(--shadow-float)',
   fontSize: 'var(--font-size-body)',
