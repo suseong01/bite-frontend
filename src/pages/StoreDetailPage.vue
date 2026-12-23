@@ -367,12 +367,12 @@ onBeforeUnmount(() => {
           </button>
         </div>
         <LoadingState v-if="reviewsLoading">
-          <SkeletonBlock v-for="n in 3" :key="n" variant="rect" height="var(--size-review-photo)" />
+          <SkeletonBlock v-for="n in 3" :key="n" variant="rect" height="var(--size-detail-map-preview)" />
         </LoadingState>
         <ErrorState v-else-if="reviewsError" :message="reviewsError" @retry="reviews.reload" />
         <EmptyState v-else-if="!reviewItems.length" message="첫 리뷰를 남겨 보세요" />
         <template v-else>
-          <div>
+          <div class="reviews__list">
             <ReviewCard v-for="review in reviewItems" :key="review.reviewId" :review="review" />
           </div>
           <ErrorState v-if="reviewsMoreError" :message="reviewsMoreError" @retry="reviews.loadMore" />
@@ -607,6 +607,7 @@ onBeforeUnmount(() => {
 .home__review-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
   gap: var(--space-5);
 }
 
@@ -635,6 +636,13 @@ onBeforeUnmount(() => {
 .reviews__sorts {
   display: flex;
   gap: var(--space-3);
+}
+
+.reviews__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--space-4);
 }
 
 .chip {
@@ -812,6 +820,10 @@ onBeforeUnmount(() => {
 
   .reviews__sorts {
     gap: var(--space-2);
+  }
+
+  .reviews__list {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .chip {

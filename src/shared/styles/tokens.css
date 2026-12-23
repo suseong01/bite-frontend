@@ -127,7 +127,6 @@
   /* 가게 상세 화면 (S04) 크기. 웹 기본값이고 모바일은 아래 미디어 쿼리에서 바꾼다 */
   --size-detail-photo-row: 200px;
   --size-detail-hero-height: 260px;
-  --size-review-photo: 200px;
   --size-review-thumb: 72px;
   --size-avatar: 64px;
   --size-avatar-sm: 56px;
@@ -305,7 +304,6 @@
     --size-store-photo-width: 112px;
     --size-store-photo-height: 76px;
     --radius-store-photo: 8px;
-    --size-review-photo: 140px;
     --size-review-thumb: 64px;
     --size-avatar: 52px;
     --size-avatar-sm: 36px;

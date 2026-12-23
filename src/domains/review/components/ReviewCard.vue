@@ -7,6 +7,8 @@ import RatingStar from '@/shared/components/RatingStar.vue'
 import type { ReviewCard } from '@/shared/types'
 import { formatDate } from '@/shared/utils/date'
 
+import ReviewText from './ReviewText.vue'
+
 const props = defineProps<{ review: ReviewCard; compact?: boolean }>()
 
 const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrder - b.sortOrder))
@@ -35,29 +37,27 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
       <span class="review-card__date">{{ formatDate(review.createdAt) }}</span>
     </div>
 
-    <p v-if="compact" class="review-card__content">{{ review.content }}</p>
-
-    <div v-if="photos.length" class="review-card__photos">
-      <img
-        v-for="photo in photos"
-        :key="photo.photoId"
-        :src="photo.url"
-        alt="리뷰 사진"
-        class="review-card__photo"
-        loading="lazy"
-      />
+    <div class="review-card__body">
+      <ReviewText class="review-card__content" :content="review.content" />
+      <div v-if="photos.length" class="review-card__photos">
+        <img
+          v-for="photo in photos"
+          :key="photo.photoId"
+          :src="photo.url"
+          alt="리뷰 사진"
+          class="review-card__photo"
+          loading="lazy"
+        />
+      </div>
     </div>
 
-    <template v-if="!compact">
-      <span v-if="review.menus.length" class="review-card__menus">
+    <div v-if="!compact" class="review-card__foot">
+      <span v-if="review.menus.length" class="review-card__menus" :title="review.menus.join(' · ')">
         먹은 메뉴 <b>{{ review.menus.join(' · ') }}</b>
       </span>
-      <p class="review-card__content">{{ review.content }}</p>
-      <div>
-        <!-- TODO: 로그인 화면이 생기면 API-MYP-007·008에 연결한다 -->
-        <button type="button" class="review-card__bookmark" disabled>리뷰 북마크</button>
-      </div>
-    </template>
+      <!-- TODO: 로그인 화면이 생기면 API-MYP-007·008에 연결한다 -->
+      <button type="button" class="review-card__bookmark" disabled>리뷰 북마크</button>
+    </div>
   </article>
 </template>
 
@@ -67,16 +67,16 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-7) 0;
-  border-bottom: 1px solid var(--color-border-sub);
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
 }
 
 .review-card--compact {
   gap: var(--space-3);
   padding: var(--space-5);
-  border-bottom: 0;
-  border-radius: var(--radius-md);
-  background: var(--color-surface-mute);
 }
 
 .review-card__reviewer {
@@ -128,6 +128,13 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   font-size: var(--font-size-title-sm);
 }
 
+.review-card__nickname,
+.review-card__expert {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
 .review-card__expert {
   font-size: var(--font-size-body);
   color: var(--color-text-sub);
@@ -152,17 +159,31 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   color: var(--color-text-sub);
 }
 
+/* 글 3줄과 사진을 나란히 둔다. 사진이 없어도 높이가 같다 */
+.review-card__body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: var(--size-my-review-photo);
+}
+
+.review-card--compact .review-card__body {
+  min-height: var(--size-review-thumb);
+}
+
 .review-card__photos {
   display: flex;
+  flex: none;
   gap: var(--space-3);
+  max-width: 40%;
   overflow-x: auto;
   scrollbar-width: none;
 }
 
 .review-card__photo {
   flex: none;
-  width: var(--size-review-photo);
-  height: var(--size-review-photo);
+  width: var(--size-my-review-photo);
+  height: var(--size-my-review-photo);
   border-radius: var(--radius-sm);
   background: var(--color-surface-sub);
   object-fit: cover;
@@ -173,9 +194,23 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
   height: var(--size-review-thumb);
 }
 
+.review-card__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
 .review-card__menus {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--font-size-body);
   color: var(--color-text-sub);
+}
+
+.review-card:has([aria-expanded='true']) .review-card__menus {
+  white-space: normal;
 }
 
 .review-card__menus b {
@@ -184,11 +219,10 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
 }
 
 .review-card__content {
-  margin: 0;
+  flex: 1;
   font-size: var(--font-size-body-lg);
   line-height: 1.65;
   white-space: pre-line;
-  overflow-wrap: anywhere;
 }
 
 .review-card--compact .review-card__content {
@@ -196,6 +230,8 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
 }
 
 .review-card__bookmark {
+  flex: none;
+  margin-left: auto;
   padding: var(--space-3) 0;
   border: 0;
   background: transparent;
@@ -205,7 +241,7 @@ const photos = computed(() => [...props.review.photos].sort((a, b) => a.sortOrde
 
 @media (max-width: 767px) {
   .review-card {
-    padding: var(--space-6) 0;
+    padding: var(--space-5);
   }
 
   .review-card--compact {

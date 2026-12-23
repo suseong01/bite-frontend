@@ -79,10 +79,9 @@ onBeforeUnmount(() => {
           class="live__list"
           :class="{ 'live__list--copy': copy > 1 }"
           :aria-hidden="copy > 1 || undefined"
-          :inert="copy > 1"
         >
           <li v-for="review in reviews" :key="review.reviewId" class="live__item">
-            <LiveReviewCard :review="review" :now="now" />
+            <LiveReviewCard :review="review" :now="now" :duplicate="copy > 1" />
           </li>
         </ul>
       </div>
@@ -127,6 +126,7 @@ onBeforeUnmount(() => {
 
 .live__list {
   display: flex;
+  align-items: flex-start;
   margin: 0;
   padding: var(--space-1) 0;
   list-style: none;
@@ -159,7 +159,8 @@ onBeforeUnmount(() => {
 
 .live__window--moving:hover .live__belt,
 .live__window--moving:focus-within .live__belt,
-.live__window--moving:active .live__belt {
+.live__window--moving:active .live__belt,
+.live__window--moving:has([aria-expanded='true']) .live__belt {
   animation-play-state: paused;
 }
 
