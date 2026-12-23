@@ -1,4 +1,5 @@
-export { fetchLiveReviews, fetchReviewFeed, fetchStoreReviews } from './api/reviewApi'
+export { deleteReview, fetchLiveReviews, fetchMyReviews, fetchReviewFeed, fetchStoreReviews } from './api/reviewApi'
 export { default as LiveReviewCard } from './components/LiveReviewCard.vue'
+export { default as MyReviewCard } from './components/MyReviewCard.vue'
 export { default as ReviewCard } from './components/ReviewCard.vue'
-export type { StoreReviewItem, StoreReviewSort } from './types/review'
+export type { MyReviewItem, MyReviewSort, StoreReviewItem, StoreReviewSort } from './types/review'

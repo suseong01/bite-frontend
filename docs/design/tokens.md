@@ -253,3 +253,24 @@
 | `--size-rating-chart` | 180px | 150px | 별점 분포 그래프 높이 |
 
 - 비교 문구 배경(`#FBEDEA`)은 `--color-danger-soft`, "수정" 버튼 색(`#F3F4F6`)은 `--color-surface-sub`, 보드의 강조색(`#0070FF`)은 `--color-brand`를 쓴다.
+
+## 내 리뷰 지도 화면(S13) 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `내 리뷰 지도 · 웹`, `내 리뷰 지도 · 모바일 웹` 보드(버전 `1797985182-3436`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-pin-korean` / `-chinese` / `-japanese` / `-cafe` | `#C0392B` `#B5651D` `#2C6E8F` `#6B4E3D` | 음식 종류별 핀 색 |
+| `--color-pin-ring` | `rgb(229 72 45 / 35%)` | 고른 핀의 테두리 |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--size-review-map` | 620px | 460px | 지도 높이 |
+| `--size-cluster-base` / `--size-cluster-step` | 34 / 6px | 같음 | 지역 묶음 원의 지름(기본 + 가게 수 × 6px, 8곳까지 커진다) |
+| `--font-size-cluster-name` | 10px | 같음 | 묶음 원 안의 지역 이름 |
+| `--size-review-pin` / `--size-review-pin-selected` | 32 / 40px | 같음 | 가게 핀 |
+| `--size-cluster-popup` / `--size-cluster-popup-list` | 200 / 120px | 같음 | 지역 말풍선 폭, 가게 목록의 최대 높이(넘으면 스크롤) |
+| `--size-pin-popup` / `--size-popup-photo` | 260 / 48px | 220 / 48px | 가게 말풍선 폭, 사진 |
+| `--size-my-review-photo` | 88px | 72px | 리뷰 카드 사진 |
+| `--size-review-skeleton` | 260px | 같음 | 로딩 중 카드 높이 |
+
+- 보드의 "삭제" 색(`#0058CC`)은 `--color-brand`, 지도 배경(`#EEF3F6`)은 `--color-surface-sub`를 쓴다.
