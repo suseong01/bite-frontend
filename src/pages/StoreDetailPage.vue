@@ -23,6 +23,7 @@ import {
 import { ApiError } from '@/shared/api'
 import { headerSearchText } from '@/shared/components/layout/headerSearch'
 import RatingStar from '@/shared/components/RatingStar.vue'
+import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
 import { ensureMember } from './ensureMember'
@@ -133,6 +134,13 @@ const wish = useWishToggle({
 })
 const { busy: wishBusy, error: wishError } = wish
 const wished = computed(() => Boolean(store.value?.my?.wished))
+// 저장을 누른 순간에만 튀게 한다. 이미 저장한 가게를 열 때는 움직이지 않는다
+const savePressed = ref(false)
+
+function toggleSave() {
+  savePressed.value = !wished.value
+  void wish.toggle()
+}
 
 // 로그인하면 저장·내 리뷰 여부(my)만 새로 받는다. 화면은 비우지 않고, 실패하면 지금 화면을 그대로 둔다.
 async function refreshStore() {
@@ -242,9 +250,16 @@ onBeforeUnmount(() => {
               aria-label="가게 저장"
               :aria-pressed="wished"
               :disabled="wishBusy"
-              @click="wish.toggle"
+              @click="toggleSave"
             >
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
+              <svg
+                :class="{ 'motion-pop': wished && savePressed }"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                @animationend="savePressed = false"
+              >
+                <path d="M6 3h12v18l-6-4.5L6 21z" />
+              </svg>
               저장
             </button>
             <button
@@ -274,7 +289,7 @@ onBeforeUnmount(() => {
         :source="store.imageSource"
       />
 
-      <nav class="tabs" aria-label="상세 탭">
+      <SlidingTabs :active="tab" class="tabs" aria-label="상세 탭">
         <button
           v-for="item in TABS"
           :key="item.key"
@@ -286,9 +301,9 @@ onBeforeUnmount(() => {
         >
           {{ item.label }}
         </button>
-      </nav>
+      </SlidingTabs>
 
-      <div v-if="tab === 'home'" class="home">
+      <div v-if="tab === 'home'" class="home motion-fade">
         <section class="panel home__info">
           <div class="panel__head">
             <h2 class="panel__title">정보</h2>
@@ -337,7 +352,7 @@ onBeforeUnmount(() => {
         </section>
       </div>
 
-      <section v-else-if="tab === 'review'" class="reviews">
+      <section v-else-if="tab === 'review'" class="reviews motion-fade">
         <div class="reviews__summary">
           <RatingStar class="reviews__score" :value="scoreLabel" />
           <span>평점 · 리뷰 {{ store.score.reviewCount }}</span>
@@ -377,7 +392,7 @@ onBeforeUnmount(() => {
         </template>
       </section>
 
-      <section v-else-if="tab === 'map'" class="panel panel--plain panel--map">
+      <section v-else-if="tab === 'map'" class="panel panel--plain panel--map motion-fade">
         <StoreLocation
           :name="store.name"
           :lat="store.lat"
@@ -388,7 +403,7 @@ onBeforeUnmount(() => {
         />
       </section>
 
-      <section v-else class="panel panel--plain">
+      <section v-else class="panel panel--plain motion-fade">
         <StoreInfoList :rows="rows" divided />
         <p class="store-detail__source">주소·카테고리·전화·영업 상태는 공공데이터 음식점 정보 기준이에요.</p>
       </section>
@@ -511,6 +526,8 @@ onBeforeUnmount(() => {
 }
 
 .tabs {
+  --sliding-line-color: var(--color-text);
+
   display: flex;
   border-bottom: 1px solid var(--color-border);
 }
@@ -529,7 +546,6 @@ onBeforeUnmount(() => {
 .tabs__item--on {
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
-  box-shadow: var(--shadow-tab-underline);
 }
 
 .home {
@@ -733,7 +749,6 @@ onBeforeUnmount(() => {
 
   .tabs__item--on {
     background: var(--color-surface-selected);
-    box-shadow: none;
   }
 
   .home {

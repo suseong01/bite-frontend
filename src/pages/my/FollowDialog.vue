@@ -9,6 +9,7 @@ import type { Me } from '@/domains/auth'
 import { type FollowMember, FollowMemberRow } from '@/domains/follow'
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
+import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
 
 import { isAuthCode } from '../useAction'
@@ -79,7 +80,7 @@ onBeforeUnmount(() => clearTimeout(timer))
 <template>
   <InfoDialog open :title="`${me.nickname} 팔로우`" blurred class="follow-dialog" @close="emit('close')">
     <div class="follow">
-      <div class="follow__tabs" role="tablist" aria-label="팔로우">
+      <SlidingTabs :active="tab" mobile class="follow__tabs" role="tablist" aria-label="팔로우">
         <button
           v-for="item in TABS"
           :id="`follow-tab-${item.key}`"
@@ -94,7 +95,7 @@ onBeforeUnmount(() => clearTimeout(timer))
         >
           {{ item.label }} {{ counts[item.key].toLocaleString() }}
         </button>
-      </div>
+      </SlidingTabs>
 
       <label class="follow__search">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -133,7 +134,7 @@ onBeforeUnmount(() => clearTimeout(timer))
           </template>
         </EmptyState>
         <template v-else>
-          <ul class="follow__list">
+          <ul class="follow__list motion-fade">
             <li v-for="member in items" :key="member.memberId">
               <FollowMemberRow :member="member" :busy="action.busy.value" @toggle="onToggle(member)" />
             </li>
@@ -164,6 +165,8 @@ html:has(.follow-dialog[open]) {
 }
 
 .follow__tabs {
+  --sliding-line-color: var(--color-text);
+
   display: grid;
   grid-template-columns: 1fr 1fr;
   border-bottom: 1px solid var(--color-border-sub);
@@ -183,7 +186,6 @@ html:has(.follow-dialog[open]) {
 .follow__tab--on {
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
-  box-shadow: var(--shadow-tab-underline);
 }
 
 .follow__search {

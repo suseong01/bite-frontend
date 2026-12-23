@@ -18,7 +18,10 @@ const route = useRoute()
         <template v-if="$slots['header-actions']" #actions><slot name="header-actions" /></template>
       </WebHeader>
       <MobileHeader v-if="!route.meta.hideMobileHeader" class="app-layout__mobile-header" />
-      <main class="app-layout__content"><RouterView /></main>
+      <main class="app-layout__content">
+        <!-- 화면이 바뀔 때 새 화면만 서서히 나타난다. 앞 화면이 사라지기를 기다리지 않는다 -->
+        <RouterView v-slot="{ Component }"><component :is="Component" class="motion-fade" /></RouterView>
+      </main>
     </div>
     <MobileTabBar class="app-layout__tab-bar" />
   </div>

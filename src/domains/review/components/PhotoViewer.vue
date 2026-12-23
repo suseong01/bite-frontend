@@ -1,50 +1,65 @@
 <script setup lang="ts">
 // 리뷰 사진 크게 보기 팝업 (S04). 와이어프레임에 없어 사람이 정한 모양이다.
 // 옆으로 밀기, 화살표 버튼, 좌우 방향키로 넘긴다. <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
-import { onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+
+import { useDialogMotion } from '@/shared/utils/dialogMotion'
 
 const props = defineProps<{ photos: { photoId: number; url: string }[]; start: number }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const motion = useDialogMotion(dialog)
 const track = useTemplateRef<HTMLElement>('track')
 const index = ref(props.start)
 
-function go(next: number) {
+// 넘어가는 중에 또 누르면 그다음 사진으로 가도록, 가려는 순서를 따로 기억한다
+const SETTLE_MS = 150
+let aim = props.start
+let settleTimer: ReturnType<typeof setTimeout> | undefined
+
+function go(next: number, smooth = true) {
   if (!track.value || next < 0 || next >= props.photos.length) return
-  track.value.scrollLeft = next * track.value.clientWidth
+  aim = next
+  const still = !smooth || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  track.value.scrollTo({ left: next * track.value.clientWidth, behavior: still ? 'instant' : 'smooth' })
 }
 
 function onScroll() {
-  if (track.value) index.value = Math.round(track.value.scrollLeft / track.value.clientWidth)
+  if (!track.value) return
+  index.value = Math.round(track.value.scrollLeft / track.value.clientWidth)
+  clearTimeout(settleTimer)
+  settleTimer = setTimeout(() => (aim = index.value), SETTLE_MS)
 }
 
 // 사진 밖의 빈 곳이나 팝업 바깥을 누르면 닫는다
 function closeOnEmpty(event: MouseEvent) {
   const target = event.target as HTMLElement
-  if (target === dialog.value || target.classList.contains('photo-viewer__slide')) dialog.value?.close()
+  if (target === dialog.value || target.classList.contains('photo-viewer__slide')) void motion.close()
 }
 
 onMounted(() => {
-  dialog.value?.showModal()
-  go(props.start)
+  motion.open()
+  go(props.start, false)
 })
+onBeforeUnmount(() => clearTimeout(settleTimer))
 </script>
 
 <template>
   <dialog
     ref="dialog"
-    class="photo-viewer"
+    class="photo-viewer motion-dialog"
     aria-label="리뷰 사진 크게 보기"
     @click="closeOnEmpty"
+    @cancel="motion.onCancel"
     @close="emit('close')"
-    @keydown.left.prevent="go(index - 1)"
-    @keydown.right.prevent="go(index + 1)"
+    @keydown.left.prevent="go(aim - 1)"
+    @keydown.right.prevent="go(aim + 1)"
   >
     <div class="photo-viewer__panel">
       <div class="photo-viewer__head">
         <span aria-live="polite">{{ index + 1 }} / {{ photos.length }}</span>
-        <button type="button" class="photo-viewer__button" aria-label="닫기" @click="dialog?.close()">
+        <button type="button" class="photo-viewer__button" aria-label="닫기" @click="motion.close()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
       </div>
@@ -60,7 +75,7 @@ onMounted(() => {
           class="photo-viewer__button photo-viewer__arrow photo-viewer__arrow--prev"
           aria-label="이전 사진"
           :aria-disabled="index === 0"
-          @click="go(index - 1)"
+          @click="go(aim - 1)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
         </button>
@@ -69,7 +84,7 @@ onMounted(() => {
           class="photo-viewer__button photo-viewer__arrow photo-viewer__arrow--next"
           aria-label="다음 사진"
           :aria-disabled="index === photos.length - 1"
-          @click="go(index + 1)"
+          @click="go(aim + 1)"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
         </button>

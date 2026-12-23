@@ -3,6 +3,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { fetchRankings, type RankingItem } from '@/domains/ranking'
+import SlidingTabs from '@/shared/components/SlidingTabs.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
@@ -23,6 +24,8 @@ defineEmits<{ pick: [regionId: number]; retryTabs: [] }>()
 
 const ranking = useLoad(() => fetchRankings({ regionId: props.regionId, limit: 10 }))
 const openId = ref<number | null>(null)
+// Top 3은 처음 한 번만 순서대로 떠오르고, 지역을 바꾼 뒤에는 서서히 나타나기만 한다
+const switched = ref(false)
 
 // 필터가 아니라 받아 온 응답 기준이라 화면의 목록과 어긋나지 않는다.
 const nationwide = computed(() => ranking.data.value?.region.regionId === 1)
@@ -44,6 +47,7 @@ watch(
   () => props.regionId,
   () => {
     openId.value = null
+    switched.value = true
     ranking.load()
   },
 )
@@ -58,7 +62,7 @@ onMounted(ranking.load)
     </div>
 
     <ErrorState v-if="tabsError" :message="tabsError" @retry="$emit('retryTabs')" />
-    <nav v-else-if="tabs.length" class="ranking__tabs" aria-label="지역 선택">
+    <SlidingTabs v-else-if="tabs.length" :active="regionId" class="ranking__tabs" aria-label="지역 선택">
       <button
         v-for="tab in tabs"
         :key="tab.id"
@@ -70,7 +74,7 @@ onMounted(ranking.load)
       >
         {{ tab.label }}
       </button>
-    </nav>
+    </SlidingTabs>
 
     <ErrorState v-if="ranking.error.value" :message="ranking.error.value" @retry="ranking.load" />
     <LoadingState v-else-if="ranking.loading.value">
@@ -81,7 +85,13 @@ onMounted(ranking.load)
     <EmptyState v-else-if="!items.length" message="조건에 맞는 랭킹이 아직 없어요" />
     <template v-else>
       <ol class="ranking__top">
-        <li v-for="item in top" :key="item.store.storeId" class="top">
+        <li
+          v-for="(item, index) in top"
+          :key="item.store.storeId"
+          class="top"
+          :class="switched ? 'motion-fade' : 'motion-rise'"
+          :style="{ '--motion-index': index }"
+        >
           <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="top__link">
             <span class="top__photo">
               <img v-if="item.store.thumbnailUrl" :src="item.store.thumbnailUrl" alt="" loading="lazy" />
@@ -105,7 +115,7 @@ onMounted(ranking.load)
         </li>
       </ol>
 
-      <ol v-if="rest.length" class="ranking__rest" start="4">
+      <ol v-if="rest.length" class="ranking__rest motion-fade" start="4">
         <li v-for="item in rest" :key="item.store.storeId" class="row">
           <div class="row__line">
             <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="row__link">
@@ -194,7 +204,6 @@ onMounted(ranking.load)
 .ranking__tab--on {
   font-weight: var(--font-weight-bold);
   color: var(--color-brand);
-  box-shadow: var(--shadow-tab-underline-brand);
 }
 
 .ranking__top,
@@ -332,6 +341,17 @@ onMounted(ranking.load)
   font-size: var(--font-size-body-lg);
 }
 
+/* 웹: 사진에 마우스를 올리면 살짝 커진다 */
+@media (min-width: 768px) {
+  .top__photo img {
+    transition: transform var(--duration-reveal) var(--ease-out);
+  }
+
+  .top__link:hover .top__photo img {
+    transform: scale(var(--scale-photo-hover));
+  }
+}
+
 @media (max-width: 767px) {
   .ranking {
     gap: var(--space-4);
@@ -356,7 +376,6 @@ onMounted(ranking.load)
   .ranking__tab--on {
     background: var(--color-surface-sub);
     color: var(--color-text);
-    box-shadow: none;
   }
 
   .ranking__top {

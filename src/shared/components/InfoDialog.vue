@@ -2,46 +2,64 @@
 // 팝업 (S05 순위 기준, S06 선정 기준, S09 수정·탈퇴). 와이어프레임에 없어 사람이 정한 모양이고 본문은 slot으로 넣는다.
 // `blurred`면 뒷배경을 흐리게 한다 (S05 순위 기준, S06 선정 기준, S10 로그인·가입).
 // <dialog>의 showModal()이 Esc 닫기와 포커스 가두기를 해 준다.
-import { onMounted, useTemplateRef, watch } from 'vue'
+import { onMounted, ref, useTemplateRef, watch } from 'vue'
+
+import { useDialogMotion } from '@/shared/utils/dialogMotion'
 
 const props = defineProps<{ open: boolean; title: string; blurred?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
+const motion = useDialogMotion(dialog)
+
+// 화면이 닫으면서 본문까지 비우는 경우가 많아, 닫기 효과가 끝날 때까지 마지막 본문을 그대로 둔다 (v-memo)
+const closing = ref(false)
+let bodyKey = {}
+function currentBodyKey() {
+  if (props.open || !closing.value) bodyKey = {}
+  return bodyKey
+}
 
 watch(
   () => props.open,
-  (open) => {
-    if (open) dialog.value?.showModal()
-    else dialog.value?.close()
+  async (open) => {
+    if (open) {
+      closing.value = false
+      motion.open()
+      return
+    }
+    closing.value = true
+    await motion.close()
+    if (!props.open) closing.value = false
   },
 )
 
 // 처음부터 열린 채로 그려지는 경우(주소로 바로 들어온 때)
 onMounted(() => {
-  if (props.open) dialog.value?.showModal()
+  if (props.open) motion.open()
 })
 
 // 바깥(backdrop)을 누르면 target이 dialog 자신이다. 안쪽은 info-dialog__panel이 다 덮는다.
 function closeOnBackdrop(event: MouseEvent) {
-  if (event.target === dialog.value) dialog.value?.close()
+  if (event.target === dialog.value) void motion.close()
 }
 </script>
 
 <template>
   <dialog
     ref="dialog"
-    class="info-dialog"
+    class="info-dialog motion-dialog"
     :class="{ 'info-dialog--blurred': blurred }"
     :aria-label="title"
     @click="closeOnBackdrop"
+    @cancel="motion.onCancel"
     @close="emit('close')"
   >
     <div class="info-dialog__panel">
-      <button type="button" class="info-dialog__close" aria-label="닫기" @click="dialog?.close()">
+      <button type="button" class="info-dialog__close" aria-label="닫기" @click="motion.close()">
         <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
       </button>
-      <div v-if="$slots.default" class="info-dialog__body">
+      <div v-if="$slots.default" v-memo="[currentBodyKey()]" class="info-dialog__body">
         <slot />
       </div>
     </div>

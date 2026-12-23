@@ -190,8 +190,8 @@ onMounted(() => {
   transform: rotateY(-10deg) rotateX(2deg);
   transform-origin: center bottom;
   transition:
-    transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.35s ease;
+    transform var(--duration-move) var(--ease-in-out),
+    box-shadow var(--duration-move) var(--ease-in-out);
 }
 
 .hero__card::after {
@@ -276,12 +276,6 @@ onMounted(() => {
 
   .hero__track {
     padding: var(--space-6) var(--hero-edge) var(--space-5);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__card {
-    transition: none;
   }
 }
 </style>

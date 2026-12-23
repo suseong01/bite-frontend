@@ -1,5 +1,6 @@
 <script setup lang="ts">
 // 웹 사이드바(76px 아이콘 레일). 와이어프레임 `사이드바 · 웹`
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 
 import BrandLogo from './BrandLogo.vue'
@@ -7,11 +8,18 @@ import NavIcon from './NavIcon.vue'
 import { isNavActive, navItems } from './navItems'
 
 const route = useRoute()
+const activeIndex = computed(() => navItems.findIndex((item) => isNavActive(item, route.path)))
 </script>
 
 <template>
   <nav class="side-rail" aria-label="주 메뉴">
     <div class="side-rail__logo"><BrandLogo stacked /></div>
+    <span
+      v-if="activeIndex >= 0"
+      class="side-rail__marker"
+      :style="{ transform: `translateY(${activeIndex * 100}%)` }"
+      aria-hidden="true"
+    />
     <RouterLink
       v-for="item in navItems"
       :key="item.to"
@@ -47,7 +55,19 @@ const route = useRoute()
   justify-content: center;
 }
 
+/* 고른 메뉴의 배경. 메뉴를 옮기면 미끄러진다 */
+.side-rail__marker {
+  position: absolute;
+  top: var(--rail-logo-height);
+  right: 0;
+  left: 0;
+  height: var(--sidebar-rail-width);
+  background: var(--color-border-sub);
+  transition: transform var(--duration-move) var(--ease-in-out);
+}
+
 .side-rail__item {
+  position: relative;
   height: var(--sidebar-rail-width);
   display: flex;
   flex-direction: column;
@@ -63,7 +83,6 @@ const route = useRoute()
 .side-rail__item--active {
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
-  background: var(--color-border-sub);
 }
 
 .side-rail__icon {

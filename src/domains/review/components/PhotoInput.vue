@@ -65,7 +65,7 @@ function remove(photoId: number) {
         </svg>
         사진 추가
       </button>
-      <div v-for="(photo, index) in photos" :key="photo.photoId" class="photo-input__item">
+      <div v-for="(photo, index) in photos" :key="photo.photoId" class="photo-input__item motion-grow">
         <img :src="photo.url" :alt="`올린 사진 ${index + 1}`" />
         <span v-if="photo.geoVerified" class="photo-input__verified">위치 확인</span>
         <button type="button" class="photo-input__remove" aria-label="사진 빼기" @click="remove(photo.photoId)">

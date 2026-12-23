@@ -324,10 +324,12 @@ defineExpose({ focusOn, reload, regionId, selectedStoreId })
       </template>
     </KakaoMap>
 
-    <div v-if="failed || notice" class="review-map__notice" role="status">
-      {{ failed || notice }}
-      <button v-if="failed" type="button" class="review-map__retry" @click="reload">다시 시도</button>
-    </div>
+    <Transition name="notice">
+      <div v-if="failed || notice" class="review-map__notice" role="status">
+        {{ failed || notice }}
+        <button v-if="failed" type="button" class="review-map__retry" @click="reload">다시 시도</button>
+      </div>
+    </Transition>
 
     <div v-if="bounds" class="zoom" role="group" aria-label="지도 확대 축소">
       <button type="button" aria-label="확대" :disabled="level <= MIN_LEVEL" @click="level -= 1">+</button>
@@ -384,6 +386,15 @@ defineExpose({ focusOn, reload, regionId, selectedStoreId })
   background: var(--pin-color, var(--color-text-sub));
   box-shadow: var(--shadow-float);
   transform: rotate(-45deg);
+}
+
+/* 웹: 고른 핀이 부드럽게 커진다 */
+@media (min-width: 768px) {
+  .pin {
+    transition:
+      width var(--duration-hover) var(--ease-out),
+      height var(--duration-hover) var(--ease-out);
+  }
 }
 
 .pin--closed {
@@ -550,6 +561,20 @@ a.popup__title:hover {
   box-shadow: var(--shadow-float);
   font-size: var(--font-size-body-sm);
   transform: translateX(-50%);
+}
+
+/* 지도 위쪽에 있는 알림이라 위에서 내려온다 */
+.notice-enter-active,
+.notice-leave-active {
+  transition:
+    opacity var(--duration-dialog) var(--ease-out),
+    transform var(--duration-dialog) var(--ease-out);
+}
+
+.notice-enter-from,
+.notice-leave-to {
+  opacity: 0;
+  transform: translate(-50%, calc(-1 * var(--motion-distance)));
 }
 
 .review-map__retry {

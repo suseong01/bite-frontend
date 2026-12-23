@@ -18,8 +18,18 @@ withDefaults(
 <style scoped>
 .skeleton-block {
   display: block;
+  overflow: hidden;
   background: var(--color-surface-sub);
-  animation: skeleton-pulse var(--duration-skeleton) ease-in-out infinite;
+}
+
+/* 옅은 빛이 왼쪽에서 오른쪽으로 지나간다 */
+.skeleton-block::after {
+  content: '';
+  display: block;
+  height: 100%;
+  background: var(--gradient-shimmer);
+  transform: translateX(-100%);
+  animation: skeleton-shimmer var(--duration-skeleton) ease-in-out infinite;
 }
 
 .skeleton-block--line {
@@ -37,14 +47,14 @@ withDefaults(
   border-radius: var(--radius-full);
 }
 
-@keyframes skeleton-pulse {
-  50% {
-    opacity: 0.5;
+@keyframes skeleton-shimmer {
+  to {
+    transform: translateX(100%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-block {
+  .skeleton-block::after {
     animation: none;
   }
 }

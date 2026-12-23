@@ -50,6 +50,14 @@ const rows = computed(() =>
   ].filter((row) => row.cards.length),
 )
 const guideOpen = ref(false)
+// 카드는 처음 한 번만 순서대로 떠오른다. 카드가 많아도 기다리지 않게 앞의 몇 장까지만 늦춘다
+const STAGGER_MAX = 6
+const yearPicked = ref(false)
+
+function changeYear(next: number) {
+  yearPicked.value = true
+  void pickYear(next)
+}
 const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
 
 onMounted(loadBoard)
@@ -72,7 +80,7 @@ onMounted(loadBoard)
             class="year"
             :class="{ 'year--on': y === year }"
             :aria-pressed="y === year"
-            @click="pickYear(y)"
+            @click="changeYear(y)"
           >
             {{ y }}
           </button>
@@ -93,7 +101,7 @@ onMounted(loadBoard)
           <h2 :id="row.id" class="award-page__group-title">{{ row.title }}</h2>
           <div class="award-page__cards">
             <AwardGroupCard
-              v-for="card in row.cards"
+              v-for="(card, index) in row.cards"
               :key="`${card.regionId}-${card.categoryId}`"
               :label="card.label"
               :badge-label="card.badgeLabel"
@@ -101,6 +109,8 @@ onMounted(loadBoard)
               :count="card.count"
               :year="year!"
               :selected="card === selected"
+              :class="yearPicked ? 'motion-fade' : 'motion-rise'"
+              :style="{ '--motion-index': Math.min(index, STAGGER_MAX) }"
               @select="pickCard(card)"
             />
           </div>
@@ -120,7 +130,7 @@ onMounted(loadBoard)
           </div>
           <EmptyState v-else-if="!items.length" :message="EMPTY_MESSAGE" />
           <template v-else>
-            <ul class="award-page__rows">
+            <ul class="award-page__rows motion-fade">
               <AwardStoreRow
                 v-for="item in items"
                 :key="item.store.storeId"
@@ -201,8 +211,8 @@ onMounted(loadBoard)
   color: var(--color-text-mute);
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
-    color 0.2s ease;
+    background-color var(--duration-hover) var(--ease-out),
+    color var(--duration-hover) var(--ease-out);
 }
 
 .year:hover {

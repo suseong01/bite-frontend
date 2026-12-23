@@ -22,7 +22,7 @@ function onEnter(event: KeyboardEvent) {
 <template>
   <div class="menu-input">
     <ul v-if="menus.length" class="menu-input__list">
-      <li v-for="menu in menus" :key="menu" class="menu-input__chip">
+      <li v-for="menu in menus" :key="menu" class="menu-input__chip motion-grow">
         <span>{{ menu }}</span>
         <button type="button" :aria-label="`${menu} 빼기`" @click="menus = menus.filter((item) => item !== menu)">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
