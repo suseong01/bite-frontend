@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// S05 랭킹 (FUNC-RANKING-003). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
-// 쓰는 API: API-RANKING-001, API-COMMON-001, API-COMMON-002
+// S05 랭킹 (FUNC-RANKING-003, FUNC-MYP-001, FUNC-MYP-002). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
+// 쓰는 API: API-RANKING-001, API-COMMON-001, API-COMMON-002, API-MYP-001, API-MYP-002, API-MYP-004
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { fetchCategories, fetchRegions, type CategoryNode, type RegionNode } from '@/domains/common'
@@ -21,7 +21,9 @@ import {
   visibleItems,
   type RankingFilter,
 } from './ranking/rankingFilter'
+import { useMemberWishes } from './useMemberWishes'
 
+const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
 const root = ref<RegionNode | null>(null)
 const categories = ref<CategoryNode[]>([])
 const treeError = ref('')
@@ -220,7 +222,15 @@ onMounted(async () => {
       <EmptyState v-else-if="!items.length" message="조건에 맞는 랭킹이 아직 없어요" />
       <template v-else>
         <ol class="ranking-page__rows">
-          <RankingRow v-for="item in shown" :key="item.store.storeId" :item="item" :nationwide="nationwide" />
+          <RankingRow
+            v-for="item in shown"
+            :key="item.store.storeId"
+            :item="item"
+            :nationwide="nationwide"
+            :wished="wishes.has(item.store.storeId)"
+            :wish-error="wishFailed?.storeId === item.store.storeId ? wishFailed.message : undefined"
+            @wish="toggleWish(item.store.storeId)"
+          />
         </ol>
         <button v-if="hasMore(items, expanded)" type="button" class="ranking-page__more" @click="expanded = true">
           7위부터 더 보기

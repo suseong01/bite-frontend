@@ -2,6 +2,7 @@
 // FUNC-RANKING-003 랭킹 순위 행 (API-RANKING-001 items[] 하나). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
 import { computed } from 'vue'
 
+import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { RankingItem } from '../types/ranking'
@@ -9,7 +10,9 @@ import RankingBadge from './RankingBadge.vue'
 
 const MAX_PHOTOS = 5
 
-const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
+/** wished: 저장한 가게인지. wishError: 저장·해제에 실패한 이유 */
+const props = defineProps<{ item: RankingItem; nationwide: boolean; wished: boolean; wishError?: string }>()
+defineEmits<{ wish: [] }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
@@ -45,14 +48,18 @@ const meta = computed(() =>
         </b>
         (리뷰 {{ store.reviewCount }}) · {{ meta }}
       </span>
+      <span v-if="wishError" class="ranking-row__error" role="alert">{{ wishError }}</span>
     </div>
 
     <div class="ranking-row__side">
       <RankingBadge :store="store" />
-      <!-- TODO: 저장 API 연동 시 동작 연결. 지금은 그림만 있고 동작하지 않는다(사람 결정) -->
-      <button type="button" class="ranking-row__bookmark" aria-label="가게 저장" aria-pressed="false" disabled>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-      </button>
+      <!-- 폐업 가게는 저장할 수 없어 저장해 둔 사람에게만 해제용으로 보인다 -->
+      <BookmarkButton
+        v-if="store.status !== 'CLOSED' || wished"
+        class="ranking-row__bookmark"
+        :on="wished"
+        @click="$emit('wish')"
+      />
     </div>
 
     <div v-if="photos.length" class="ranking-row__photos">
@@ -129,27 +136,13 @@ const meta = computed(() =>
 }
 
 .ranking-row__bookmark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--size-bookmark-button);
-  height: var(--size-bookmark-button);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sub);
-  color: var(--color-text-sub);
+  --bookmark-size: var(--size-bookmark-button);
+  --bookmark-icon-size: var(--icon-size-rail);
 }
 
-.ranking-row__bookmark svg {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.ranking-row__bookmark:disabled {
-  cursor: default;
+.ranking-row__error {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-danger);
 }
 
 .ranking-row__photos {
