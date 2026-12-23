@@ -56,8 +56,9 @@ const list = usePagedList(
 const { items, totalCount, hasNext, loading, loadingMore, error, moreError } = list
 
 const errorCode = computed(() => (error.value instanceof ApiError ? error.value.code : ''))
+// 앱이 로그인 복구를 마친 뒤 화면을 띄우므로, 회원 정보가 없으면 API 응답을 기다리지 않고 바로 안내한다
 // 재발급까지 실패하면 UNAUTHORIZED·TOKEN_EXPIRED가 그대로 온다
-const loginRequired = computed(() => ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(errorCode.value))
+const loginRequired = computed(() => !auth.member || ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(errorCode.value))
 const filtered = computed(() => Boolean(filter.value.year || filter.value.categoryId || filter.value.rating))
 
 function messageOf(cause: unknown): string {

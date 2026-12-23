@@ -21,8 +21,9 @@ const auth = useAuthStore()
 const me = useLoad(fetchMe)
 const stats = useLoad(fetchRatingStats)
 
+// 앱이 로그인 복구를 마친 뒤 화면을 띄우므로, 회원 정보가 없으면 API 응답을 기다리지 않고 바로 안내한다
 // 재발급까지 실패하면 UNAUTHORIZED·TOKEN_EXPIRED가 그대로 온다
-const loginRequired = computed(() => ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(me.errorCode.value))
+const loginRequired = computed(() => !auth.member || ['UNAUTHORIZED', 'TOKEN_EXPIRED'].includes(me.errorCode.value))
 
 // 이 화면 위의 팝업에서 로그인하면 다시 불러온다
 watch(

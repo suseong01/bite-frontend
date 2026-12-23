@@ -36,8 +36,12 @@ const wishes = usePagedList<WishItem>(
 )
 const { items, totalCount, hasNext, loading, loadingMore, error, moreError } = wishes
 
+// 앱이 로그인 복구를 마친 뒤 화면을 띄우므로, 회원 정보가 없으면 API 응답을 기다리지 않고 바로 안내한다
 const loginRequired = computed(
-  () => isAuthCode(lists.errorCode.value) || (error.value instanceof ApiError && isAuthCode(error.value.code)),
+  () =>
+    !auth.member ||
+    isAuthCode(lists.errorCode.value) ||
+    (error.value instanceof ApiError && isAuthCode(error.value.code)),
 )
 
 function messageOf(cause: unknown): string {

@@ -83,7 +83,8 @@ const { items, hasNext, loading, loadingMore, error, moreError } = stores
 
 const errorCode = computed(() => (error.value instanceof ApiError ? error.value.code : ''))
 const notFound = computed(() => missing.value || !validId.value || errorCode.value === 'WISH_LIST_NOT_FOUND')
-const loginRequired = computed(() => isAuthCode(errorCode.value))
+// 앱이 로그인 복구를 마친 뒤 화면을 띄우므로, 회원 정보가 없으면 API 응답을 기다리지 않고 바로 안내한다
+const loginRequired = computed(() => !auth.member || isAuthCode(errorCode.value))
 const header = computed(() =>
   props.all ? { name: '전체 저장', memo: null, storeCount: lists.data.value?.totalWishCount } : info.value,
 )
