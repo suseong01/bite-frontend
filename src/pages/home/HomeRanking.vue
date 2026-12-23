@@ -26,7 +26,6 @@ defineEmits<{ pick: [regionId: number]; retryTabs: [] }>()
 
 const ranking = useLoad(() => fetchRankings({ regionId: props.regionId, limit: 10 }))
 const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
-const openId = ref<number | null>(null)
 // Top 3은 처음 한 번만 순서대로 떠오르고, 지역을 바꾼 뒤에는 서서히 나타나기만 한다
 const switched = ref(false)
 
@@ -40,16 +39,24 @@ function areaOf({ store }: RankingItem): string {
   return storeAreaLabel(store.regionName, store.areaName, nationwide.value)
 }
 
+function statusOf({ store }: RankingItem): string {
+  return store.status === 'SUSPENDED' ? '휴업 중' : store.status === 'CLOSED' ? '폐업' : ''
+}
+
+/** 웹: 가게 종류 · 지역 · 영업 상태 */
 function metaOf(item: RankingItem): string {
-  const { store } = item
-  const status = store.status === 'SUSPENDED' ? '휴업 중' : store.status === 'CLOSED' ? '폐업' : ''
-  return [store.specialtyName ?? store.categoryName, areaOf(item), status].filter(Boolean).join(' · ')
+  return [kindOf(item, false), areaOf(item), statusOf(item)].filter(Boolean).join(' · ')
+}
+
+/** 모바일: 지역 없이 가게 종류만 보여 준다. 휴업·폐업은 알아야 해서 붙인다 */
+function kindOf(item: RankingItem, withStatus = true): string {
+  const kind = item.store.specialtyName ?? item.store.categoryName
+  return [kind, withStatus && statusOf(item)].filter(Boolean).join(' · ')
 }
 
 watch(
   () => props.regionId,
   () => {
-    openId.value = null
     switched.value = true
     ranking.load()
   },
@@ -106,7 +113,8 @@ onMounted(ranking.load)
             <span class="top__meta">
               <RatingStar class="top__score" :value="scoreText(item.store.weightedScore)" />
               <span class="top__count">리뷰 {{ item.store.reviewCount }}</span>
-              · {{ metaOf(item) }}
+              <span class="top__info">· {{ metaOf(item) }}</span>
+              <span class="top__kind">· {{ kindOf(item) }}</span>
             </span>
           </RouterLink>
           <!-- 모바일에만 있다. 폐업 가게는 저장할 수 없어 저장해 둔 사람에게만 해제용으로 보인다 -->
@@ -124,34 +132,13 @@ onMounted(ranking.load)
 
       <ol v-if="rest.length" class="ranking__rest motion-fade" start="4">
         <li v-for="item in rest" :key="item.store.storeId" class="row">
-          <div class="row__line">
-            <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="row__link">
-              <span class="row__rank">{{ item.rank }}</span>
-              <b class="row__name">{{ item.store.name }}</b>
-              <span class="row__meta">{{ metaOf(item) }}</span>
-              <span class="row__area">{{ areaOf(item) }}</span>
-              <RatingStar class="row__score" :value="scoreText(item.store.weightedScore)" />
-            </RouterLink>
-            <button
-              type="button"
-              class="row__toggle"
-              :class="{ 'row__toggle--open': openId === item.store.storeId }"
-              :aria-expanded="openId === item.store.storeId"
-              aria-label="자세히 보기"
-              @click="openId = openId === item.store.storeId ? null : item.store.storeId"
-            >
-              ⌄
-            </button>
-          </div>
-          <div v-if="openId === item.store.storeId" class="row__detail">
-            <span>{{ metaOf(item) }}</span>
-            <span
-              >누적 리뷰 <b>{{ item.store.reviewCount }}</b>개</span
-            >
-            <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }">
-              가게 상세 보기 ›
-            </RouterLink>
-          </div>
+          <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="row__link">
+            <span class="row__rank">{{ item.rank }}</span>
+            <b class="row__name">{{ item.store.name }}</b>
+            <span class="row__meta">{{ metaOf(item) }}</span>
+            <span class="row__kind">{{ kindOf(item) }}</span>
+            <RatingStar class="row__score" :value="scoreText(item.store.weightedScore)" />
+          </RouterLink>
         </li>
       </ol>
       <RouterLink :to="{ name: 'ranking' }" class="ranking__more">랭킹 더 보기</RouterLink>
@@ -282,9 +269,8 @@ onMounted(ranking.load)
 
 .top .top__bookmark,
 .top__error,
-.row__area,
-.row__toggle,
-.row__detail,
+.top__kind,
+.row__kind,
 .ranking__more {
   display: none;
 }
@@ -334,7 +320,7 @@ onMounted(ranking.load)
 }
 
 .row__meta,
-.row__area {
+.row__kind {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -368,6 +354,7 @@ onMounted(ranking.load)
   .ranking__all,
   .top__unit,
   .top__count,
+  .top__info,
   .row__meta {
     display: none;
   }
@@ -482,11 +469,6 @@ onMounted(ranking.load)
     border-bottom: 1px solid var(--color-border-sub);
   }
 
-  .row__line {
-    display: flex;
-    align-items: center;
-  }
-
   .row__link {
     gap: var(--space-4);
     padding: var(--space-5) 0;
@@ -502,48 +484,19 @@ onMounted(ranking.load)
     font-size: var(--font-size-body-lg);
   }
 
-  .row__area {
+  .top__kind {
+    display: inline;
+  }
+
+  /* 이름이 길면 이름을 줄이고 가게 종류는 남긴다 */
+  .row__kind {
     display: block;
+    flex: 1 0 auto;
     font-size: var(--font-size-small);
   }
 
   .row__score {
     font-size: var(--font-size-body);
-  }
-
-  .row__toggle {
-    display: block;
-    flex: none;
-    width: var(--control-height-button);
-    height: var(--control-height-button);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-text-mute);
-    font-size: var(--font-size-heading);
-  }
-
-  .row__toggle--open {
-    transform: rotate(180deg);
-  }
-
-  .row__detail {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    margin: 0 0 var(--space-5) var(--space-9);
-    padding: var(--space-5);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-sub);
-    font-size: var(--font-size-body-sm);
-    color: var(--color-text-sub);
-  }
-
-  .row__detail a {
-    align-self: flex-start;
-    font-weight: var(--font-weight-bold);
-    color: var(--color-brand);
-    text-decoration: none;
   }
 
   .ranking__more {

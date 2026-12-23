@@ -1,18 +1,21 @@
 <script setup lang="ts">
 // S06 BITE 100 선정 (FUNC-AWARD-002, FUNC-AWARD-003, FUNC-MYP-001, FUNC-MYP-002). 디자인 기준: 와이어프레임 `BITE 100 선정 · 웹`/`BITE 100 선정 · 모바일 웹`
-// 쓰는 API: API-AWARD-001, API-AWARD-002, API-AWARD-003, API-COMMON-001, API-COMMON-002, API-MYP-001, API-MYP-002, API-MYP-004
+// 쓰는 API: API-AWARD-001, API-AWARD-002, API-AWARD-003, API-STORE-006, API-COMMON-001, API-COMMON-002, API-MYP-001, API-MYP-002, API-MYP-004
 import { computed, onMounted, ref } from 'vue'
 
 import { AwardGroupCard, AwardStoreRow, fetchAwardGroups, fetchAwardSelections, fetchAwardYears } from '@/domains/award'
 import { fetchCategories, fetchRegions } from '@/domains/common'
+import { fetchStorePhotos } from '@/domains/store'
 import GuideDialog from '@/shared/components/GuideDialog.vue'
 import RankingTabs from '@/shared/components/RankingTabs.vue'
 import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { vDragScroll } from '@/shared/utils/dragScroll'
 import { hasTourPhoto } from '@/shared/utils/photoSource'
 
 import { AWARD_GUIDE } from './award/awardGuide'
 import { useAwardBoard } from './award/awardList'
+import { useAwardPhotos } from './award/awardPhotos'
 import { useMemberWishes } from './useMemberWishes'
 
 const EMPTY_MESSAGE = 'BITE 100은 매년 초 발표돼요'
@@ -60,6 +63,9 @@ function changeYear(next: number) {
   void pickYear(next)
 }
 const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
+const { photosOf, vLoadPhotos } = useAwardPhotos(async (storeId, size) =>
+  (await fetchStorePhotos(String(storeId), { size })).items.map((photo) => photo.url),
+)
 
 onMounted(loadBoard)
 </script>
@@ -100,7 +106,7 @@ onMounted(loadBoard)
       <template v-else>
         <section v-for="row in rows" :key="row.id" class="award-page__group" :aria-labelledby="row.id">
           <h2 :id="row.id" class="award-page__group-title">{{ row.title }}</h2>
-          <div class="award-page__cards">
+          <div v-drag-scroll class="award-page__cards">
             <AwardGroupCard
               v-for="(card, index) in row.cards"
               :key="`${card.regionId}-${card.categoryId}`"
@@ -135,7 +141,9 @@ onMounted(loadBoard)
               <AwardStoreRow
                 v-for="item in items"
                 :key="item.store.storeId"
+                v-load-photos="item.store"
                 :item="item"
+                :photos="photosOf(item.store)"
                 :nationwide="!selected.dark"
                 :badge="{ label: selected.badgeLabel, year: year!, dark: selected.dark }"
                 :wished="wishes.has(item.store.storeId)"
