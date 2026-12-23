@@ -101,9 +101,15 @@ describe('infoRows', () => {
     expect(rows.map((r) => r.label)).toEqual(['주소', '카테고리', '영업 상태'])
   })
 
+  it('카테고리와 영업 상태는 덧붙이는 말 없이 보여 준다', () => {
+    const rows = infoRows(store)
+    expect(rows.find((r) => r.label === '카테고리')?.value).toBe('일식')
+    expect(rows.find((r) => r.label === '영업 상태')?.value).toBe('영업 중')
+  })
+
   it('폐업 가게는 폐업일을 함께 보여 준다', () => {
     const rows = infoRows({ ...store, status: 'CLOSED', closedAt: '2026-11-30' })
-    expect(rows.find((r) => r.label === '영업 상태')?.value).toBe('폐업 · 2026.11.30 (공공데이터 인허가 기준)')
+    expect(rows.find((r) => r.label === '영업 상태')?.value).toBe('폐업 · 2026.11.30')
   })
 })
 

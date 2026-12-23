@@ -96,7 +96,7 @@ const meta = computed(() =>
   display: flex;
   align-items: flex-start;
   gap: var(--space-4);
-  padding: var(--space-5) 0;
+  padding: var(--space-7) 0;
   border-top: 1px solid var(--color-border-sub);
 }
 
@@ -104,7 +104,7 @@ const meta = computed(() =>
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-3);
   min-width: 0;
 }
 
@@ -137,7 +137,7 @@ const meta = computed(() =>
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-2);
   font-size: var(--font-size-body-sm);
   color: var(--color-text-sub);
 }
@@ -156,7 +156,7 @@ const meta = computed(() =>
 .award-row__photo {
   width: var(--size-award-photo-width);
   height: var(--size-award-photo-height);
-  margin-top: var(--space-2);
+  margin-top: var(--space-3);
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -191,7 +191,11 @@ const meta = computed(() =>
 @media (max-width: 767px) {
   .award-row {
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-5);
+  }
+
+  .award-row__body {
+    gap: var(--space-2);
   }
 
   .award-row__name {
