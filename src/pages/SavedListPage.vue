@@ -667,6 +667,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
   min-height: 0;
   padding: var(--space-4);
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--color-surface-mute);
 }
 
@@ -731,6 +732,11 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     padding: 0 var(--space-4) 0 var(--space-1);
     border: 0;
     box-shadow: var(--shadow-float);
+  }
+
+  /* 웹은 늘 파란 테두리라 모바일만 다른 검색창처럼 누를 때 두른다 */
+  .search:focus-within {
+    outline: 2px solid var(--color-brand);
   }
 
   .search__back {

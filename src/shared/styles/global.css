@@ -41,6 +41,30 @@ svg {
   margin: 0 auto;
 }
 
+/* 앱처럼 눌리게 한다: 회색 번쩍임, 두 번 눌러 확대, 버튼 글자 선택을 없앤다 */
+:where(a, button, label) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+:where(button) {
+  user-select: none;
+}
+
+/* 터치 기기는 링크도 버튼처럼 눌리는 느낌을 준다 */
+@media (hover: none) {
+  :where(a:active) {
+    scale: var(--scale-press);
+  }
+}
+
+/* 설치한 앱에서는 링크를 길게 눌러도 브라우저 메뉴가 뜨지 않는다 */
+@media (display-mode: standalone) {
+  :where(a) {
+    -webkit-touch-callout: none;
+  }
+}
+
 /* 모바일: 스크롤바를 모두 숨긴다. 스크롤은 그대로 된다 (와이어프레임 모바일 보드와 같다) */
 @media (max-width: 767px) {
   * {
@@ -49,6 +73,16 @@ svg {
 
   *::-webkit-scrollbar {
     display: none;
+  }
+
+  /* 화면을 끝까지 당겼을 때 보이는 바탕. 화면 맨 위 색과 같다 */
+  html {
+    background: var(--color-surface-sub);
+  }
+
+  /* 팝업이 열린 동안 뒤 화면은 스크롤되지 않는다 */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   /* 아이폰은 글자가 16px보다 작은 입력창을 누르면 화면을 확대한다 */
