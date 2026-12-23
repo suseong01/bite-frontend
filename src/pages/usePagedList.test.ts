@@ -56,4 +56,18 @@ describe('usePagedList', () => {
     expect(list.moreError.value).toBe(failure)
     expect(list.error.value).toBeNull()
   })
+
+  it('keep이면 지금 목록을 보여 둔 채 첫 페이지부터 다시 받는다', async () => {
+    const fetchPage = vi
+      .fn()
+      .mockResolvedValueOnce(pageOf([1, 2], 0, false))
+      .mockResolvedValueOnce(pageOf([2], 0, false))
+    const list = usePagedList<Item>(fetchPage, (item) => item.id)
+    await list.reload()
+    const again = list.reload({ keep: true })
+    expect(list.loading.value).toBe(false)
+    expect(list.items.value).toHaveLength(2)
+    await again
+    expect(list.items.value.map((item) => item.id)).toEqual([2])
+  })
 })

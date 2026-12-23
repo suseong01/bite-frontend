@@ -10,6 +10,8 @@ import PlaceholderPage from '@/pages/PlaceholderPage.vue'
 import RankingPage from '@/pages/RankingPage.vue'
 import ReviewMapPage from '@/pages/ReviewMapPage.vue'
 import ReviewWritePage from '@/pages/ReviewWritePage.vue'
+import SavedListPage from '@/pages/SavedListPage.vue'
+import SavedPage from '@/pages/SavedPage.vue'
 import SearchPage from '@/pages/SearchPage.vue'
 import StoreDetailPage from '@/pages/StoreDetailPage.vue'
 
@@ -65,7 +67,21 @@ const router = createRouter({
           component: ReviewMapPage,
           meta: { title: '리뷰', hideMobileHeader: true },
         },
-        { path: 'saved', name: 'saved', component: PlaceholderPage, meta: { title: '저장' } },
+        { path: 'saved', name: 'saved', component: SavedPage, meta: { title: '저장', hideMobileHeader: true } },
+        {
+          path: 'saved/all',
+          name: 'saved-all',
+          component: SavedListPage,
+          props: { all: true },
+          meta: { title: '저장', hideMobileHeader: true, hideWebHeader: true },
+        },
+        {
+          path: 'saved/lists/:listId',
+          name: 'saved-list',
+          component: SavedListPage,
+          props: true,
+          meta: { title: '저장목록', hideMobileHeader: true, hideWebHeader: true },
+        },
         { path: 'my', name: 'my', component: MyPage, meta: { title: 'MY', hideMobileHeader: true } }, // S09
         { path: 'my/follow', name: 'follow', component: PlaceholderPage, meta: { title: '팔로우' } }, // S14
       ],

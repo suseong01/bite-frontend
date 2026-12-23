@@ -1,4 +1,4 @@
-// S03 결과 목록, S13 내 리뷰 목록: 조건을 바꾸면 처음부터, "더 보기"는 다음 페이지를 이어 붙인다.
+// S03 결과 목록, S13 내 리뷰 목록, 저장 화면·저장목록: 조건을 바꾸면 처음부터, "더 보기"는 다음 페이지를 이어 붙인다.
 import { ref, shallowRef } from 'vue'
 
 import type { PageResponse } from '@/shared/types'
@@ -21,15 +21,18 @@ export function usePagedList<T>(
   // 필터를 빠르게 바꾸면 응답이 뒤바뀔 수 있어 마지막 요청만 반영한다.
   let seq = 0
 
-  async function reload() {
+  /** keep: 지금 목록을 보여 둔 채 첫 페이지부터 다시 받는다 (저장 해제·빼기 뒤) */
+  async function reload({ keep = false }: { keep?: boolean } = {}) {
     const current = ++seq
-    loading.value = true
+    loading.value = !keep
     loadingMore.value = false
     error.value = null
     moreError.value = null
-    items.value = []
-    totalCount.value = 0
-    hasNext.value = false
+    if (!keep) {
+      items.value = []
+      totalCount.value = 0
+      hasNext.value = false
+    }
     try {
       const data = await fetchPage(0, PAGE_SIZE)
       if (current !== seq) return
