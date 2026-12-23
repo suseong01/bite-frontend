@@ -1,4 +1,4 @@
-import type { StoreBadges, StoreCard } from '@/shared/types'
+import type { PhotoSource, StoreBadges, StoreCard } from '@/shared/types'
 
 // API-STORE-005 가게 상세 응답
 export interface StoreDetailResponse {
@@ -18,6 +18,9 @@ export interface StoreDetailResponse {
   lat: number | null
   lng: number | null
   photos: { photoId: number; url: string; reviewId: number }[]
+  /** 가게 대표사진. 리뷰 사진 첫 장, 없으면 한국관광공사 사진 */
+  imageUrl: string | null
+  imageSource: PhotoSource | null
   score: {
     weightedScore: number | null
     reviewCount: number

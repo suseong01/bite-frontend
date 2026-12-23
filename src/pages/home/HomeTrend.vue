@@ -4,7 +4,9 @@ import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { fetchRankingTrend, type TrendItem } from '@/domains/ranking'
 import RatingStar from '@/shared/components/RatingStar.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import { moveOf, scoreText } from './homeView'
@@ -58,56 +60,58 @@ onMounted(trend.load)
       <SkeletonBlock variant="rect" height="var(--size-trend-height)" />
     </LoadingState>
     <EmptyState v-else-if="!items.length" message="최근 7일 동안 새 리뷰가 달린 가게가 아직 없어요" />
-    <ol
-      v-else
-      ref="list"
-      class="trend__list"
-      :class="{ 'trend__list--dragging': drag.dragging.value }"
-      @pointerdown="drag.onPointerDown"
-      @pointermove="drag.onPointerMove"
-      @pointerup="drag.onPointerEnd"
-      @pointercancel="drag.onPointerEnd"
-      @click.capture="drag.onClick"
-      @dragstart.prevent
-    >
-      <li v-for="item in items" :key="item.store.storeId" class="card">
-        <div class="card__photo" :class="{ 'card__photo--flipped': flipped.has(item.store.storeId) }">
-          <div class="card__inner">
-            <span class="card__front">
-              <img v-if="item.store.thumbnailUrl" :src="item.store.thumbnailUrl" alt="" loading="lazy" />
-              <span class="card__number">{{ item.rank }}</span>
-              <svg class="card__flip-icon" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" />
-              </svg>
-            </span>
-            <span class="card__back">
-              <RatingStar class="card__score" :value="scoreText(item.store.weightedScore)" />
-              <span>{{ metaOf(item) }}</span>
+    <template v-else>
+      <ol
+        ref="list"
+        class="trend__list"
+        :class="{ 'trend__list--dragging': drag.dragging.value }"
+        @pointerdown="drag.onPointerDown"
+        @pointermove="drag.onPointerMove"
+        @pointerup="drag.onPointerEnd"
+        @pointercancel="drag.onPointerEnd"
+        @click.capture="drag.onClick"
+        @dragstart.prevent
+      >
+        <li v-for="item in items" :key="item.store.storeId" class="card">
+          <div class="card__photo" :class="{ 'card__photo--flipped': flipped.has(item.store.storeId) }">
+            <div class="card__inner">
+              <span class="card__front">
+                <img v-if="item.store.thumbnailUrl" :src="item.store.thumbnailUrl" alt="" loading="lazy" />
+                <span class="card__number">{{ item.rank }}</span>
+                <svg class="card__flip-icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5" />
+                </svg>
+              </span>
+              <span class="card__back">
+                <RatingStar class="card__score" :value="scoreText(item.store.weightedScore)" />
+                <span>{{ metaOf(item) }}</span>
+              </span>
+            </div>
+            <RouterLink
+              :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }"
+              class="card__cover card__cover--link"
+              :aria-label="`${item.rank}위 ${item.store.name}`"
+            />
+            <button
+              type="button"
+              class="card__cover card__cover--flip"
+              :aria-pressed="flipped.has(item.store.storeId)"
+              :aria-label="`${item.store.name} 카드 뒤집기`"
+              @click="flip(item.store.storeId)"
+            />
+            <span v-if="moveOf(item)" class="card__move" :class="`card__move--${moveOf(item)!.kind}`">
+              {{ moveOf(item)!.text }}
             </span>
           </div>
-          <RouterLink
-            :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }"
-            class="card__cover card__cover--link"
-            :aria-label="`${item.rank}위 ${item.store.name}`"
-          />
-          <button
-            type="button"
-            class="card__cover card__cover--flip"
-            :aria-pressed="flipped.has(item.store.storeId)"
-            :aria-label="`${item.store.name} 카드 뒤집기`"
-            @click="flip(item.store.storeId)"
-          />
-          <span v-if="moveOf(item)" class="card__move" :class="`card__move--${moveOf(item)!.kind}`">
-            {{ moveOf(item)!.text }}
-          </span>
-        </div>
-        <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="card__name">
-          {{ item.store.name }}
-        </RouterLink>
-        <span class="card__meta card__meta--web">{{ metaOf(item) }}</span>
-        <span class="card__meta card__meta--mobile">{{ areaOf(item) }}</span>
-      </li>
-    </ol>
+          <RouterLink :to="{ name: 'store-detail', params: { storeId: item.store.storeId } }" class="card__name">
+            {{ item.store.name }}
+          </RouterLink>
+          <span class="card__meta card__meta--web">{{ metaOf(item) }}</span>
+          <span class="card__meta card__meta--mobile">{{ areaOf(item) }}</span>
+        </li>
+      </ol>
+      <PhotoCredit v-if="hasTourPhoto(items.map((item) => item.store))" some />
+    </template>
   </section>
 </template>
 

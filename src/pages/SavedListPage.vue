@@ -25,7 +25,9 @@ import {
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import KakaoMap, { type MapPadding } from '@/shared/components/KakaoMap.vue'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 
 import WishManager from './saved/WishManager.vue'
 import { isAuthCode, useAction } from './useAction'
@@ -355,6 +357,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
           >
             {{ loadingMore ? '불러오는 중' : '더 보기' }}
           </button>
+          <PhotoCredit v-if="hasTourPhoto(items)" some />
         </template>
       </div>
     </section>

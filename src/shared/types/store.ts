@@ -5,6 +5,9 @@ export interface StoreBadges {
   awards: { awardType: 'MICHELIN' | 'BLUE_RIBBON'; grade: string | null; awardYear: number }[]
 }
 
+/** 가게 사진의 출처. `TOUR_API`면 화면에 한국관광공사 출처를 표기한다 */
+export type PhotoSource = 'REVIEW' | 'TOUR_API'
+
 export interface StoreCard {
   storeId: number
   name: string
@@ -14,6 +17,7 @@ export interface StoreCard {
   areaName: string | null
   roadAddress: string | null
   thumbnailUrl: string | null
+  thumbnailSource: PhotoSource | null
   weightedScore: number | null
   reviewCount: number
   status: 'OPEN' | 'SUSPENDED' | 'CLOSED'

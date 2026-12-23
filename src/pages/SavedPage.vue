@@ -9,7 +9,9 @@ import { useAuthStore } from '@/domains/auth'
 import { fetchCategories } from '@/domains/common'
 import { fetchWishes, fetchWishLists, type WishItem, WishListCard, type WishSort, WishStoreCard } from '@/domains/myp'
 import { ApiError } from '@/shared/api'
+import PhotoCredit from '@/shared/components/PhotoCredit.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import { hasTourPhoto } from '@/shared/utils/photoSource'
 
 import WishManager from './saved/WishManager.vue'
 import { isAuthCode } from './useAction'
@@ -174,6 +176,7 @@ onMounted(loadAll)
             >
               {{ loadingMore ? '불러오는 중' : '더 보기' }}
             </button>
+            <PhotoCredit v-if="hasTourPhoto(items)" some />
           </template>
         </section>
       </template>
