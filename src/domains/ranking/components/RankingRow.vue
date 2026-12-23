@@ -49,7 +49,8 @@ const meta = computed(() =>
           </svg>
           {{ score }}
         </b>
-        (리뷰 {{ store.reviewCount }}) · {{ meta }}
+        <span>(리뷰 {{ store.reviewCount }})</span>
+        <span class="ranking-row__meta"><span class="ranking-row__dot">· </span>{{ meta }}</span>
       </span>
       <span v-if="wishError" class="ranking-row__error" role="alert">{{ wishError }}</span>
     </div>
@@ -202,11 +203,20 @@ const meta = computed(() =>
   }
 
   .ranking-row__body {
-    gap: var(--space-1);
+    gap: var(--space-3);
   }
 
   .ranking-row__info {
     gap: var(--space-1);
+  }
+
+  /* 분야·지역은 뱃지에 밀려 아무 데서나 꺾이지 않게 늘 다음 줄에 둔다 */
+  .ranking-row__meta {
+    flex-basis: 100%;
+  }
+
+  .ranking-row__dot {
+    display: none;
   }
 
   .ranking-row__side {

@@ -155,8 +155,8 @@
 | `--font-size-rank-number` | 34px | 26px | 1~3위 순위 숫자(이탤릭, 강조색) |
 | `--font-size-rank-number-sub` | 30px | 24px | 4위부터의 순위 숫자. 보드에는 없고 사람이 정한 값(한 단계 작게) |
 | `--font-size-store-name` | 21px | 17px | 가게 이름 |
-| `--font-size-store-score` | 16px | 14px | 평점 숫자 |
-| `--font-size-store-meta` | 14px | 12px | 리뷰 수·지역·분야 줄 |
+| `--font-size-store-score` | 16px | 16px | 평점 숫자. 모바일은 보드 14px보다 크게 사람이 정함 |
+| `--font-size-store-meta` | 14px | 14px | 리뷰 수·지역·분야. 모바일은 보드 12px보다 크게 사람이 정했고, 분야·지역을 다음 줄에 둔다 |
 | `--font-size-filter-tab` | 16px | 15px | 지역·음식 종류 탭 |
 | `--size-filter-label` | 72px | (숨김, 특화만 표시) | 필터 줄 왼쪽 이름 칸 |
 | `--size-filter-tab-height` | 52px | 46px | 탭 높이 |
