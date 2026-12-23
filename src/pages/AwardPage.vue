@@ -347,14 +347,8 @@ onMounted(loadBoard)
     padding: 0 var(--space-5);
   }
 
-  .year:hover {
+  .year:not(.year--on):hover {
     background: transparent;
-  }
-
-  .year--on,
-  .year--on:hover {
-    background: var(--color-surface-selected);
-    color: var(--color-text);
   }
 
   .inner--body {
