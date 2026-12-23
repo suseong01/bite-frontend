@@ -12,10 +12,11 @@
 | 하단 고정 바 | 모바일 전체 | 홈·랭킹·리뷰·저장·MY 5칸, 알약형으로 떠 있음(높이 84px) | 활성 칸(굵게 + 옅은 배경 + 채워진 아이콘). 나머지 미확인 |
 | 탭(밑줄형) | S05 랭킹, S06 BITE 100, S04 리뷰 정렬 | 평점 랭킹 / BITE 100 선정, 신뢰도순 / 최신순 | 활성(굵게 + 밑줄) / 비활성. S05 지역·음식 종류 탭은 웹은 밑줄형, 모바일은 알약형(선택 시 옅은 회색 배경). 상단 탭(평점 랭킹 / BITE 100 선정)은 `shared/components/RankingTabs.vue`로 구현 |
 | 필터 칩·선택 | S03, S05, S06 | 지역, 음식 종류, 특화, "내가 리뷰함" | 선택 / 미선택. S05에 구현(`RankingPage` 안, S03에서 쓸 때 추출). S06의 연도 알약은 `AwardPage`, 선정 카드는 `domains/award/components/AwardGroupCard.vue` |
-| 가게 카드 | S01, S03, S05, S06, 저장, 저장목록 지도 | 목록 행, 랭킹 행, 홈 카드 | 기본. 랭킹 행은 구현됨(`domains/ranking/components/RankingRow.vue`: 순위·평점·뱃지·북마크(동작 없음)·사진 최대 5장, 모바일은 카드). 휴업·폐업은 메타 줄에 글자로 표시. 선정 명단 행은 `domains/award/components/AwardStoreRow.vue`(순위 없음, 연속 선정, 사진 1장, 뱃지 1개) |
-| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우·북마크 버튼 | 기본. 북마크됨 미확인. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형, 북마크는 동작 없음, 팔로우 없음). S13의 내 리뷰 카드는 `domains/review/components/MyReviewCard.vue`(지도에서 보기·삭제, 숨김 표시, 수정은 동작 없음). 홈 리뷰 띠 카드는 내용 배치가 달라 `domains/review/components/LiveReviewCard.vue`. 본문은 셋 다 `domains/review/components/ReviewText.vue`(3줄을 넘으면 "더보기") |
+| BITE 100 뱃지 | S04, S05, S06 | 원형 `shared/components/AwardBadge.vue`(S05·S06: 그림, 이름, 연도 리본) / 가로형 `shared/components/AwardLabel.vue`(S04: 그림, "BITE 100 · 연도", 지역·분야·연속 선정) | 특화 카테고리(금색, 음식 그림) / 지역(검정, 핀). 원형은 선정 카드와 모바일에서 이름을 뺀다. S05는 `domains/ranking/components/RankingBadge.vue`가 감싸 여러 개 받은 가게의 뱃지를 작은 창으로 보여 준다 |
+| 가게 카드 | S01, S03, S05, S06, 저장, 저장목록 지도 | 목록 행, 랭킹 행, 홈 카드 | 기본. 랭킹 행은 구현됨(`domains/ranking/components/RankingRow.vue`: 순위·평점·뱃지·저장 버튼(`shared/components/BookmarkButton.vue`, S06 명단도 같이 씀)·사진 최대 5장, 모바일은 카드). 휴업·폐업은 메타 줄에 글자로 표시. 선정 명단 행은 `domains/award/components/AwardStoreRow.vue`(순위 없음, 연속 선정, 사진 1장, 뱃지 1개) |
+| 리뷰 카드 | S01 "방금 올라온 리뷰", S04, S13 | 사진 리뷰, 먹은 메뉴 표시, 팔로우 버튼 | 기본. 구현됨(`domains/review/components/ReviewCard.vue`: 간단형 / 전체형. 전체형은 별점, 먹은 메뉴 카드, 글, 사진 줄 순서다. 사진 줄은 `ReviewPhotos.vue`(옆으로 넘김)이고 누르면 `PhotoViewer.vue` 팝업으로 크게 본다(좌우 넘기기, X·바깥 클릭·Esc로 닫기). 북마크·팔로우 없음). S13의 내 리뷰 카드는 `domains/review/components/MyReviewCard.vue`(지도에서 보기·삭제, 숨김 표시, 수정은 동작 없음). 홈 리뷰 띠 카드는 내용 배치가 달라 `domains/review/components/LiveReviewCard.vue`. 먹은 메뉴·글·사진은 앞의 둘이 `ReviewBody.vue`를 같이 쓴다. 본문은 셋 다 `domains/review/components/ReviewText.vue`(3줄을 넘으면 "더보기") |
 | 수상·순위 뱃지 | S01, S04, S05, S06 | 순위("서울 Top 100 · 3위"), 미슐랭, 블루리본, BITE 100 | 기본. S04는 `StoreSummary` 안에 알약형으로, S05는 `RankingRow` 안에 원형으로 구현. S06은 `domains/award/components/AwardBadge.vue`(원형, 카드용·행용) |
-| 팝업 | S05 순위 기준, S06 선정 기준, S09 수정·탈퇴 | 어두운 배경 + 둥근 흰 창 + X 버튼(S05·S06은 뒷배경 흐림 `blurred`) | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 본문은 slot. S05·S06은 비어 있고 S09 수정·탈퇴 팝업이 채운다) |
+| 팝업 | S05 순위 기준, S06 선정 기준, S09 수정·탈퇴 | 어두운 배경 + 둥근 흰 창 + X 버튼(S05·S06과 S09 수정은 뒷배경 흐림 `blurred`) | 열림 / 닫힘. 구현됨(`shared/components/InfoDialog.vue`, 본문은 slot. S05·S06은 비어 있고 S09 수정·탈퇴 팝업이 채운다) |
 | 별점 표시 | S01, S04, S13, 리뷰 카드 | 숫자 + 별 | 기본. 구현됨(`shared/components/RatingStar.vue`, 별 다섯 개는 `shared/components/StarRow.vue`). `RankingRow`는 아직 자체 별을 쓴다 |
 | 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전(빈 별, "-") / 입력됨. 구현됨(`domains/review/components/RatingInput.vue`: 누르기·끌기·화살표 키, 0.1 단위) |
 | 홈 컬렉션 카드 | S01 | BITE 100(큰 카드), 미슐랭, 블루리본, 신상 오픈 | 기본. 구현됨(`pages/home/HomeHero.vue`, 라멘 카드 포함) |
@@ -40,7 +41,7 @@
 | 저장목록 카드 | 저장 | 사진 4칸 + 이름 + 개수. "전체 저장" 포함 | 사진 0~4장. 구현됨(`domains/myp/components/WishListCard.vue`) |
 | 저장한 가게 행 | 저장 | 웹 2열 / 모바일 1열 | 메모 있음·없음, 휴업, 폐업. 구현됨(`domains/myp/components/WishStoreCard.vue`) |
 | 저장목록 가게 카드 | 저장목록 지도, 전체 저장 지도 | 웹("가게 상세" 글자) / 모바일(오른쪽 화살표). "빼기" 또는 `⋯` | 지도에서 고름, 휴업, 폐업. 구현됨(`domains/myp/components/ListStoreCard.vue`) |
-| 저장 팝업 | 저장, 저장목록 지도, S04 | 메모 입력, 새 목록·목록 편집(삭제 확인), 담기 창, 관리 창 | 처리 중, 오류. 와이어프레임에 없어 사람이 정함. 구현됨(`domains/myp/components/WishMemoForm.vue`·`WishListFormDialog.vue`·`WishListPicker.vue`, `pages/saved/WishManageDialog.vue`, 틀은 `InfoDialog`. 저장 화면과 전체 저장 지도는 `pages/saved/WishManager.vue`로 같이 쓴다) |
+| 저장 팝업 | 저장, 저장목록 지도 | 메모 입력, 가게 담기, 새 목록·목록 편집(삭제 확인), 담기 창, 관리 창 | 처리 중, 오류. 와이어프레임에 없어 사람이 정함. 구현됨(`domains/myp/components/WishMemoForm.vue`·`WishListFormDialog.vue`·`WishListPicker.vue`, `pages/saved/WishManageDialog.vue`·`ListStoreAdder.vue`, 틀은 `InfoDialog`. 저장 화면과 전체 저장 지도는 `pages/saved/WishManager.vue`로 같이 쓴다) |
 | 토스트 | 저장, 전체 저장 지도 | 아래 가운데 알약 | 저장 해제·담기 알림. `pages/saved/WishManager.vue` 안에 있다 |
 
 ## 그 밖에 정해야 할 것

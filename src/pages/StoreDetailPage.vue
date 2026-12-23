@@ -1,13 +1,13 @@
 <script setup lang="ts">
 // S04 가게 상세 (FUNC-STORE-008, FUNC-STORE-017, FUNC-REVIEW-001, FUNC-REVIEW-005, FUNC-MYP-001, FUNC-MYP-002)
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
-// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003, API-MYP-001, API-MYP-003, API-MYP-004
+// 쓰는 API: API-STORE-005, API-STORE-006, API-REVIEW-003, API-MYP-001, API-MYP-004
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { useAuthStore } from '@/domains/auth'
-import { deleteWish, saveWish, updateWishMemo, WishMemoForm } from '@/domains/myp'
-import { fetchStoreReviews, ReviewCard, type StoreReviewSort } from '@/domains/review'
+import { deleteWish, saveWish } from '@/domains/myp'
+import { fetchStoreReviews, ReviewCard, type StoreReviewSort, vEqualRows } from '@/domains/review'
 import {
   addressOf,
   fetchStoreDetail,
@@ -20,7 +20,6 @@ import {
   type StoreDetailResponse,
 } from '@/domains/store'
 import { ApiError } from '@/shared/api'
-import InfoDialog from '@/shared/components/InfoDialog.vue'
 import { headerSearchText } from '@/shared/components/layout/headerSearch'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
@@ -31,7 +30,6 @@ import { handOver, type Verification } from './reviewWrite/verification'
 import { saveGuestStore } from './search/guestHistory'
 import { useReviewList } from './storeDetail/reviewList'
 import { useWishToggle, type WishState } from './storeDetail/wishToggle'
-import { useAction } from './useAction'
 
 const TABS = [
   { key: 'home', label: '홈' },
@@ -132,24 +130,8 @@ const wish = useWishToggle({
   remove: deleteWish,
   refetch: async (storeId) => (await fetchStoreDetail(String(storeId))).my,
 })
-const { busy: wishBusy, error: wishError, memoFor } = wish
+const { busy: wishBusy, error: wishError } = wish
 const wished = computed(() => Boolean(store.value?.my?.wished))
-
-// 저장 직후의 메모 (API-MYP-003). 건너뛰어도 저장은 유지된다
-const memo = useAction()
-
-async function saveMemo(reason: string | null) {
-  const wishId = memoFor.value
-  if (wishId === null) return
-  if (reason !== null) {
-    const code = await memo.run(() => updateWishMemo(wishId, reason))
-    if (code === 'WISH_NOT_FOUND' && store.value) updateWish(store.value.storeId, { wished: false, wishId: null })
-    else if (code !== null) return
-  }
-  memoFor.value = null
-}
-
-watch(memoFor, memo.reset)
 
 // 로그인하면 저장·내 리뷰 여부(my)만 새로 받는다. 화면은 비우지 않고, 실패하면 지금 화면을 그대로 둔다.
 async function refreshStore() {
@@ -316,7 +298,7 @@ onBeforeUnmount(() => {
           <LoadingState v-if="reviewsLoading" />
           <ErrorState v-else-if="reviewsError" :message="reviewsError" @retry="reviews.reload" />
           <EmptyState v-else-if="!reviewItems.length" inline message="첫 리뷰를 남겨 보세요" />
-          <div v-else class="home__review-grid">
+          <div v-else v-equal-rows class="home__review-grid">
             <ReviewCard
               v-for="review in reviewItems.slice(0, HOME_REVIEWS)"
               :key="review.reviewId"
@@ -372,7 +354,7 @@ onBeforeUnmount(() => {
         <ErrorState v-else-if="reviewsError" :message="reviewsError" @retry="reviews.reload" />
         <EmptyState v-else-if="!reviewItems.length" message="첫 리뷰를 남겨 보세요" />
         <template v-else>
-          <div class="reviews__list">
+          <div v-equal-rows class="reviews__list">
             <ReviewCard v-for="review in reviewItems" :key="review.reviewId" :review="review" />
           </div>
           <ErrorState v-if="reviewsMoreError" :message="reviewsMoreError" @retry="reviews.loadMore" />
@@ -406,21 +388,6 @@ onBeforeUnmount(() => {
 
       <LocationVerifyDialog :open="verifying" :store="store" @close="verifying = false" @verified="goToWrite" />
     </div>
-
-    <InfoDialog :open="memoFor !== null" title="저장 메모" @close="memoFor = null">
-      <template v-if="memoFor !== null">
-        <h2 class="store-detail__memo-title">저장했어요</h2>
-        <WishMemoForm
-          :key="memoFor"
-          :memo="null"
-          :busy="memo.busy.value"
-          :error="memo.error.value"
-          secondary-label="건너뛰기"
-          @submit="saveMemo"
-          @secondary="memoFor = null"
-        />
-      </template>
-    </InfoDialog>
   </div>
 </template>
 
@@ -469,11 +436,6 @@ onBeforeUnmount(() => {
 }
 
 /* 저장·리뷰 쓰기 */
-.store-detail__memo-title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
 .actions {
   display: flex;
   flex-wrap: wrap;
@@ -641,7 +603,7 @@ onBeforeUnmount(() => {
 .reviews__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: start; /* 같은 줄의 높이는 v-equal-rows가 맞춘다 */
   gap: var(--space-4);
 }
 

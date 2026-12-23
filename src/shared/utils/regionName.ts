@@ -24,6 +24,11 @@ function cityRank(name: string): number {
   return rank === -1 ? CITY_SIZE_ORDER.length : rank
 }
 
+/** "서울특별시"처럼 시도 이름인지. 전국과 구·시·군은 아니다 */
+export function isSidoName(name: string): boolean {
+  return cityRank(name) < CITY_SIZE_ORDER.length
+}
+
 /** 시도 목록을 큰 도시순으로 정렬한 새 배열. 목록에 없는 이름은 받은 순서대로 뒤에 둔다. */
 export function sortByCitySize<T>(items: readonly T[], nameOf: (item: T) => string): T[] {
   return [...items].sort((a, b) => cityRank(nameOf(a)) - cityRank(nameOf(b)))

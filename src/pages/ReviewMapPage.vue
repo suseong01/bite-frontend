@@ -8,7 +8,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/domains/auth'
 import { fetchCategories } from '@/domains/common'
 import { fetchReviewMapSummary, type ReviewMapFilter } from '@/domains/myp'
-import { deleteReview, fetchMyReviews, MyReviewCard, type MyReviewItem } from '@/domains/review'
+import { deleteReview, fetchMyReviews, MyReviewCard, type MyReviewItem, vEqualRows } from '@/domains/review'
 import { ApiError } from '@/shared/api'
 import InfoDialog from '@/shared/components/InfoDialog.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
@@ -218,7 +218,7 @@ onMounted(() => {
           <button type="button" class="more" @click="router.replace({ name: 'reviews' })">필터 초기화</button>
         </template>
         <template v-else>
-          <ul class="reviews__grid">
+          <ul v-equal-rows class="reviews__grid">
             <li v-for="review in items" :key="review.reviewId">
               <MyReviewCard
                 :review="review"
@@ -346,11 +346,17 @@ onMounted(() => {
 .reviews__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  align-items: start; /* 같은 줄의 높이는 v-equal-rows가 맞춘다 */
   gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 카드가 칸 높이를 채운다 */
+.reviews__grid > li {
+  display: grid;
+  min-width: 0;
 }
 
 .more {

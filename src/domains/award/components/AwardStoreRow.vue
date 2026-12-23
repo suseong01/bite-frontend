@@ -3,12 +3,23 @@
 // 디자인 기준: 와이어프레임 `BITE 100 선정 · 웹`/`BITE 100 선정 · 모바일 웹`
 import { computed } from 'vue'
 
-import { shortRegionName, storeAreaLabel } from '@/shared/utils/regionName'
+import AwardBadge from '@/shared/components/AwardBadge.vue'
+import BookmarkButton from '@/shared/components/BookmarkButton.vue'
+import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { AwardSelectionItem } from '../types/award'
-import AwardBadge from './AwardBadge.vue'
 
-const props = defineProps<{ item: AwardSelectionItem; nationwide: boolean }>()
+const props = defineProps<{
+  item: AwardSelectionItem
+  nationwide: boolean
+  /** 고른 연도와 카드. 응답의 badges는 최근 연도라 지난 연도 명단과 다를 수 있어 쓰지 않는다 */
+  badge: { label: string; year: number; dark: boolean }
+  /** 저장한 가게인지 */
+  wished: boolean
+  /** 저장·해제에 실패한 이유 */
+  wishError?: string
+}>()
+defineEmits<{ wish: [] }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
@@ -24,13 +35,6 @@ const meta = computed(() =>
     .filter(Boolean)
     .join(' · '),
 )
-// 카드에는 첫 항목(범위가 가장 넓은 것) 하나만 붙인다 (FUNC-AWARD-003).
-const badge = computed(() => {
-  const award = store.value.badges.bite100[0]
-  if (!award) return null
-  const overall = award.categoryName === '전체'
-  return { label: overall ? shortRegionName(award.regionName) : award.categoryName, year: award.year, dark: overall }
-})
 </script>
 
 <template>
@@ -53,15 +57,19 @@ const badge = computed(() => {
         </b>
         (리뷰 {{ store.reviewCount }}) · {{ meta }}
       </span>
+      <span v-if="wishError" class="award-row__error" role="alert">{{ wishError }}</span>
       <img v-if="store.thumbnailUrl" :src="store.thumbnailUrl" alt="" class="award-row__photo" loading="lazy" />
     </div>
 
     <div class="award-row__side">
-      <AwardBadge v-if="badge" v-bind="badge" size="row" />
-      <!-- TODO: 저장 API 연동 시 동작 연결. 지금은 그림만 있고 동작하지 않는다 -->
-      <button type="button" class="award-row__bookmark" aria-label="가게 저장" aria-pressed="false" disabled>
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-      </button>
+      <AwardBadge v-bind="badge" size="row" />
+      <!-- 폐업 가게는 저장할 수 없어 저장해 둔 사람에게만 해제용으로 보인다 -->
+      <BookmarkButton
+        v-if="store.status !== 'CLOSED' || wished"
+        class="award-row__bookmark"
+        :on="wished"
+        @click="$emit('wish')"
+      />
     </div>
   </li>
 </template>
@@ -91,6 +99,8 @@ const badge = computed(() => {
 }
 
 .award-row__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-title);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
@@ -139,26 +149,17 @@ const badge = computed(() => {
   display: flex;
   flex: none;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--space-4);
 }
 
 .award-row__bookmark {
-  display: grid;
-  place-items: center;
-  width: var(--control-height-button);
-  height: var(--control-height-button);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sub);
-  color: var(--color-text-sub);
+  --bookmark-size: var(--control-height-button);
+  --bookmark-icon-size: var(--font-size-title);
 }
 
-.award-row__bookmark svg {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 2;
-  stroke-linejoin: round;
+.award-row__error {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-danger);
 }
 
 @media (max-width: 767px) {

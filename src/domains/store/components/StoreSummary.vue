@@ -3,7 +3,9 @@
 // 디자인 기준: 와이어프레임 `가게 상세 · 웹`/`가게 상세 · 모바일 웹`
 import { computed } from 'vue'
 
+import AwardLabel from '@/shared/components/AwardLabel.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
+import { bite100Labels } from '@/shared/utils/bite100'
 import { formatCalculatedAt, formatDate } from '@/shared/utils/date'
 
 import type { StoreDetailResponse } from '../types/store'
@@ -11,15 +13,20 @@ import { badgeLabels, metaLine, scoreText } from './storeDisplay'
 
 const props = defineProps<{ store: StoreDetailResponse }>()
 
-const badges = computed(() => badgeLabels(props.store.badges))
+// 랭킹·수상은 글자 배지, BITE 100은 가로형 뱃지로 보여 준다 (FUNC-AWARD-003)
+const badges = computed(() => badgeLabels({ ...props.store.badges, bite100: [] }))
+const awards = computed(() => bite100Labels(props.store))
 </script>
 
 <template>
   <section class="store-summary">
     <div class="store-summary__info">
-      <ul v-if="badges.length" class="store-summary__badges" aria-label="배지">
+      <ul v-if="badges.length || awards.length" class="store-summary__badges" aria-label="배지">
         <li v-for="badge in badges" :key="badge.key" class="badge" :class="`badge--${badge.tone}`">
           {{ badge.text }}
+        </li>
+        <li v-for="award in awards" :key="award.name">
+          <AwardLabel v-bind="award" />
         </li>
       </ul>
       <h1 class="store-summary__name">{{ store.name }}</h1>
@@ -59,6 +66,7 @@ const badges = computed(() => badgeLabels(props.store.badges))
 .store-summary__badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-3);
   margin: 0;
   padding: 0;
@@ -66,20 +74,15 @@ const badges = computed(() => badgeLabels(props.store.badges))
 }
 
 .badge {
-  padding: var(--space-1) var(--space-3);
+  padding: var(--padding-detail-badge);
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-body-sm);
+  font-size: var(--font-size-body);
   font-weight: var(--font-weight-bold);
 }
 
 .badge--ranking {
   background: var(--color-brand-soft);
   color: var(--color-brand-gradient-end);
-}
-
-.badge--bite100 {
-  background: var(--color-badge-bite100);
-  color: var(--color-text-inverse);
 }
 
 .badge--michelin {
@@ -149,7 +152,7 @@ const badges = computed(() => badgeLabels(props.store.badges))
   }
 
   .badge {
-    font-size: var(--font-size-small);
+    font-size: var(--font-size-body-sm);
   }
 
   .store-summary__score {

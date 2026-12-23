@@ -20,11 +20,10 @@ function setup(my: WishState | null, overrides: Partial<WishToggleDeps> = {}) {
 }
 
 describe('useWishToggle', () => {
-  it('저장하면 저장됨으로 바꾸고 메모를 받는다', async () => {
+  it('저장하면 저장됨으로 바꾼다', async () => {
     const { store, wish } = setup({ wished: false, wishId: null })
     await wish.toggle()
     expect(store.my).toEqual({ wished: true, wishId: 7 })
-    expect(wish.memoFor.value).toBe(7)
   })
 
   it('저장한 가게를 다시 누르면 해제한다', async () => {
@@ -32,7 +31,6 @@ describe('useWishToggle', () => {
     await wish.toggle()
     expect(deps.remove).toHaveBeenCalledWith(7)
     expect(store.my).toEqual({ wished: false, wishId: null })
-    expect(wish.memoFor.value).toBeNull()
   })
 
   it('비로그인이면 저장하지 않고 로그인을 연다', async () => {

@@ -2,18 +2,20 @@
 // FUNC-RANKING-003 랭킹 순위 행 (API-RANKING-001 items[] 하나). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
 import { computed } from 'vue'
 
+import BookmarkButton from '@/shared/components/BookmarkButton.vue'
 import { storeAreaLabel } from '@/shared/utils/regionName'
 
 import type { RankingItem } from '../types/ranking'
+import RankingBadge from './RankingBadge.vue'
 
 const MAX_PHOTOS = 5
 
-const props = defineProps<{ item: RankingItem; nationwide: boolean }>()
+/** wished: 저장한 가게인지. wishError: 저장·해제에 실패한 이유 */
+const props = defineProps<{ item: RankingItem; nationwide: boolean; wished: boolean; wishError?: string }>()
+defineEmits<{ wish: [] }>()
 
 const store = computed(() => props.item.store)
 const score = computed(() => (store.value.weightedScore === null ? '-' : store.value.weightedScore.toFixed(2)))
-// 카드에는 첫 항목(범위가 가장 넓은 것) 하나만 붙인다 (FUNC-AWARD-003).
-const award = computed(() => store.value.badges.bite100[0])
 const photos = computed(() => store.value.thumbnailUrls.slice(0, MAX_PHOTOS))
 const statusLabel = computed(() =>
   store.value.status === 'SUSPENDED' ? '휴업 중' : store.value.status === 'CLOSED' ? '폐업' : '',
@@ -46,23 +48,18 @@ const meta = computed(() =>
         </b>
         (리뷰 {{ store.reviewCount }}) · {{ meta }}
       </span>
+      <span v-if="wishError" class="ranking-row__error" role="alert">{{ wishError }}</span>
     </div>
 
     <div class="ranking-row__side">
-      <span
-        v-if="award"
-        class="ranking-row__badge"
-        role="img"
-        :aria-label="`${award.categoryName} ${award.year} BITE 100 뱃지`"
-      >
-        <span class="ranking-row__badge-top">BITE 100</span>
-        <span class="ranking-row__badge-mid">{{ award.categoryName }}</span>
-        <span class="ranking-row__badge-bottom">{{ award.year }}</span>
-      </span>
-      <!-- TODO: 저장 API 연동 시 동작 연결. 지금은 그림만 있고 동작하지 않는다(사람 결정) -->
-      <button type="button" class="ranking-row__bookmark" aria-label="가게 저장" aria-pressed="false" disabled>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z" /></svg>
-      </button>
+      <RankingBadge :store="store" />
+      <!-- 폐업 가게는 저장할 수 없어 저장해 둔 사람에게만 해제용으로 보인다 -->
+      <BookmarkButton
+        v-if="store.status !== 'CLOSED' || wished"
+        class="ranking-row__bookmark"
+        :on="wished"
+        @click="$emit('wish')"
+      />
     </div>
 
     <div v-if="photos.length" class="ranking-row__photos">
@@ -135,67 +132,17 @@ const meta = computed(() =>
 .ranking-row__side {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-}
-
-.ranking-row__badge {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-award-badge);
-  height: var(--size-award-badge);
-  border: 1px solid var(--color-surface);
-  border-radius: var(--radius-full);
-  background: var(--color-badge-bite100);
-  box-shadow: 0 0 0 1px var(--color-badge-bite100);
-  color: var(--color-text-inverse);
-  font-weight: var(--font-weight-bold);
-  line-height: 1.1;
-  text-align: center;
-}
-
-.ranking-row__badge-top {
-  font-size: var(--font-size-badge-top);
-  letter-spacing: 0.08em;
-}
-
-.ranking-row__badge-mid {
-  max-width: calc(var(--size-award-badge) * 0.82);
-  overflow: hidden;
-  font-size: var(--font-size-badge-mid);
-  line-height: 1.15;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.ranking-row__badge-bottom {
-  font-size: var(--font-size-badge-bottom);
+  gap: var(--space-6);
 }
 
 .ranking-row__bookmark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: var(--size-bookmark-button);
-  height: var(--size-bookmark-button);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: var(--color-surface-sub);
-  color: var(--color-text-sub);
+  --bookmark-size: var(--size-bookmark-button);
+  --bookmark-icon-size: var(--icon-size-rail);
 }
 
-.ranking-row__bookmark svg {
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-
-.ranking-row__bookmark:disabled {
-  cursor: default;
+.ranking-row__error {
+  font-size: var(--font-size-body-sm);
+  color: var(--color-danger);
 }
 
 .ranking-row__photos {
@@ -235,11 +182,7 @@ const meta = computed(() =>
   }
 
   .ranking-row__side {
-    gap: var(--space-1);
-  }
-
-  .ranking-row__bookmark {
-    margin-left: var(--space-1);
+    gap: var(--space-4);
   }
 
   /* 사진 줄은 화면 오른쪽 끝까지 이어지며 가로로 스크롤된다 */

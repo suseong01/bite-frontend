@@ -27,8 +27,6 @@ const UNSAVED: WishState = { wished: false, wishId: null }
 export function useWishToggle(deps: WishToggleDeps) {
   const busy = ref(false)
   const error = ref('')
-  /** 방금 저장해 메모를 받을 차례인 wishId */
-  const memoFor = ref<number | null>(null)
 
   async function toggle() {
     const store = deps.current()
@@ -45,7 +43,6 @@ export function useWishToggle(deps: WishToggleDeps) {
       } else {
         const { wishId } = await deps.save(storeId)
         deps.update(storeId, { wished: true, wishId })
-        if (deps.current()?.storeId === storeId) memoFor.value = wishId
       }
     } catch (caught) {
       const code = caught instanceof ApiError ? caught.code : ''
@@ -63,8 +60,7 @@ export function useWishToggle(deps: WishToggleDeps) {
 
   function reset() {
     error.value = ''
-    memoFor.value = null
   }
 
-  return { busy, error, memoFor, toggle, reset }
+  return { busy, error, toggle, reset }
 }

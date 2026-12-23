@@ -1,6 +1,6 @@
 <script setup lang="ts">
-// S05 랭킹 (FUNC-RANKING-003). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
-// 쓰는 API: API-RANKING-001, API-COMMON-001, API-COMMON-002
+// S05 랭킹 (FUNC-RANKING-003, FUNC-MYP-001, FUNC-MYP-002). 디자인 기준: 와이어프레임 `랭킹 · 웹`/`랭킹 · 모바일 웹`
+// 쓰는 API: API-RANKING-001, API-COMMON-001, API-COMMON-002, API-MYP-001, API-MYP-002, API-MYP-004
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 
 import { fetchCategories, fetchRegions, type CategoryNode, type RegionNode } from '@/domains/common'
@@ -21,7 +21,9 @@ import {
   visibleItems,
   type RankingFilter,
 } from './ranking/rankingFilter'
+import { useMemberWishes } from './useMemberWishes'
 
+const { wishes, failed: wishFailed, toggle: toggleWish } = useMemberWishes()
 const root = ref<RegionNode | null>(null)
 const categories = ref<CategoryNode[]>([])
 const treeError = ref('')
@@ -220,7 +222,15 @@ onMounted(async () => {
       <EmptyState v-else-if="!items.length" message="조건에 맞는 랭킹이 아직 없어요" />
       <template v-else>
         <ol class="ranking-page__rows">
-          <RankingRow v-for="item in shown" :key="item.store.storeId" :item="item" :nationwide="nationwide" />
+          <RankingRow
+            v-for="item in shown"
+            :key="item.store.storeId"
+            :item="item"
+            :nationwide="nationwide"
+            :wished="wishes.has(item.store.storeId)"
+            :wish-error="wishFailed?.storeId === item.store.storeId ? wishFailed.message : undefined"
+            @wish="toggleWish(item.store.storeId)"
+          />
         </ol>
         <button v-if="hasMore(items, expanded)" type="button" class="ranking-page__more" @click="expanded = true">
           7위부터 더 보기
@@ -315,6 +325,19 @@ onMounted(async () => {
   width: var(--size-filter-label);
   font-size: var(--font-size-body-sm);
   color: var(--color-text-sub);
+}
+
+/* 웹: 동네 칩이 여러 줄이면 다음 줄도 첫 칩과 같은 위치에서 시작한다. 이름은 왼쪽 여백 자리에 놓는다 */
+@media (min-width: 768px) {
+  .filter-row--area {
+    --area-indent: calc(var(--size-filter-label) + var(--space-2));
+
+    padding-left: var(--area-indent);
+  }
+
+  .filter-row--area .filter-row__label {
+    margin-left: calc(-1 * var(--area-indent));
+  }
 }
 
 .tab {
