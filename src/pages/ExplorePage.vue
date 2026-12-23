@@ -13,6 +13,7 @@ import { ApiError } from '@/shared/api'
 import KakaoMap, { type MapBounds } from '@/shared/components/KakaoMap.vue'
 import RatingStar from '@/shared/components/RatingStar.vue'
 import { EmptyState, ErrorState, LoadingState, SkeletonBlock } from '@/shared/components/state'
+import type { PageResponse, StoreCard } from '@/shared/types'
 
 import {
   type ExploreFilter,
@@ -26,9 +27,9 @@ import {
 import FilterDialog from './explore/FilterDialog.vue'
 import { AWARD_LABEL, FILTER_TITLE, type FilterKind, selectedLabel, sortLabel } from './explore/filterOptions'
 import { currentPosition, grantedPosition, LocationError, type Position } from './explore/geolocation'
-import { useStoreList } from './explore/useStoreList'
 import { saveGuestKeyword } from './search/guestHistory'
 import { useLoad } from './useLoad'
+import { usePagedList } from './usePagedList'
 
 const SEOUL_CITY_HALL: Position = { lat: 37.5663, lng: 126.9779 }
 const DEFAULT_LEVEL = 4
@@ -79,12 +80,15 @@ const filterChips = computed(() => {
 
 // 목록 (API-STORE-001, 내 주변은 API-STORE-004)
 const position = ref<Position | null>(null)
-const list = useStoreList(async (page, size) => {
+/** distanceM은 내 주변 목록에만 있다 */
+type StoreListItem = StoreCard & { distanceM?: number }
+const fetchPage = async (page: number, size: number): Promise<PageResponse<StoreListItem>> => {
   const { near, categoryId } = filter.value
   if (!near) return fetchStores({ ...toListRequest(filter.value), page, size })
   position.value ??= await currentPosition()
   return fetchNearbyStores({ ...position.value, radius: near, categoryId: categoryId ?? undefined, page, size })
-})
+}
+const list = usePagedList(fetchPage, (store) => store.storeId)
 const { items, totalCount, hasNext, loading, loadingMore, error, moreError } = list
 const locationFailed = computed(() => error.value instanceof LocationError)
 const canReset = computed(() => error.value instanceof ApiError && RESETTABLE_CODES.includes(error.value.code))
