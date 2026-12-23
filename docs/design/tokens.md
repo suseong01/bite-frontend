@@ -253,3 +253,22 @@
 | `--size-rating-chart` | 180px | 150px | 별점 분포 그래프 높이 |
 
 - 비교 문구 배경(`#FBEDEA`)은 `--color-danger-soft`, "수정" 버튼 색(`#F3F4F6`)은 `--color-surface-sub`, 보드의 강조색(`#0070FF`)은 `--color-brand`를 쓴다.
+
+## 저장·저장목록 지도 화면 색·크기 (웹 / 모바일)
+- 출처: `와이어프레임` 페이지 `저장 · 웹/모바일 웹`, `저장목록 지도 · 웹/모바일 웹` 보드(버전 `1797985182-3436`, 2026-12-23 확인).
+
+| 변수 | 값 | 쓰임 |
+| --- | --- | --- |
+| `--color-border-dashed` | `#CFC9C1` | "새 목록" 점선 |
+| `--opacity-closed` | `0.5` | 폐업 가게 흐림(보드에 값이 없어 제안값) |
+
+| 변수 | 웹 | 모바일 | 쓰임 |
+| --- | --- | --- | --- |
+| `--font-size-saved-title` | 27px | 18px | "나의 저장목록" |
+| `--font-size-saved-section` | 22px | 18px | "내가 저장한 가게" |
+| `--size-saved-thumb` | 72px | 60px | 저장한 가게 사진 |
+| `--size-list-store-thumb` | 64px | 52px | 저장목록 지도 가게 사진 |
+| `--size-saved-panel` | 420px | (시트) | 저장목록 지도 왼쪽 목록 폭 |
+| `--size-saved-sheet-top-low` `-mid` `-full` | - | 71 / 43 / 11% | 모바일 목록 시트 위치 3단계 |
+
+- 보드와 다르게 가까운 기존 토큰을 쓴 것: 카드 모서리 14·16px → `--radius-md`, 알약 버튼 18px → `--radius-full`, 저장목록 칸 간격 28px → `--space-7`, 웹 구역 간격 72px → `--space-10`, 핀 30·38px → `--size-map-pin`·`--size-map-pin-lg`(모바일 26·32px).

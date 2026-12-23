@@ -20,7 +20,7 @@
 | 별점 입력 | S08 | 별점 입력, "직접 입력" | 입력 전 / 입력됨 |
 | 홈 컬렉션 카드 | S01 | BITE 100(큰 카드), 미슐랭, 블루리본, 신상 오픈 | 기본. 구현됨(`pages/home/HomeHero.vue`, 라멘 카드 포함) |
 | 테마·카테고리 타일 | S01 | 특화 카테고리, 테마 타일(오마카세·혼밥 등), 카테고리 아이콘 | 특화 카테고리만 홈 컬렉션 카드로 구현. 테마 카드는 빼기로 했고, 카테고리 아이콘은 보드에서 숨겨져 있어 만들지 않았다 |
-| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. `explorable`이면 핀 누르기·핀 묶기·보이는 범위 알림(S03). SDK 로더는 `shared/utils/kakaoMap.ts`) |
+| 지도 영역(카카오맵) | S03, S04, S13, 저장목록 지도 | 전체 지도, 상세 속 작은 지도, "크게 보기" | 기본. 위치 권한 거부 등 미확인. 구현됨(`shared/components/KakaoMap.vue`: 핀 여러 개, `pin` 슬롯, 로딩·실패. `explorable`이면 핀 누르기·핀 묶기·보이는 범위 알림(S03). `fit`은 핀이 모두 보이게 맞추고 `cluster=false`는 묶지 않는다(저장목록 지도). SDK 로더는 `shared/utils/kakaoMap.ts`) |
 | 지도 툴팁 | S13 | 지역 핀 설명 | 열림 / 닫힘 |
 | 입력창 | S02, S08, S14 | 검색, 먹은 메뉴, 리뷰 내용, 팔로우 닉네임 검색 | 기본. 오류·비활성 미확인. 검색만 구현됨(`shared/components/layout/SearchField.vue`) |
 | 버튼 | 모든 화면 | 주요(어두운 배경), 보조(테두리), 저장·리뷰 쓰기, "현재 위치로 인증", "리뷰 등록" | 기본. 비활성·로딩 미확인 |
@@ -37,6 +37,11 @@
 | 내 프로필 | S09 | 웹 / 모바일 | 사진 없음 / 있음. 구현됨(`domains/auth/components/ProfileCard.vue`) |
 | 내 평점 분포 | S09 | 웹 / 모바일 | 평점 없음 / 있음. 구현됨(`domains/myp/components/RatingSummary.vue`) |
 | 팔로우 목록 | S14 | 웹 팝업 / 모바일 전체 화면 | 빈 목록만 보임 |
+| 저장목록 카드 | 저장 | 사진 4칸 + 이름 + 개수. "전체 저장" 포함 | 사진 0~4장. 구현됨(`domains/myp/components/WishListCard.vue`) |
+| 저장한 가게 행 | 저장 | 웹 2열 / 모바일 1열 | 메모 있음·없음, 휴업, 폐업. 구현됨(`domains/myp/components/WishStoreCard.vue`) |
+| 저장목록 가게 카드 | 저장목록 지도, 전체 저장 지도 | 웹("가게 상세" 글자) / 모바일(오른쪽 화살표). "빼기" 또는 `⋯` | 지도에서 고름, 휴업, 폐업. 구현됨(`domains/myp/components/ListStoreCard.vue`) |
+| 저장 팝업 | 저장, 저장목록 지도, S04 | 메모 입력, 새 목록·목록 편집(삭제 확인), 담기 창, 관리 창 | 처리 중, 오류. 와이어프레임에 없어 사람이 정함. 구현됨(`domains/myp/components/WishMemoForm.vue`·`WishListFormDialog.vue`·`WishListPicker.vue`, `pages/saved/WishManageDialog.vue`, 틀은 `InfoDialog`. 저장 화면과 전체 저장 지도는 `pages/saved/WishManager.vue`로 같이 쓴다) |
+| 토스트 | 저장, 전체 저장 지도 | 아래 가운데 알약 | 저장 해제·담기 알림. `pages/saved/WishManager.vue` 안에 있다 |
 
 ## 그 밖에 정해야 할 것
 - 로딩·오류·빈 상태 공통 부품은 `src/shared/components/state/`에 있다. 화면별 스켈레톤 모양은 각 화면 이슈에서 `SkeletonBlock`을 조합해 만든다. 오류 강조색(`--color-danger`)과 이동 링크 색(보드 `#0058CC`, 지금은 `--color-brand`)은 디자인 확정 후 채운다.
