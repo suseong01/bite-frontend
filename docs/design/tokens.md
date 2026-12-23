@@ -171,7 +171,7 @@
 
 - 모바일 보드는 `<helmet>` 안 CSS가 템플릿 스타일을 덮어쓴다. 지역·음식 종류는 밑줄 탭이 아니라 알약형 버튼(선택 시 `--color-surface-selected` 배경, 굵은 글자)이고 구분선이 없다. 순위 행은 흰 카드(`--radius-xl` 20px, 좌우 12px 여백, 카드 간격, `--shadow-card`)다.
 
-- 와이어프레임에 없는 팝업의 폭: 기본 `--size-dialog-width`(400px), 순위·선정 기준 `--size-guide-dialog`(520px), 리뷰 사진 전체 보기 `--size-photos-dialog`(720px). 모바일은 모두 좌우 16px 여백, 최소 높이는 `--size-dialog-min-height`(240px).
+- 와이어프레임에 없는 팝업의 폭: 기본 `--size-dialog-width`(400px), 순위·선정 기준 `--size-guide-dialog`(520px), 리뷰 사진 전체 보기 `--size-photos-dialog`(720px). 높이는 내용만큼이고 길면 본문만 스크롤된다. 모바일은 좌우 16px 여백을 둔 가운데 창이거나, 고르기·확인 팝업이면 화면 폭을 채운 아래 시트(위쪽 모서리 `--radius-section`)다.
 
 ## BITE 100 화면(S06) 크기 (웹 / 모바일)
 - 출처: `와이어프레임` 페이지 `BITE 100 선정 · 웹`, `BITE 100 선정 · 모바일 웹` 보드(버전 `1797945474-5554`, 2026-12-22 확인).
